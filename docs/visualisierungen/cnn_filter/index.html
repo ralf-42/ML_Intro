@@ -179,7 +179,7 @@
         <h1>🔎 CNN Filter Visualisierung</h1>
         <p>Wähle ein Musterbild und einen 3×3-Filter – oder ändere die Gewichte direkt im Kernel</p>
       </div>
-      <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>CNN Filter-Kernels</h4><p><strong>Wofür nutzt man das?</strong> Macht sichtbar, wie unterschiedliche Bildfilter bestimmte Details hervorheben – etwa Umrisse für die Objekterkennung oder Weichzeichnen gegen Bildrauschen.</p><p><strong>Wie funktioniert es?</strong> Jeder Filter ist eine kleine Zahlentabelle, die Nachbarpixel miteinander verrechnet. Beim Training lernt das neuronale Netz diese Zahlen ganz automatisch selbst.</p><p><strong>Worauf achten?</strong> Erste Schichten eines Bildmodells suchen einfache Kanten und Kontraste, spätere Schichten setzen daraus Augen, Räder oder ganze Objekte zusammen.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+      <span class="viz-header-actions"><button class="viz-info-btn" type="button" onclick="resetAll()" title="Alles auf den Ausgangszustand setzen">↺ Zurücksetzen</button><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>CNN Filter-Kernels</h4><p><strong>Wofür nutzt man das?</strong> Macht sichtbar, wie unterschiedliche Bildfilter bestimmte Details hervorheben – etwa Umrisse für die Objekterkennung oder Weichzeichnen gegen Bildrauschen.</p><p><strong>Wie funktioniert es?</strong> Jeder Filter ist eine kleine Zahlentabelle, die Nachbarpixel miteinander verrechnet. Beim Training lernt das neuronale Netz diese Zahlen ganz automatisch selbst.</p><p><strong>Worauf achten?</strong> Erste Schichten eines Bildmodells suchen einfache Kanten und Kontraste, spätere Schichten setzen daraus Augen, Räder oder ganze Objekte zusammen.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
         <span id="theme-icon">☀️</span> <span id="theme-text">Hell</span>
       </button></span>
     </div>
@@ -318,6 +318,11 @@
       selFilter = id;
       kernel = [...FILTERS[id].k];
       renderAll();
+    }
+
+    function resetAll() {
+      selImg = 'house';
+      selectFilter('edgeV');
     }
 
     function applyTheme(theme) {

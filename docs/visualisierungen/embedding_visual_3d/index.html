@@ -312,6 +312,7 @@
     let rotX = 0.38;
     let autoRotate = true;
     let dragging = false;
+    let rafId = null;
     let dragMoved = false;
     let lastX = 0, lastY = 0;
     let projectedPoints = [];
@@ -345,6 +346,7 @@
     }
 
     function updateInfo() {
+      requestTick();
       const a = VEHICLES.find(v => v.id === idA);
       const b = VEHICLES.find(v => v.id === idB);
       const cos = cosine3D(a, b);
@@ -489,9 +491,15 @@
     }
 
     function tick() {
+      rafId = null;
       if (autoRotate && !dragging) rotY += 0.0045;
       draw();
-      requestAnimationFrame(tick);
+      if (autoRotate) requestTick();
+    }
+
+    // Zeichnet nur bei Bedarf: laufende Rotation, Ziehen, Auswahl oder neue Größe.
+    function requestTick() {
+      if (rafId === null) rafId = requestAnimationFrame(tick);
     }
 
     canvas.addEventListener('pointerdown', (e) => {
@@ -511,6 +519,7 @@
       rotX = Math.max(-1.2, Math.min(1.2, rotX + dy * 0.008));
       lastX = e.clientX;
       lastY = e.clientY;
+      requestTick();
     });
 
     canvas.addEventListener('pointerup', (e) => {
@@ -539,11 +548,13 @@
     function toggleAutoRotate() {
       autoRotate = !autoRotate;
       document.getElementById('btn-rot').classList.toggle('active', autoRotate);
+      requestTick();
     }
 
     function resetView() {
       rotY = -0.62;
       rotX = 0.38;
+      requestTick();
     }
 
     function applyTheme(theme) {
@@ -562,7 +573,7 @@
       try { saved = localStorage.getItem('embedding_3d_theme') || 'light'; } catch (_) {}
       applyTheme(saved === 'dark' ? 'dark' : 'light');
       updateInfo();
-      requestAnimationFrame(tick);
+      new ResizeObserver(requestTick).observe(canvas);
     })();
   </script>
 

@@ -25,7 +25,7 @@ description: Bewertung und Evaluation von ML-Modellen
 
 **[Clustering](evaluate/bewertung_clustering.html)** – *Wie wird bewertet, ob eine Clusterstruktur sinnvoll ist?* Silhouette-Koeffizient und weitere Cluster-Validierungsmetriken.
 
-**[Anomalieerkennung](evaluate/bewertung_anomalie.html)** – *Wie werden Auffälligkeiten und Anomaly Scores interpretiert?* `decision_function`, Thresholds, Top-k-Review und Metriken für seltene Anomalien.
+**[Anomalie](evaluate/bewertung_anomalie.html)** – *Wie werden Auffälligkeiten und Anomaly Scores interpretiert?* `decision_function`, Thresholds, Top-k-Review und Metriken für seltene Anomalien.
 
 ## Cross-Validation
 

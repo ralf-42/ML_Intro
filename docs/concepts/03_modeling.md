@@ -27,8 +27,6 @@ Einstiegspunkt für die systematische Auswahl des passenden Algorithmus.
 
 **[Modell-Steckbriefe](modeling/modell-steckbriefe.html)** – *Welches Modell eignet sich für welchen Anwendungsfall?* Kompakte Übersicht aller wichtigen ML-Algorithmen mit Vor- und Nachteilen.
 
-**[Prepare nach Modell](prepare/prepare_nach_modell.html)** – *Welche Vorverarbeitung braucht das gewählte Modell?* Modellbezogene Entscheidungshilfe zu Missing Values, Skalierung, Kodierung und Ausreißern.
-
 ## Supervised Learning
 
 Modelle, die aus gelabelten Daten lernen, um Vorhersagen zu treffen.
@@ -45,7 +43,7 @@ Modelle, die aus gelabelten Daten lernen, um Vorhersagen zu treffen.
 
 Modelle, die Strukturen in ungelabelten Daten entdecken.
 
-**[Clustering (K-Means & DBSCAN)](modeling/kmeans-dbscan.html)** – *Wie werden Datenpunkte ohne Labels sinnvoll gruppiert?* Partitions- und dichtebasiertes Clustering im Vergleich.
+**[K-Means & DBSCAN](modeling/kmeans-dbscan.html)** – *Wie werden Datenpunkte ohne Labels sinnvoll gruppiert?* Partitions- und dichtebasiertes Clustering im Vergleich.
 
 **[Isolation Forest](modeling/isolation-forest.html)** – *Wie werden Anomalien ohne Labels erkannt?* Baum-Ensemble zur unüberwachten Ausreißer- und Anomalieerkennung.
 
@@ -59,7 +57,7 @@ Neuronale Netze für komplexe Muster in Bildern, Text und Sequenzen.
 
 **[Neuronale Netze](modeling/neuronale-netze.html)** – *Wie lernen neuronale Netze aus Daten?* Grundlagen: Architektur, Aktivierungsfunktionen und Training.
 
-**[Spezielle Neuronale Netze](modeling/spezielle-neuronale-netze.html)** – *Welche Netzarchitektur eignet sich für Bilder, Zeitreihen oder Anomalien?* CNN (Computer Vision), RNN/LSTM (Zeitreihen) und AutoEncoder.
+**[Spezielle NN](modeling/spezielle-neuronale-netze.html)** – *Welche Netzarchitektur eignet sich für Bilder, Zeitreihen oder Anomalien?* CNN (Computer Vision), RNN/LSTM (Zeitreihen) und AutoEncoder.
 
 ## Ensemble-Methoden
 
@@ -67,12 +65,12 @@ Kombination mehrerer Modelle für bessere Vorhersagen.
 
 **[Ensemble-Methoden](modeling/ensemble.html)** – *Wie werden mehrere Modelle zu einem besseren kombiniert?* Übersicht über Bagging, Boosting und Stacking-Konzepte.
 
-**[Random Forest](modeling/random-forest.html)** – *Wie verbessert Bagging die Vorhersagequalität?* Bagging-Ensemble aus multiplen Entscheidungsbäumen.
-
-**[XGBoost](modeling/xgboost.html)** – *Was macht Gradient Boosting schneller und präziser als andere Ensembles?* Extreme Gradient Boosting für höchste Performance.
-
 **[Stacking](modeling/stacking.html)** – *Wie lernt ein Meta-Modell aus den Vorhersagen anderer Modelle?* Kombination heterogener Modelle durch Meta-Learning.
 
 ## Automatisierung
 
 **[AutoML](modeling/automl.html)** – *Wie automatisiert PyCaret den ML-Workflow?* Workflow-Automatisierung von Datenvorbereitung bis Modellauswahl.
+
+## Weiterführend
+
+[Prepare nach Modell](prepare/prepare_nach_modell.html) hilft bei Entscheidungen zu fehlenden Werten, Skalierung, Kodierung und Ausreißern.

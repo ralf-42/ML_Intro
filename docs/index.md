@@ -34,6 +34,19 @@ Im Anwendungsteil entstehen belastbare Arbeitsmuster: saubere Preprocessing-Schr
 Gestaltung beginnt dort, wo aus einem Modell eine Anwendung wird. Dann zählen Reproduzierbarkeit, Dokumentation, Erklärbarkeit und ein realistischer Blick auf Risiken. Nicht jedes Problem braucht Deep Learning, nicht jedes gute Notebook verdient ein Deployment und nicht jede hohe Accuracy ist ein gutes Ergebnis. Diese Unterscheidungen sind Teil des Kurses, nicht nur Randbemerkung.
 
 
+## Themen
+
+| Bereich | Inhalt |
+|---|---|
+| [Orientierung](orientierung.html) | Kursziele und Ablauf im Überblick |
+| [Konzepte](concepts.html) | Daten vorbereiten, Modelle auswählen, Ergebnisse bewerten und Vorhersagen erklären |
+| [Deployment](deployment.html) | Modelle als Webanwendung oder im Container bereitstellen |
+| [Projekte](projekte.html) | Eine Projektfrage entwickeln und die Ergebnisse beurteilen |
+| [Regulatorisches](regulatorisches.html) | Digitale Souveränität, EU AI Act und ethische Fragen |
+| [Frameworks](frameworks.html) | Bibliotheken für Datenanalyse, Modellierung und Visualisierung |
+| [Ressourcen](ressourcen.html) | Interaktive Visualisierung und weiterführende Links |
+| [Rechtliches](legal/) | Lizenzen, Impressum und Datenschutzhinweise |
+
 > [!Note] Hinweis zur Entstehung<br>
 > Bei der Erstellung dieser Unterlagen wurden KI-Werkzeuge unterstützend eingesetzt, unter anderem für Recherche, Strukturierung, Formulierung und einzelne Medien. Die Inhalte wurden anschließend fachlich geprüft, eingeordnet und redaktionell überarbeitet.
 
@@ -41,5 +54,5 @@ Gestaltung beginnt dort, wo aus einem Modell eine Anwendung wird. Dann zählen R
 ---
 
 **Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

@@ -201,7 +201,7 @@
       <div class="btn-row">
         <button class="btn btn-primary" type="button" onclick="nextPos()">▶ Nächste Position</button>
         <button id="btn-auto" class="btn" type="button" onclick="toggleAuto()">⏩ Auto</button>
-        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>CNN Bildfaltung (Muster im Bild erkennen)</h4><p><strong>Wofür nutzt man das?</strong> Erklärt, wie Computer auf Fotos Kanten, Formen oder Gesichter erkennen – von der Verkehrsschild-Erkennung im Auto bis zur medizinischen Bildanalyse.</p><p><strong>Wie funktioniert es?</strong> Ein kleines Suchfenster (Filter) wandert Schritt für Schritt über das Bild und prüft an jeder Stelle, wie gut das lokale Muster (z. B. eine senkrechte Kante) passt.</p><p><strong>Worauf achten?</strong> Weil dasselbe Suchfenster überall im Bild genutzt wird, erkennt das Netz ein Objekt egal, ob es links oben oder rechts unten liegt.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+        <span class="viz-header-actions"><button class="viz-info-btn" type="button" onclick="resetAll()" title="Alles auf den Ausgangszustand setzen">↺ Zurücksetzen</button><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>CNN Bildfaltung (Muster im Bild erkennen)</h4><p><strong>Wofür nutzt man das?</strong> Erklärt, wie Computer auf Fotos Kanten, Formen oder Gesichter erkennen – von der Verkehrsschild-Erkennung im Auto bis zur medizinischen Bildanalyse.</p><p><strong>Wie funktioniert es?</strong> Ein kleines Suchfenster (Filter) wandert Schritt für Schritt über das Bild und prüft an jeder Stelle, wie gut das lokale Muster (z. B. eine senkrechte Kante) passt.</p><p><strong>Worauf achten?</strong> Weil dasselbe Suchfenster überall im Bild genutzt wird, erkennt das Netz ein Objekt egal, ob es links oben oder rechts unten liegt.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
           <span id="theme-icon">☀️</span> <span id="theme-text">Hell</span>
         </button></span>
       </div>
@@ -333,6 +333,12 @@
       const btn = document.getElementById('btn-auto');
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = '⏩ Auto'; }
       else { autoTimer = setInterval(nextPos, 1100); btn.textContent = '⏸ Pause'; }
+    }
+
+    function resetAll() {
+      if (autoTimer) toggleAuto();
+      selKernel = 'vert'; posR = 0; posC = 0;
+      render();
     }
 
     function applyTheme(theme) {

@@ -691,14 +691,14 @@
                 </div>
                 <div class="slider-group">
                     <div class="slider-header">
-                        <span class="input-label">Lernrate (η)</span>
+                        <span class="input-label param-label">Lernrate (η)</span>
                         <span class="slider-value" id="lr-value">0.5</span>
                     </div>
                     <input type="range" class="slider" id="lr-slider" min="0.1" max="2" step="0.1" value="0.5" aria-label="Lernrate">
                 </div>
                 <div class="slider-group">
                     <div class="slider-header">
-                        <span class="input-label">Animationstempo</span>
+                        <span class="input-label param-label">Animationstempo</span>
                         <span class="slider-value" id="speed-value">1x</span>
                     </div>
                     <input type="range" class="slider" id="speed-slider" min="0.1" max="3" step="0.1" value="1" aria-label="Animationstempo">
@@ -1839,7 +1839,7 @@ canvas.addEventListener('pointerleave', () => {
     neuronTooltip.classList.remove('visible');
 });
 
-window.addEventListener('resize', resizeCanvas);
+new ResizeObserver(resizeCanvas).observe(canvas);
 
 let savedTheme = 'light';
 try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}

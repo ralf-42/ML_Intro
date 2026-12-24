@@ -18,10 +18,11 @@ Deployment beginnt im ML-Kontext nicht erst bei Docker oder Cloud-Hosting. Relev
 
 ## Einstieg
 
-Die beiden Deployment-Dokumente decken im Kurs zwei typische Übergänge ab: den Weg von einem Notebook zu einer strukturierten Anwendung und den Sonderfall einer einfachen Web-Oberfläche mit Gradio.
+Die drei Dokumente zeigen, wie ein Modell eine Weboberfläche erhält, wie aus einem Notebook eine wartbare Anwendung wird und wie sich diese in einem Container bereitstellen lässt.
 
 - **[Gradio Deployment](deployment/Gradio_Deployment.html)** – *Wie wird aus einem Modell eine kleine Web-App?* Gradio, Hugging Face Spaces und einfache Bereitstellungspfade.
 - **[Produktionsreife Anwendung](deployment/aus-entwicklung-ins-deployment.html)** – *Was passiert zwischen Notebook und produktiver Anwendung?* Strukturierung, Konfiguration, Tests und Go-Live-Vorbereitung.
+- **[Docker Deployment](deployment/Docker_Deployment.html)** – *Wie lässt sich eine ML-Anwendung reproduzierbar ausführen?* Anwendung und Abhängigkeiten als Docker-Image verpacken und im Container starten.
 
 ---
 
