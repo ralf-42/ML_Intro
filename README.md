@@ -6,7 +6,7 @@
     <td><a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-brightgreen" alt="Python 3.11+"></a></td>
     <td><a href="./README.md"><img src="https://img.shields.io/badge/Status-Active-success" alt="Status Active"></a></td>
     <td><a href="./license"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="License MIT"></a></td>
-    <td><a href="./01_notebook/"><img src="https://img.shields.io/badge/Notebooks-45-orange" alt="Notebooks 45"></a></td>
+    <td><a href="./01_notebook/"><img src="https://img.shields.io/badge/Notebooks-46-orange" alt="Notebooks 46"></a></td>
     <td><a href="./01_notebook/"><img src="https://img.shields.io/badge/Modules-10-blueviolet" alt="Modules 10"></a></td>
   </tr>
 </table>
@@ -14,6 +14,12 @@
 Dieses Repository enthält Lehrmaterialien für den Machine Learning-Kurs.
 
 Dieser Kurs bietet einen strukturierten Lernpfad von grundlegenden Machine Learning-Konzepten bis hin zu fortgeschrittenen Deep Learning-Anwendungen und umfasst sowohl überwachte als auch unüberwachte Lerntechniken, neuronale Netze, Ensemble-Methoden und moderne generative KI-Anwendungen.
+
+## 🚀 Kursordner einrichten
+
+**[→ Kursordner in Google Drive einrichten (Colab)](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/00_general/b000_kursordner_einrichten.ipynb)**
+
+Das Notebook legt Notebooks, Daten, Skript und gespeicherte Modelle im eigenen Google Drive ab, ohne Herunterladen und Entpacken. Die [Anleitung](https://ralf-42.github.io/ML_Intro/orientierung/kursordner-einrichten.html) zeigt jeden Schritt.
 
 ## 🌐 Kurs-Website
 
@@ -70,7 +76,7 @@ Jedes Modul liegt in einem eigenen Unterordner von `01_notebook/`.
 **Pfad**: `01_notebook/00_general/`
 - Grundlegende ML-Konzepte und pandas-Grundlagen
 - Datensatzbehandlung und -exploration
-- Beispiele: `a000_snippets_ml.ipynb`, `b020_pandas_basics.ipynb`, `b040_datasets.ipynb`
+- Beispiele: `b000_kursordner_einrichten.ipynb`, `a000_snippets_ml.ipynb`, `b020_pandas_basics.ipynb`, `b040_datasets.ipynb`
 
 ### 🔵 Modul 01: Überwachtes Lernen
 **Pfad**: `01_notebook/01_supervised/`

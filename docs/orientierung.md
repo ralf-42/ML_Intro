@@ -14,4 +14,5 @@ Der [Kursüberblick](orientierung/kursueberblick.html) beschreibt den gesamten A
 |---|---|
 | Welche Vorkenntnisse brauche ich? | [Zielgruppe](orientierung/kursueberblick.html#zielgruppe) |
 | Was muss vor dem ersten Notebook eingerichtet sein? | [Vorbereitung](orientierung/kursueberblick.html#vorbereitung) |
+| Wie kommen die Kursdateien in mein Google Drive? | [Kursordner einrichten](orientierung/kursordner-einrichten.html) |
 | Wo finde ich die Fachseite und die Übung zu meinem Modul? | [Modulübersicht](orientierung/kursueberblick.html#modulübersicht) |

@@ -142,6 +142,8 @@ Einige Begriffe sind bewusst knapp gehalten. **XAI** steht für erklärbare KI u
 
 ## Vorbereitung
 
+Die Kursdateien kommen mit einem Klick ins eigene Google Drive. Die Anleitung [Kursordner einrichten](kursordner-einrichten.html) zeigt den Weg in vier Schritten.
+
 Für die praktischen Übungen werden typischerweise benötigt:
 
 - ein Google-Account für Google Colab und Google Drive,
