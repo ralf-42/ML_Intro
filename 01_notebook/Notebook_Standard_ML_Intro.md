@@ -2,7 +2,7 @@
 
 > Projektspezifischer Standard für den produktiven Notebook-Bestand in `ML_Intro/01_notebook`.
 
-Dieser Standard leitet sich aus den vorhandenen Haupt-Notebooks in `00_general` bis `09_diverse` ab. `_misc` und Fremd-/Archivbestände sind ausdrücklich nicht Referenz. Ziel ist kein Bruch mit dem existierenden Material, sondern eine belastbare Vereinheitlichung des tatsächlichen Kursstils.
+Dieser Standard leitet sich aus den vorhandenen Haupt-Notebooks in `00_general` bis `09_xai_ai` ab. `_misc` und Fremd-/Archivbestände sind ausdrücklich nicht Referenz. Ziel ist kein Bruch mit dem existierenden Material, sondern eine belastbare Vereinheitlichung des tatsächlichen Kursstils.
 
 ---
 
@@ -17,8 +17,9 @@ Dieser Standard gilt für produktive Kurs-Notebooks in:
 - `04_ensemble`
 - `05_tuning`
 - `06_workflow`
-- `07_special`
-- `09_diverse`
+- `07_special_nn`
+- `08_save_load_deploy`
+- `09_xai_ai`
 
 Nicht Teil des Standards:
 
@@ -61,6 +62,8 @@ Regel:
 
 - Kurstitel und Notebook-Titel dürfen in derselben Markdown-Zelle stehen.
 - Der bestehende graue HTML-Stil ist Projektstandard.
+
+Zum Einstieg gehören ein beobachtbares Lernziel, ein Arbeitsauftrag mit prüfbarem Ergebnis und ein Link zur passenden Fachseite. Eine kurze Prüffrage am Phasenanfang ersetzt allgemeine Listen mit vorab abgehakten Arbeitsschritten. Die Fachseite erklärt das Verfahren, das Notebook prüft es am konkreten Datensatz.
 
 ### 3.2 Kapitelstruktur
 
@@ -110,7 +113,7 @@ Folgende Abweichungen sind zulässig, wenn der Notebook-Typ es erfordert:
 
 - Spezial- oder Analyse-Notebooks mit reduziertem Kapitelumfang
 - Themenblöcke mit mehreren Datensätzen oder Vergleichsfällen
-- Notebooks mit stärkerem Tool- oder Explorationscharakter in `00_general` und `09_diverse`
+- Notebooks mit stärkerem Tool- oder Explorationscharakter in `00_general` und `09_xai_ai`
 
 Nicht mehr als Standardbruch gewertet:
 
@@ -286,8 +289,8 @@ Mermaid wird eingesetzt, wenn Prozesslogik visuell klarer ist als in Textform �
 - `06_workflow` — Pipeline-Transformationskette
 - `05_tuning` — CV-Fold-Schema, Hyperparameter-Suche
 - `04_ensemble` — Stacking-Architektur
-- `07_special` — Zeitreihen-Forecasting-Ablauf
-- `09_diverse` — XAI global vs. lokal
+- `07_special_nn` — Zeitreihen-Forecasting-Ablauf
+- `09_xai_ai` — XAI global vs. lokal
 
 **Geringer Nutzen:** einfache Pandas- oder Basisnotebooks (Daten laden, erste EDA).
 
@@ -365,13 +368,17 @@ Cross-Validation, Bootstrapping, Hyperparameter-Tuning, Thresholds.
 
 Pipeline- und Workflow-Logik.
 
-### 9.8 `07_special`
+### 9.8 `07_special_nn`
 
-Vision, NLP, Zeitreihen, Autocoder und andere Spezialthemen.
+Vision, NLP, Zeitreihen, Autoencoder und andere Spezialthemen.
 
-### 9.9 `09_diverse`
+### 9.9 `08_save_load_deploy`
 
-XAI, Apps, Save/Load, KI-gestützte Datenanalyse.
+Modell- und Pipeline-Export, erneutes Laden und Bereitstellung als App.
+
+### 9.10 `09_xai_ai`
+
+XAI und KI-gestützte Datenanalyse.
 
 ---
 
@@ -408,6 +415,6 @@ Vor der Ablage eines neuen oder überarbeiteten Notebooks:
 
 ---
 
-**Version:** 1.1
-**Stand:** März 2026
+**Version:** 1.2
+**Stand:** Dezember 2026
 **Projekt:** ML_Intro

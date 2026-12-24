@@ -21,8 +21,6 @@ has_toc: false
 - **[Modell auswählen](concepts/modeling/modellauswahl.html)** – Aus der Fragestellung und den verfügbaren Daten ein geeignetes Verfahren ableiten.
 - **[Interaktiv ausprobieren](ressourcen/interaktive-visualisierung.html)** – Einen Parameter verändern und beobachten, wie sich das Ergebnis verschiebt.
 
-Für ein erstes eigenes Ergebnis führen die [Praxisprojekte Titanic und MPG](projekte.html) von der Frage über das Notebook bis zur Bewertung. Bei Titanic geht es um eine Klasse, bei MPG um einen Zahlenwert.
-
 Machine Learning lässt sich im Kurs aus drei **Perspektiven** betrachten:
 
 ## Verstehen
@@ -45,7 +43,6 @@ Gestaltung beginnt dort, wo aus einem Modell eine Anwendung wird. Dann zählen R
 | [Orientierung](orientierung.html) | Kursziele und Ablauf im Überblick |
 | [Konzepte](concepts.html) | Daten vorbereiten, Modelle auswählen, Ergebnisse bewerten und Vorhersagen erklären |
 | [Deployment](deployment.html) | Modelle als Webanwendung oder im Container bereitstellen |
-| [Praxisprojekte](projekte.html) | Eine Projektfrage entwickeln und die Ergebnisse beurteilen |
 | [Regulatorisches](regulatorisches.html) | Digitale Souveränität, EU AI Act und ethische Fragen |
 | [Bibliotheken und Werkzeuge](frameworks.html) | Bibliotheken für Datenanalyse, Modellierung und Visualisierung |
 | [Ressourcen](ressourcen.html) | Interaktive Visualisierung und weiterführende Links |

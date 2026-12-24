@@ -20,7 +20,7 @@ has_toc: true
 
 - [Gradient Boosting]({{ '/visualisierungen/xgboost/' | relative_url }}) – Gehen Sie einen Baum weiter. Welche Fehler der bisherigen Vorhersage gleicht der nächste Baum aus?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

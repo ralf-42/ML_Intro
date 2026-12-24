@@ -20,7 +20,7 @@ has_toc: true
 
 - [Validierungskurve]({{ '/visualisierungen/validation_curve/' | relative_url }}) – Ab welcher Modellkomplexität verbessert sich das Trainingsergebnis, während sich das Validierungsergebnis verschlechtert?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

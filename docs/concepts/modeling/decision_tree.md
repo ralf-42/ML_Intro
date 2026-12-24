@@ -24,7 +24,7 @@ has_toc: true
 
 Weiter mit dem [Titanic-Notebook](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/b110_sl_dt_titanic.ipynb) und der [Auswertung der Klassifikation]({{ '/concepts/evaluate/bewertung_klassifizierung.html' | relative_url }}).
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

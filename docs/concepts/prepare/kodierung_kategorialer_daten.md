@@ -21,7 +21,7 @@ has_toc: true
 - [Ordinal- und One-Hot-Kodierung]({{ '/visualisierungen/encoding/' | relative_url }}) – Welche Darstellung legt eine Reihenfolge zwischen den Kategorien nahe? Zählen Sie die erzeugten Spalten.
 - [Target Encoding]({{ '/visualisierungen/target_encoding/' | relative_url }}) – Erhöhen Sie die Glättung. Wie verändert sich der Wert einer seltenen Kategorie im Vergleich zum Gesamtmittel?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

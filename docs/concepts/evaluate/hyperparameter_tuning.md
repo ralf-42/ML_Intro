@@ -19,7 +19,7 @@ has_toc: true
 
 - [Raster- und Zufallssuche]({{ '/visualisierungen/grid_vs_random_search/' | relative_url }}) – Vergleichen Sie bei gleichem Suchbudget, wie viele verschiedene Werte eines einzelnen Parameters beide Verfahren testen.
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

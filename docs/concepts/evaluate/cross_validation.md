@@ -20,7 +20,7 @@ has_toc: true
 
 - [K-Fold-Aufteilung]({{ '/visualisierungen/cross_validation/' | relative_url }}) – Verfolgen Sie einen Datenpunkt durch alle Durchläufe. Wie oft gehört er zur Validierungsmenge?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

@@ -15,5 +15,3 @@ Der [Kursüberblick](orientierung/kursueberblick.html) beschreibt den gesamten A
 | Welche Vorkenntnisse brauche ich? | [Zielgruppe](orientierung/kursueberblick.html#zielgruppe) |
 | Was muss vor dem ersten Notebook eingerichtet sein? | [Vorbereitung](orientierung/kursueberblick.html#vorbereitung) |
 | Wo finde ich die Fachseite und die Übung zu meinem Modul? | [Modulübersicht](orientierung/kursueberblick.html#modulübersicht) |
-
-Wer direkt mit einem Datensatz arbeiten möchte, kann bei den [Praxisprojekten Titanic und MPG](projekte.html) zwischen Klassifikation und Regression wählen.

@@ -20,7 +20,7 @@ has_toc: true
 
 - [Entscheidungsschwelle]({{ '/visualisierungen/threshold/' | relative_url }}) – Senken Sie die Schwelle für die positive Klasse. Wie verändern sich die Anzahl der Fehlalarme und der Anteil erkannter positiver Fälle?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

@@ -13,7 +13,7 @@ has_toc: true
 > **Umfassende Sammlung nützlicher ML-Ressourcen: Videos, Tutorials, Bücher, Tools**<br>
 ---
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

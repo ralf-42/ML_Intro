@@ -20,7 +20,7 @@ has_toc: true
 
 - [Lasso und Ridge]({{ '/visualisierungen/regularization/' | relative_url }}) – Erhöhen Sie die Regularisierungsstärke. Bei welchem Verfahren können einzelne Koeffizienten ganz verschwinden?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

@@ -21,9 +21,6 @@ remote_theme: just-the-docs/just-the-docs
 
 # Just the Docs Navigation Configuration
 # Sidebar wird automatisch aus Seiten mit nav_order generiert
-nav_external_links:
-  - title: GitHub Repository
-    url: https://github.com/ralf-42/ML_Intro
 
 # Build settings
 markdown: kramdown

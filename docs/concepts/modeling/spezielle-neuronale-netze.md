@@ -23,7 +23,7 @@ has_toc: true
 - [Embeddings in 3D]({{ '/visualisierungen/embedding_visual_3d/' | relative_url }}) – Drehen Sie die Ansicht. Warum bleibt die Kosinusähnlichkeit desselben Fahrzeugpaars gleich?
 - [Zeitfenster für Prognosen]({{ '/visualisierungen/rnn_lstm_zeitreihen/' | relative_url }}) – Verschieben Sie das Zeitfenster um einen Schritt. Welcher Wert fällt heraus und welcher wird zum neuen Ziel?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

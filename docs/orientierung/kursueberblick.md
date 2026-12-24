@@ -110,7 +110,7 @@ timeline
 
 ## Modulübersicht
 
-Die Fachseiten erklären die Methode. Die Übungen öffnen das jeweilige Notebook in Google Colab. Vor dem ersten Lauf lohnt sich ein Blick auf die [Vorbereitung](#vorbereitung). Modul 01 bietet zwei Wege, die auf der [Projektseite](../projekte.html) Schritt für Schritt beschrieben sind.
+Die Fachseiten erklären die Methode. Die Übungen öffnen das jeweilige Notebook in Google Colab. Vor dem ersten Lauf lohnt sich ein Blick auf die [Vorbereitung](#vorbereitung). Modul 01 bietet je eine Übung zur Klassifikation und zur Regression.
 
 | Modul | Schwerpunkt | Fachseite | Übung in Colab |
 |:---:|---|---|---|

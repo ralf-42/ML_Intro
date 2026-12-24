@@ -20,7 +20,7 @@ has_toc: true
 
 - [Ziehen mit Zurücklegen]({{ '/visualisierungen/bootstrapping/' | relative_url }}) – Welche Beobachtungen kommen mehrfach vor und welche bleiben in dieser Stichprobe ganz außen vor?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

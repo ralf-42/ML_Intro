@@ -21,7 +21,7 @@ Machine Learning beschreibt Verfahren, die aus Daten Muster ableiten und diese f
 - [Boxplot und Histogramm]({{ '/visualisierungen/verteilungsmasse/' | relative_url }}) – Wo liegen die mittleren 50 Prozent der Werte im Boxplot? Vergleichen Sie diesen Bereich mit dem Histogramm.
 - [Klassenverteilung]({{ '/visualisierungen/haeufigkeit_entropie/' | relative_url }}) – Vergleichen Sie eine ausgeglichene Verteilung mit einer dominierenden Klasse. Wann ist die Entropie größer?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

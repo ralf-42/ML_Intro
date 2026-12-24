@@ -20,7 +20,7 @@ has_toc: true
 
 - [Stacking]({{ '/visualisierungen/stacking/' | relative_url }}) – Verfolgen Sie eine Beobachtung durch die Folds. Welches Modell erzeugt ihre Vorhersage für das Metamodell?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

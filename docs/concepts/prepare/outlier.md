@@ -20,7 +20,7 @@ has_toc: true
 
 - [Einfluss einzelner Punkte]({{ '/visualisierungen/outlier/' | relative_url }}) – Wie verändert ein weit außen liegender Punkt die Steigung der Regressionsgeraden?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

@@ -20,7 +20,7 @@ has_toc: true
 
 - [Fehlende Werte]({{ '/visualisierungen/missing_values/' | relative_url }}) – Vergleichen Sie das Löschen und das Ersetzen fehlender Werte. Wie ändern sich Stichprobengröße und Verteilung?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

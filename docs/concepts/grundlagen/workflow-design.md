@@ -15,7 +15,7 @@ has_toc: true
 
 ---
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC
@@ -408,6 +408,8 @@ model.fit(data_train, target_train, epochs=10)
 
 | Dokument | Frage |
 |---|---|
+| [Train-Test-Split](../prepare/train_test_split.html) | Wann müssen die Daten getrennt werden, damit die Pipeline keine Testdaten zum Lernen verwendet? |
+| [Cross-Validation](../evaluate/cross_validation.html) | Wie wird die Vorverarbeitung für jeden Trainingsfold neu angepasst? |
 
 ---
 

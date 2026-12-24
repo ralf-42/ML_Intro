@@ -15,7 +15,7 @@ has_toc: true
 
 ---
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC
@@ -365,6 +365,8 @@ Die digitale Souveränität Europas wird sich nicht daran entscheiden, ob ein eu
 
 | Dokument | Frage |
 |---|---|
+| [EU AI Act](EU_AI_Act.html) | Welche Rolle spielt der Einsatzkontext für die Einordnung eines KI-Systems? |
+| [Ethik und KI](Ethik_und_KI.html) | Wer trägt die Folgen einer automatisierten Entscheidung? |
 
 ---
 

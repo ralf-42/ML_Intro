@@ -14,7 +14,7 @@ has_toc: true
 
 ---
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC
@@ -22,7 +22,7 @@ has_toc: true
 
 ---
 
-# 1 Ethische Dimensionen
+## 1 Ethische Dimensionen
 
 **Definition & Abgrenzung:**
 
@@ -56,7 +56,7 @@ has_toc: true
 
 <img src="https://raw.githubusercontent.com/ralf-42/GenAI/main/07_image/Pasted image 20250416161530.png" alt="Ethische Grundsätze generativer KI" width="600">
 
-# 2 Rahmenwerke & Praxis
+## 2 Rahmenwerke & Praxis
 
 **Regulatorische Grundlagen:**
 
@@ -84,7 +84,7 @@ has_toc: true
 
 - Praxisnahe Formate wie Fallanalysen, Planspiele oder interdisziplinäre Projektarbeit sind besonders wirksam.
 
-# 3 Risiken & Fehlerquellen
+## 3 Risiken & Fehlerquellen
 
 **Kernrisiken:**
 
@@ -128,7 +128,7 @@ has_toc: true
 
 <div style="page-break-after: always;"></div>
 
-# 4 Chancen & Potenziale
+## 4 Chancen & Potenziale
 
 **Gesellschaftlicher Mehrwert:**
 
@@ -156,7 +156,7 @@ has_toc: true
 
 - Ziel: Technologische Souveränität und gerechter Zugang zu KI.
 
-# 5 Best Practices
+## 5 Best Practices
 
 **Technische Maßnahmen:**
 
@@ -194,6 +194,8 @@ has_toc: true
 
 | Dokument | Frage |
 |---|---|
+| [EU AI Act](EU_AI_Act.html) | Wie wird ein Anwendungsfall regulatorisch eingeordnet? |
+| [Digitale Souveränität](Digitale_Souveraenitaet.html) | Wer behält die Kontrolle über Daten und Werkzeuge? |
 
 ---
 

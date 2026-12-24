@@ -19,7 +19,7 @@ has_toc: true
 
 - [Warenkorbanalyse]({{ '/visualisierungen/association_analysis/' | relative_url }}) – Vergleichen Sie Konfidenz und Lift einer Regel. Wie häufig wird das Produkt auf der rechten Seite ohnehin gekauft?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

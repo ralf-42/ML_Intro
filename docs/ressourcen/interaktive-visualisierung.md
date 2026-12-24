@@ -14,7 +14,7 @@ has_toc: true
 
 ---
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC
@@ -126,6 +126,8 @@ Modellbewertung und Optimierung
 
 | Dokument | Frage |
 |---|---|
+| [Konzepte](../concepts.html) | Welche Methode erklärt die Beobachtung aus der Demo? |
+| [Modellauswahl](../concepts/modeling/modellauswahl.html) | Welches Verfahren passt zur eigenen Aufgabe? |
 
 ---
 

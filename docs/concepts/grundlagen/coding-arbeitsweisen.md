@@ -14,7 +14,7 @@ has_toc: true
 > **Effiziente Arbeitsweisen für die ML-Entwicklung: KI-Assistenz, Checklisten, Code-Snippets und Transfer-Cases**<br>
 ---
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

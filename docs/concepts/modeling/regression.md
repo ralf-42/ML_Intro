@@ -23,7 +23,7 @@ has_toc: true
 
 Weiter mit dem [MPG-Notebook](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/B120_sl_lr_mpg.ipynb) und der [Auswertung der Regression]({{ '/concepts/evaluate/bewertung_regression.html' | relative_url }}).
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

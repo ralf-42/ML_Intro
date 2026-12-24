@@ -15,7 +15,7 @@ has_toc: true
 > Fünf Phasen: Understand, Prepare, Modeling, Evaluate und Deploy
 
 ---
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC

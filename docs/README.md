@@ -35,13 +35,12 @@ docs/
 ├── _includes/               # HTML-Includes (head_custom.html)
 ├── _sass/custom/            # Custom SCSS-Styles
 ├── assets/js/               # JavaScript (callouts.js)
-├── concepts/                # Konzepte (leer, für zukünftige Inhalte)
-├── deployment/              # Deployment-Guides (leer)
-├── frameworks.md            # Frameworks und Werkzeuge
+├── concepts/                # Grundlagen, Vorbereitung, Modelle, Bewertung und XAI
+├── deployment/              # Deployment-Guides
+├── frameworks.md            # Bibliotheken und Werkzeuge
 ├── legal/                   # Impressum, Datenschutz, Haftungsausschluss
-├── projekte.md              # Praxisprojekte Titanic und MPG
-├── regulatorisches/         # Ethik & Recht (leer)
-├── ressourcen/              # Ressourcen & Tools (leer)
+├── regulatorisches/         # Ethik und Regulierung
+├── ressourcen/              # Visualisierungen und Links
 ├── index.md                 # Startseite
 └── *.md                     # Navigationsseiten
 ```

@@ -20,7 +20,7 @@ Durch Bagging und Feature-Randomisierung reduziert er Overfitting und liefert zu
 
 - [Abstimmung im Wald]({{ '/visualisierungen/random_forest/' | relative_url }}) – Verfolgen Sie die Abstimmung für eine Frucht. Wie viele Bäume stimmen gegen die Mehrheit?
 
-# Inhaltsverzeichnis
+## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
 1. TOC
