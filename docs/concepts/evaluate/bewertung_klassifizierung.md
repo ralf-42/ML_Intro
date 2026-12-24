@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Entscheidungsschwelle]({{ '/visualisierungen/threshold/' | relative_url }}) – Senken Sie die Schwelle für die positive Klasse. Wie verändern sich die Anzahl der Fehlalarme und der Anteil erkannter positiver Fälle?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -578,6 +582,6 @@ print(f"Accuracy: {accuracy:.4f}")
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

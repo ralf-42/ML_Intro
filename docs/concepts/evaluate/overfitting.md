@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Validierungskurve]({{ '/visualisierungen/validation_curve/' | relative_url }}) – Ab welcher Modellkomplexität verbessert sich das Trainingsergebnis, während sich das Validierungsergebnis verschlechtert?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -704,6 +708,6 @@ flowchart TB
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Fehlende Werte]({{ '/visualisierungen/missing_values/' | relative_url }}) – Vergleichen Sie das Löschen und das Ersetzen fehlender Werte. Wie ändern sich Stichprobengröße und Verteilung?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -185,6 +189,6 @@ class wrong,result1,result2,result3,result4 stop;
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

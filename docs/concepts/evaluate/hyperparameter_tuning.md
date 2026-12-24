@@ -15,6 +15,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Raster- und Zufallssuche]({{ '/visualisierungen/grid_vs_random_search/' | relative_url }}) – Vergleichen Sie bei gleichem Suchbudget, wie viele verschiedene Werte eines einzelnen Parameters beide Verfahren testen.
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -770,6 +774,6 @@ Hyperparameter-Tuning ist ein essenzieller Schritt, um das volle Potenzial von M
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

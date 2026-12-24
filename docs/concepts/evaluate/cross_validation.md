@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [K-Fold-Aufteilung]({{ '/visualisierungen/cross_validation/' | relative_url }}) – Verfolgen Sie einen Datenpunkt durch alle Durchläufe. Wie oft gehört er zur Validierungsmenge?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -766,6 +770,6 @@ Cross-Validation ist ein unverzichtbares Werkzeug für die robuste Bewertung von
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

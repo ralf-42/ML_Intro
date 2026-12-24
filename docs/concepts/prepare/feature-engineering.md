@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Korrelation und Kovarianz]({{ '/visualisierungen/korrelation_kovarianz/' | relative_url }}) – Wie stark ändert ein einzelner weit entfernter Punkt den gemessenen Zusammenhang?
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -759,6 +763,6 @@ Der iterative Prozess aus Hypothese, Implementierung und Validierung führt schr
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

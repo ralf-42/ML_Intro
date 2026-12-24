@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Z-Score und Min-Max-Skalierung]({{ '/visualisierungen/standardisierung_normalisierung/' | relative_url }}) – Vergleichen Sie dieselbe Stichprobe mit und ohne Ausreißer. Wie viel Platz bleibt den übrigen Werten auf der Min-Max-Skala?
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -334,6 +338,6 @@ flowchart LR
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

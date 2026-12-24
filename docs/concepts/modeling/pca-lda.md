@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Hauptkomponenten]({{ '/visualisierungen/pca/' | relative_url }}) – In welcher Richtung streuen die projizierten Punkte am stärksten? Vergleichen Sie diese Richtung mit der ersten Hauptkomponente.
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -262,6 +266,6 @@ mindmap
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

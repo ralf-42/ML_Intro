@@ -15,9 +15,13 @@ has_toc: false
 
 ---
 
-Machine Learning steht im Kurs nicht für einen abstrakten Sammelbegriff, sondern für einen konkreten Arbeitsablauf: Daten verstehen, vorbereiten, ein Modell auswählen, die Qualität prüfen und das Ergebnis so bereitstellen, dass es außerhalb des Notebooks noch nutzbar bleibt. Genau an dieser Kette scheitern viele erste Projekte. Nicht am Modell allein, sondern an fehlender Datenlogik, schlechter Evaluation oder einer Pipeline, die nur einmal lokal funktioniert.
+## Wo möchten Sie beginnen?
 
-Der Kurs ist deshalb bewusst breiter angelegt als eine reine Modellsammlung. Klassische Verfahren wie Regression, Entscheidungsbäume oder Clustering gehören genauso dazu wie Ensemble-Methoden, neuronale Netze und Explainable AI. Der rote Faden bleibt jedoch derselbe: Welche Methode passt zu welchem Problem, woran erkennt sich ein brauchbares Ergebnis und wo wird der Aufwand größer als der Nutzen?
+- **[Kurs beginnen](orientierung/kursueberblick.html)** – Voraussetzungen prüfen und über die Modulübersicht das erste Notebook öffnen.
+- **[Modell auswählen](concepts/modeling/modellauswahl.html)** – Aus der Fragestellung und den verfügbaren Daten ein geeignetes Verfahren ableiten.
+- **[Interaktiv ausprobieren](ressourcen/interaktive-visualisierung.html)** – Einen Parameter verändern und beobachten, wie sich das Ergebnis verschiebt.
+
+Für ein erstes eigenes Ergebnis führen die [Projekte Titanic und MPG](projekte.html) von der Frage über das Notebook bis zur Bewertung. Bei Titanic geht es um eine Klasse, bei MPG um einen Zahlenwert.
 
 Machine Learning lässt sich im Kurs aus drei **Perspektiven** betrachten:
 
@@ -53,6 +57,6 @@ Gestaltung beginnt dort, wo aus einem Modell eine Anwendung wird. Dann zählen R
 
 ---
 
-**Version:** 1.1<br>
+**Version:** 1.2<br>
 **Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

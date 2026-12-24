@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Einfluss einzelner Punkte]({{ '/visualisierungen/outlier/' | relative_url }}) – Wie verändert ein weit außen liegender Punkt die Steigung der Regressionsgeraden?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -287,6 +291,6 @@ class outlier,linreg,knn,nn stop;
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

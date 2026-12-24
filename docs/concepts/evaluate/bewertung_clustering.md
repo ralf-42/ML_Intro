@@ -15,6 +15,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Silhouettenwerte]({{ '/visualisierungen/silhouette_score/' | relative_url }}) – Suchen Sie die kleinsten Silhouettenwerte. Was verraten sie über die Lage der Punkte zum benachbarten Cluster?
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -231,6 +235,6 @@ flowchart TD
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Isolation Forest]({{ '/visualisierungen/isolation_forest/' | relative_url }}) – Vergleichen Sie die Pfadlängen eines Randpunkts und eines Punkts in einer dichten Gruppe. Welcher lässt sich schneller isolieren?
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -327,6 +331,6 @@ Anomalieerkennung ist schwerer zu evaluieren als klassische Klassifikation, weil
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Mai 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

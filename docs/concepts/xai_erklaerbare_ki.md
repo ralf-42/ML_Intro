@@ -15,6 +15,10 @@ Explainable AI macht Modellvorhersagen prüfbar. Es zeigt, welche Merkmale ein M
 
 ---
 
+**Ausprobieren**
+
+- [Titanic mit SHAP und LIME]({{ '/visualisierungen/xai_shap_lime/' | relative_url }}) – Welche Merkmale sprechen bei einer Person für das Überleben? Vergleichen Sie diese lokale Erklärung mit der globalen Permutationswichtigkeit.
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -396,6 +400,6 @@ Zentrale Paper: Ribeiro et al. (2016) zu LIME, Lundberg & Lee (2017) zu SHAP und
 
 ---
 
-**Version:** 1.3<br>
-**Stand:** April 2026<br>
+**Version:** 1.4<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

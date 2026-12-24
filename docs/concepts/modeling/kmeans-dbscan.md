@@ -16,6 +16,13 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [K-Means]({{ '/visualisierungen/kmeans/' | relative_url }}) – Gehen Sie zwei Iterationen weiter. Wie verändern sich die Zentren und die Summe der quadrierten Abstände?
+- [DBSCAN]({{ '/visualisierungen/dbscan/' | relative_url }}) – Vergrößern Sie den Nachbarschaftsradius bei gleicher Mindestpunktzahl. Welche Punkte gelten danach noch als Rauschen?
+
+Beurteilen Sie anschließend die [Qualität der Cluster]({{ '/concepts/evaluate/bewertung_clustering.html' | relative_url }}).
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -331,6 +338,6 @@ flowchart TB
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

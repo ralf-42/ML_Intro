@@ -16,6 +16,13 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Lineare Regression]({{ '/visualisierungen/lineare_regression/' | relative_url }}) – Ändern Sie die Steigung und übernehmen Sie anschließend die optimale Gerade. Wie verändert sich die Summe der Fehlerquadrate?
+- [Logistische Regression]({{ '/visualisierungen/logistische_regression/' | relative_url }}) – Wo erreicht die Sigmoidkurve die Wahrscheinlichkeit 0,5? Welche Klasse ergibt sich auf jeder Seite dieser Grenze?
+
+Weiter mit dem [MPG-Notebook](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/B120_sl_lr_mpg.ipynb) und der [Auswertung der Regression]({{ '/concepts/evaluate/bewertung_regression.html' | relative_url }}).
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -432,6 +439,6 @@ flowchart TB
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

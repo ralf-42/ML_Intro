@@ -15,6 +15,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Warenkorbanalyse]({{ '/visualisierungen/association_analysis/' | relative_url }}) – Vergleichen Sie Konfidenz und Lift einer Regel. Wie häufig wird das Produkt auf der rechten Seite ohnehin gekauft?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -337,6 +341,6 @@ flowchart TB
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

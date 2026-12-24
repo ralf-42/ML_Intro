@@ -15,6 +15,12 @@ Machine Learning beschreibt Verfahren, die aus Daten Muster ableiten und diese f
 
 ---
 
+**Ausprobieren**
+
+- [Mittelwert und Streuung]({{ '/visualisierungen/statistik_01/' | relative_url }}) – Wie verändert sich die Streuung, wenn ein Messwert weit vom Mittelwert entfernt liegt?
+- [Boxplot und Histogramm]({{ '/visualisierungen/verteilungsmasse/' | relative_url }}) – Wo liegen die mittleren 50 Prozent der Werte im Boxplot? Vergleichen Sie diesen Bereich mit dem Histogramm.
+- [Klassenverteilung]({{ '/visualisierungen/haeufigkeit_entropie/' | relative_url }}) – Vergleichen Sie eine ausgeglichene Verteilung mit einer dominierenden Klasse. Wann ist die Entropie größer?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -568,6 +574,6 @@ flowchart TB
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

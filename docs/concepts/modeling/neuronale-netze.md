@@ -15,6 +15,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Training eines neuronalen Netzes]({{ '/visualisierungen/nn_training_neu/' | relative_url }}) – Verfolgen Sie einen Trainingsschritt. Wie verändert sich ein Gewicht nach der Rückwärtsrechnung?
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -332,6 +336,6 @@ Neuronale Netze werden auch im unüberwachten Lernen eingesetzt:
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

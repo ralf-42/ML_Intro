@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Lasso und Ridge]({{ '/visualisierungen/regularization/' | relative_url }}) – Erhöhen Sie die Regularisierungsstärke. Bei welchem Verfahren können einzelne Koeffizienten ganz verschwinden?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -714,6 +718,6 @@ Regularisierung ist ein unverzichtbares Werkzeug im Machine Learning. Die richti
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

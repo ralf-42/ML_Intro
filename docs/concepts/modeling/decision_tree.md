@@ -16,6 +16,14 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Entropie eines Knotens]({{ '/visualisierungen/entropy/' | relative_url }}) – Vergleichen Sie einen reinen Knoten mit zwei gleich häufigen Klassen. Wann ist die Unsicherheit am größten?
+- [Titanic-Daten aufteilen]({{ '/visualisierungen/dt_split/' | relative_url }}) – Vergleichen Sie zwei mögliche Trennregeln. Welche verringert die gewichtete Unreinheit stärker?
+- [Titanic-Entscheidungsbaum]({{ '/visualisierungen/entscheidungsbaum/' | relative_url }}) – Verfolgen Sie einen Pfad bis zum Blatt. Welche Regeln muss eine Person erfüllen, um dort zu landen?
+
+Weiter mit dem [Titanic-Notebook](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/b110_sl_dt_titanic.ipynb) und der [Auswertung der Klassifikation]({{ '/concepts/evaluate/bewertung_klassifizierung.html' | relative_url }}).
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -295,6 +303,6 @@ Der Entscheidungsbaum ist ein grundlegender Algorithmus, der das Fundament für 
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

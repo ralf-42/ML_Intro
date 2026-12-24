@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Gradient Boosting]({{ '/visualisierungen/xgboost/' | relative_url }}) – Gehen Sie einen Baum weiter. Welche Fehler der bisherigen Vorhersage gleicht der nächste Baum aus?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -245,6 +249,6 @@ flowchart TD
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

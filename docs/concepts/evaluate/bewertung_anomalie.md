@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Rekonstruktionsfehler]({{ '/visualisierungen/autoencoder/' | relative_url }}) – Vergleichen Sie den Fehler eines typischen und eines auffälligen Beispiels. Wo würden Sie die Alarmschwelle setzen?
+
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -185,6 +189,6 @@ y_pred = (anomaly_scores >= threshold).astype(int)
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Mai 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

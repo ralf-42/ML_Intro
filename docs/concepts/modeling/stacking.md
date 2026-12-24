@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Stacking]({{ '/visualisierungen/stacking/' | relative_url }}) – Verfolgen Sie eine Beobachtung durch die Folds. Welches Modell erzeugt ihre Vorhersage für das Metamodell?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -376,6 +380,6 @@ mindmap
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

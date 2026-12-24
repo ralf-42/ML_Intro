@@ -16,6 +16,11 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Ordinal- und One-Hot-Kodierung]({{ '/visualisierungen/encoding/' | relative_url }}) – Welche Darstellung legt eine Reihenfolge zwischen den Kategorien nahe? Zählen Sie die erzeugten Spalten.
+- [Target Encoding]({{ '/visualisierungen/target_encoding/' | relative_url }}) – Erhöhen Sie die Glättung. Wie verändert sich der Wert einer seltenen Kategorie im Vergleich zum Gesamtmittel?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -373,6 +378,6 @@ Die Wahl der richtigen Kodierung ist entscheidend für die Modellperformance. Gr
 
 ---
 
-**Version:** 1.1<br>
-**Stand:**  April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

@@ -16,6 +16,10 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Ziehen mit Zurücklegen]({{ '/visualisierungen/bootstrapping/' | relative_url }}) – Welche Beobachtungen kommen mehrfach vor und welche bleiben in dieser Stichprobe ganz außen vor?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -675,6 +679,6 @@ Bootstrapping ergänzt Cross-Validation optimal: Während Cross-Validation die G
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

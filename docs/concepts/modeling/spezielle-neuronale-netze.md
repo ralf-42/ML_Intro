@@ -15,6 +15,14 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Bildfaltung]({{ '/visualisierungen/cnn_demo/' | relative_url }}) – Verfolgen Sie das Filterfenster um eine Position weiter. Welche Pixel tragen nun zum Ausgabewert bei?
+- [Bildfilter]({{ '/visualisierungen/cnn_filter/' | relative_url }}) – Wählen Sie für dasselbe Bild zwei Filter. Welche Kanten treten jeweils hervor?
+- [Embeddings in 2D]({{ '/visualisierungen/embedding_visual_2d/' | relative_url }}) – Wählen Sie zwei Fahrzeuge. Wie hängt der Winkel zwischen ihren Vektoren mit der Kosinusähnlichkeit zusammen?
+- [Embeddings in 3D]({{ '/visualisierungen/embedding_visual_3d/' | relative_url }}) – Drehen Sie die Ansicht. Warum bleibt die Kosinusähnlichkeit desselben Fahrzeugpaars gleich?
+- [Zeitfenster für Prognosen]({{ '/visualisierungen/rnn_lstm_zeitreihen/' | relative_url }}) – Verschieben Sie das Zeitfenster um einen Schritt. Welcher Wert fällt heraus und welcher wird zum neuen Ziel?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -693,6 +701,6 @@ flowchart TD
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

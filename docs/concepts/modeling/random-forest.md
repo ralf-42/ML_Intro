@@ -16,6 +16,10 @@ Durch Bagging und Feature-Randomisierung reduziert er Overfitting und liefert zu
 
 ---
 
+**Ausprobieren**
+
+- [Abstimmung im Wald]({{ '/visualisierungen/random_forest/' | relative_url }}) – Verfolgen Sie die Abstimmung für eine Frucht. Wie viele Bäume stimmen gegen die Mehrheit?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -404,6 +408,6 @@ Für große $n$ nähert sich dieser Wert $1/e \approx 0,368$ an.
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

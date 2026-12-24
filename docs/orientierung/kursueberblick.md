@@ -110,20 +110,21 @@ timeline
 
 ## Modulübersicht
 
-Die Module sind in thematische Blöcke gegliedert:
+Die Fachseiten erklären die Methode. Die Übungen öffnen das jeweilige Notebook in Google Colab. Vor dem ersten Lauf lohnt sich ein Blick auf die [Vorbereitung](#vorbereitung). Modul 01 bietet zwei Wege, die auf der [Projektseite](../projekte.html) Schritt für Schritt beschrieben sind.
 
-| Modul | Block                           | Inhalt                        | Schwerpunkt                                                        |
-| :---: | -------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
-|  00   | Grundlagen                       | Einführung & Werkzeuge         | Pandas-Grundlagen, Datensatzzugriff, Snippets                      |
-|  01   | Supervised Learning              | Supervised Learning Basics     | Decision Tree (Titanic), lineare Regression (MPG)                  |
-|  02   | Unsupervised Learning            | Unsupervised Learning          | K-Means/DBSCAN, Isolation Forest, Apriori, PCA                     |
-|  03   | Neuronale Netze                  | Neuronale Netze                | MLP und Keras bei Breast-Cancer- und Diamonds-Daten                |
-|  04   | Ensemble & Tuning                | Ensemble-Methoden              | Random Forest, XGBoost, Stacking                                   |
-|  05   | Ensemble & Tuning                | Tuning & Validierung           | Cross-Validation, Bootstrapping, Grid-/Random-/RandomizedSearch, ROC-AUC, AutoML |
-|  06   | Workflow & Spezialthemen         | Workflow-Pipelines             | Scikit-learn-Pipeline (Diamonds)                                   |
-|  07   | Workflow & Spezialthemen         | Spezialanwendungen             | Computer Vision (MNIST, YOLO), NLP (Spam), Zeitreihen, Autoencoder  |
-|  08   | Deployment & Erklärbarkeit       | Speichern, Laden & Deployment  | PMML-Export, Pipeline-Persistenz, Gradio-Apps                      |
-|  09   | Deployment & Erklärbarkeit       | Erklärbarkeit & KI-Integration | XAI (Titanic), KI-gestützte Datenanalyse                           |
+| Modul | Schwerpunkt | Fachseite | Übung in Colab |
+|:---:|---|---|---|
+| 00 | **Grundlagen** – Pandas, Datensätze und Snippets | [ML-Workflow]({{ '/concepts/grundlagen/ml_workflow_erklaerung.html' | relative_url }}) | [Pandas-Grundlagen](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/00_general/B020_pandas_basics.ipynb) |
+| 01 | **Klassifikation** – Überleben auf der Titanic | [Entscheidungsbaum]({{ '/concepts/modeling/decision_tree.html' | relative_url }}) | [Titanic](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/b110_sl_dt_titanic.ipynb) |
+| 01 | **Regression** – Kraftstoffeffizienz in Meilen pro Gallone | [Lineare Regression]({{ '/concepts/modeling/regression.html' | relative_url }}) | [MPG](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/B120_sl_lr_mpg.ipynb) |
+| 02 | **Unüberwachtes Lernen** – K-Means, DBSCAN, Isolation Forest, Apriori und PCA | [Clustering]({{ '/concepts/modeling/kmeans-dbscan.html' | relative_url }}) | [Standorte gruppieren](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/02_unsupervised/b200_ul_kmeans_dbscan_location.ipynb) |
+| 03 | **Neuronale Netze** – MLP und Keras für Breast Cancer und Diamonds | [Neuronale Netze]({{ '/concepts/modeling/neuronale-netze.html' | relative_url }}) | [MLP trainieren](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/03_network/b310_nn_mlp_cancer.ipynb) |
+| 04 | **Ensembles** – Random Forest, XGBoost und Stacking | [XGBoost]({{ '/concepts/modeling/xgboost.html' | relative_url }}) | [XGBoost trainieren](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/04_ensemble/b410_xg_cancer.ipynb) |
+| 05 | **Validierung und Tuning** – Kreuzvalidierung, Bootstrapping, Parametersuche, ROC-AUC und AutoML | [Cross-Validation]({{ '/concepts/evaluate/cross_validation.html' | relative_url }}) | [Titanic validieren](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/05_tuning/b510_cv_dt_titanic.ipynb) |
+| 06 | **Pipelines** – Vorbereitung und Modell in einer Pipeline | [Workflow-Design]({{ '/concepts/grundlagen/workflow-design.html' | relative_url }}) | [Diamonds-Pipeline](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/06_workflow/b600_pipeline_dt_diamonds.ipynb) |
+| 07 | **Spezialanwendungen** – Bildverarbeitung, Sprachverarbeitung, Zeitreihen und Autoencoder | [Spezielle neuronale Netze]({{ '/concepts/modeling/spezielle-neuronale-netze.html' | relative_url }}) | [Ziffern erkennen](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/07_special_nn/b710_vision_keras_mnist.ipynb) |
+| 08 | **Speichern und Bereitstellen** – PMML, Pipeline-Speicherung und Gradio | [Gradio]({{ '/deployment/Gradio_Deployment.html' | relative_url }}) | [Diamonds-App](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/08_save_load_deploy/b820_data_app_gradio_diamonds.ipynb) |
+| 09 | **Erklärbarkeit und KI** – XAI und KI-gestützte Datenanalyse | [Erklärbare KI]({{ '/concepts/xai_erklaerbare_ki.html' | relative_url }}) | [Titanic erklären](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/09_xai_ai/b900_xai_titanic.ipynb) |
 
 Diamonds, Titanic und Breast Cancer Wisconsin sind die Datensätze, die am häufigsten wiederkehren — sie verbinden Module, die sonst unabhängig voneinander stehen könnten.
 
@@ -205,6 +206,6 @@ Fehler gehören zum Lernprozess dazu und sind kein Rückschlag: Eine Fehlermeldu
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** September 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

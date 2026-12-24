@@ -16,6 +16,11 @@ has_toc: true
 
 ---
 
+**Ausprobieren**
+
+- [Nächste Nachbarn]({{ '/visualisierungen/knn/' | relative_url }}) – Wie verändert sich die Klassengrenze, wenn mehr Nachbarn über die Zuordnung abstimmen?
+- [Support Vector Machine]({{ '/visualisierungen/svm/' | relative_url }}) – Vergleichen Sie zwei Werte für C. Was geschieht mit der Breite des Trennbereichs und den Fehlklassifikationen?
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -250,6 +255,6 @@ flowchart TD
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.
