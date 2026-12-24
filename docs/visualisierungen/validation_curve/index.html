@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validation Curve – Bias-Variance-Tradeoff interaktiv</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+
+      --canvas-bg: #0b1220;
+      --canvas-grid: rgba(148, 163, 184, 0.14);
+      --canvas-axis: #94a3b8;
+      --canvas-text: #e2e8f0;
+      --true-line: rgba(148, 163, 184, 0.65);
+
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.11);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+
+      --canvas-bg: #f8fafc;
+      --canvas-grid: rgba(71, 85, 105, 0.13);
+      --canvas-axis: #475569;
+      --canvas-text: #0f172a;
+      --true-line: rgba(71, 85, 105, 0.55);
+
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 760px) {
+      header { position: static; }
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-weight: 700;
+    }
+
+    .control-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .seg-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .canvas-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .canvas-pair { grid-template-columns: 1fr; }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 360px;
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+
+    .canvas-wrap.interactive {
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .diag-banner {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .insight-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .insight-item.emerald { border-left-color: var(--emerald); }
+    .insight-item.rose { border-left-color: var(--rose); }
+
+    .insight-item h3 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .insight-item p {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Validation Curve &amp; Bias-Variance-Tradeoff</h1>
+        <p>Wie Modellkomplexität Trainings- und Validierungs-Score beeinflusst – direkt gekoppelt an das Modellverhalten</p>
+      </div>
+      <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Underfitting vs. Overfitting erkennen</h4><p><strong>Wofür nutzt man das?</strong> Hilft dabei, den „Sweet Spot“ der Modellkomplexität zu finden – weder zu simpel noch übertrainiert.</p><p><strong>Wie funktioniert es?</strong> Ist das Modell zu einfach, sind Trainings- und Testwerte beide schwach. Ist es zu komplex, lernt es die Trainingsdaten auswendig, versagt aber bei neuen Daten.</p><p><strong>Worauf achten?</strong> Ziel ist das Maximum auf der Testkurve (grün). Ein großer Abstand zwischen blau und grün ist ein klares Warnsignal für Overfitting.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten"><span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span></button></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="controls-grid">
+        <div class="control-group">
+          <div class="control-label">
+            <span id="comp-label">Komplexität (max_depth)</span>
+            <span class="control-value" id="comp-val">3</span>
+          </div>
+          <input type="range" id="comp-slider" min="1" max="15" step="1" value="3" oninput="setComplexity(Number(this.value))">
+          <div class="control-hint">
+            <span>1 (sehr einfach)</span>
+            <span>15 (sehr komplex)</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Rauschstärke (σ)</span>
+            <span class="control-value" id="noise-val">0,25</span>
+          </div>
+          <input type="range" id="noise-slider" min="0.05" max="0.55" step="0.05" value="0.25" oninput="setNoise(Number(this.value))">
+          <div class="control-hint">
+            <span>0,05 (sauber)</span>
+            <span>0,55 (stark verrauscht)</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Trainingsgröße (n)</span>
+            <span class="control-value" id="n-val">n = 55</span>
+          </div>
+          <input type="range" id="n-slider" min="20" max="120" step="5" value="55" oninput="setSampleSize(Number(this.value))">
+          <div class="control-hint">
+            <span>n = 20</span>
+            <span>n = 120</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Modellfamilie</span>
+            <button type="button" class="btn" style="padding:3px 9px; font-size:0.76rem;" onclick="resampleData()">🎲 Neue Daten</button>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" id="mode-tree" onclick="setModelType('tree')">Baum (max_depth)</button>
+            <button type="button" class="seg-btn" id="mode-poly" onclick="setModelType('poly')">Polynom (Grad)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="canvas-pair">
+      <div class="card">
+        <div class="panel-header">
+          <span class="panel-title">1. Validation Curve (5-Fold CV)</span>
+          <span class="badge badge-indigo">Tipp: Linie im Diagramm ziehen!</span>
+        </div>
+        <div class="canvas-wrap interactive" id="vc-wrap">
+          <canvas id="vc-canvas" aria-label="Validation Curve mit Train- und CV-Validierungs-Score"></canvas>
+        </div>
+        <div class="legend-bar">
+          <span class="legend-item"><span class="swatch" style="background:var(--indigo)"></span>Trainings-Score (R²)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--emerald)"></span>CV-Validierungs-Score (±1σ)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--rose)"></span>Aktuelle Komplexität</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-header">
+          <span class="panel-title">2. Konkretes Modellverhalten (1D-Daten)</span>
+          <span class="badge badge-emerald" id="fit-badge">max_depth = 3</span>
+        </div>
+        <div class="canvas-wrap" id="fit-wrap">
+          <canvas id="fit-canvas" aria-label="1D-Datenpunkte und gefittetes Modell"></canvas>
+        </div>
+        <div class="legend-bar">
+          <span class="legend-item"><span class="swatch" style="background:var(--true-line); border-top:1px dashed var(--canvas-axis);"></span>Wahre Funktion</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--indigo)"></span>Modellfit</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--indigo)"></span>Trainingsdaten</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--amber)"></span>Validierungsdaten</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Trainings-Score (R²)</span>
+          <span class="kpi-val" style="color:var(--indigo)" id="kpi-train">–</span>
+          <span class="kpi-sub">Anpassung an bekannte Trainingsdaten</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">CV-Validierungs-Score (R²)</span>
+          <span class="kpi-val" style="color:var(--emerald)" id="kpi-val">–</span>
+          <span class="kpi-sub" id="kpi-val-std">± 0,0 % über 5 Folds</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Generalisierungs-Gap</span>
+          <span class="kpi-val" style="color:var(--amber)" id="kpi-gap">–</span>
+          <span class="kpi-sub">Differenz: Train − Validation</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Diagnose</span>
+          <span class="kpi-val" id="kpi-diag" style="font-size:1.05rem;">–</span>
+          <span class="kpi-sub" id="kpi-opt-hint">Empfohlenes Optimum: –</span>
+        </div>
+      </div>
+
+      <div class="diag-banner" id="diag-banner">
+        <span id="diag-text">Bewege den Komplexitäts-Regler oder ziehe die vertikale Linie im linken Diagramm.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="insight-grid">
+        <div class="insight-item">
+          <h3>Underfitting (Hoher Bias)</h3>
+          <p>Beide Kurven – Training und Validierung – liegen niedrig. Das Modell ist zu starr, um die zugrunde liegende Kurve abzubilden. Mehr Daten helfen hier kaum; das Modell braucht mehr Komplexität.</p>
+        </div>
+        <div class="insight-item emerald">
+          <h3>Optimum (Sweet Spot)</h3>
+          <p>Der Validierungs-Score erreicht sein Maximum und das ±1σ-Band ist relativ eng. Das Modell erfasst das wahre Signal, ohne dem zufälligen Rauschen hinterherzulaufen.</p>
+        </div>
+        <div class="insight-item rose">
+          <h3>Overfitting (Hohe Varianz)</h3>
+          <p>Der Trainings-Score klettert Richtung 100 %, aber der Validierungs-Score fällt wieder ab – der Generalisierungs-Gap wächst stark. Das Modell lernt Rauschen auswendig. Gegenmittel: Komplexität begrenzen oder mehr Trainingsdaten (n erhöhen!).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'validation_curve_theme';
+
+    let isReady = false;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        text.textContent = 'Hell';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dunkel';
+      }
+      if (isReady) renderAll();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    (function initTheme() {
+      let saved = 'light';
+      try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+      applyTheme(saved);
+    })();
+
+    // Deterministischer PRNG (Mulberry32)
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return function() {
+        s += 0x6D2B79F5;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randn(rng) {
+      const u1 = Math.max(1e-9, rng());
+      const u2 = rng();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+
+    // Wahre 1D-Funktion
+    function trueFn(x) {
+      return Math.sin(1.75 * Math.PI * x) + 0.35 * Math.cos(3.1 * Math.PI * x);
+    }
+
+    // State
+    let complexity = 3;
+    let noiseSigma = 0.25;
+    let sampleSize = 55;
+    let modelType = 'tree'; // 'tree' | 'poly'
+    let dataSeed = 42;
+
+    let dataset = []; // [{x, y, fold}]
+    let curveResults = []; // [{c, trainMean, valMean, valStd}]
+    let bestComplexity = 3;
+    let vcPlotBounds = { padL: 52, plotW: 300 };
+
+    function generateDataset() {
+      const rng = makeRng(dataSeed);
+      const pts = [];
+      for (let i = 0; i < sampleSize; i++) {
+        const x = (i + 0.15 + 0.7 * rng()) / sampleSize;
+        const y = trueFn(x) + noiseSigma * randn(rng);
+        pts.push({ x, y, fold: 0 });
+      }
+      // Zufällige Zuordnung zu 5 Folds
+      const idxs = pts.map((_, i) => i);
+      for (let i = idxs.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+      }
+      for (let i = 0; i < idxs.length; i++) {
+        pts[idxs[i]].fold = i % 5;
+      }
+      dataset = pts;
+    }
+
+    // --- Modell 1: 1D CART Regression Tree (max_depth = 1..15) ---
+    function fitTree(pts, maxDepth, depth) {
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) sum += pts[i].y;
+      const mean = pts.length ? sum / pts.length : 0;
+
+      if (depth >= maxDepth || pts.length <= 2) {
+        return { leaf: true, val: mean };
+      }
+
+      // Sortiert nach x
+      const sorted = pts.slice().sort((a, b) => a.x - b.x);
+      const n = sorted.length;
+      let totalSum = 0;
+      let totalSq = 0;
+      for (let i = 0; i < n; i++) {
+        totalSum += sorted[i].y;
+        totalSq += sorted[i].y * sorted[i].y;
+      }
+
+      let bestLoss = Infinity;
+      let bestSplit = -1;
+      let bestThresh = 0;
+
+      let leftSum = 0;
+      let leftSq = 0;
+      for (let i = 0; i < n - 1; i++) {
+        const y = sorted[i].y;
+        leftSum += y;
+        leftSq += y * y;
+        if (sorted[i].x === sorted[i + 1].x) continue;
+
+        const nl = i + 1;
+        const nr = n - nl;
+        const rightSum = totalSum - leftSum;
+        const rightSq = totalSq - leftSq;
+
+        const lossL = leftSq - (leftSum * leftSum) / nl;
+        const lossR = rightSq - (rightSum * rightSum) / nr;
+        const loss = lossL + lossR;
+
+        if (loss < bestLoss) {
+          bestLoss = loss;
+          bestSplit = nl;
+          bestThresh = 0.5 * (sorted[i].x + sorted[i + 1].x);
+        }
+      }
+
+      if (bestSplit === -1) return { leaf: true, val: mean };
+
+      return {
+        leaf: false,
+        thresh: bestThresh,
+        left: fitTree(sorted.slice(0, bestSplit), maxDepth, depth + 1),
+        right: fitTree(sorted.slice(bestSplit), maxDepth, depth + 1)
+      };
+    }
+
+    function predictTree(node, x) {
+      let cur = node;
+      while (!cur.leaf) {
+        cur = x <= cur.thresh ? cur.left : cur.right;
+      }
+      return cur.val;
+    }
+
+    // --- Modell 2: Polynomregression auf Chebyshev-Basis (stabil bis Grad 15) ---
+    function chebyshevBasis(x, deg) {
+      const z = 2 * x - 1; // [-1, 1]
+      const phi = new Array(deg + 1);
+      phi[0] = 1;
+      if (deg >= 1) phi[1] = z;
+      for (let k = 2; k <= deg; k++) {
+        phi[k] = 2 * z * phi[k - 1] - phi[k - 2];
+      }
+      return phi;
+    }
+
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => row.concat([b[i]]));
+      for (let col = 0; col < n; col++) {
+        let pivot = col;
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+        }
+        const tmp = M[col]; M[col] = M[pivot]; M[pivot] = tmp;
+        const diag = Math.abs(M[col][col]) < 1e-12 ? 1e-12 : M[col][col];
+        for (let j = col; j <= n; j++) M[col][j] /= diag;
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const f = M[r][col];
+          for (let j = col; j <= n; j++) M[r][j] -= f * M[col][j];
+        }
+      }
+      return M.map(row => row[n]);
+    }
+
+    function fitPoly(pts, deg) {
+      const m = deg + 1;
+      const A = Array.from({ length: m }, () => new Array(m).fill(0));
+      const b = new Array(m).fill(0);
+      for (let i = 0; i < pts.length; i++) {
+        const phi = chebyshevBasis(pts[i].x, deg);
+        const y = pts[i].y;
+        for (let r = 0; r < m; r++) {
+          b[r] += phi[r] * y;
+          for (let c = 0; c < m; c++) {
+            A[r][c] += phi[r] * phi[c];
+          }
+        }
+      }
+      // Winzige numerische Stabilisierung (kein echtes Ridge, damit Overfitting sichtbar bleibt)
+      for (let i = 0; i < m; i++) A[i][i] += 1e-8;
+      return { deg, w: solveLinearSystem(A, b) };
+    }
+
+    function predictPoly(model, x) {
+      const phi = chebyshevBasis(x, model.deg);
+      let s = 0;
+      for (let i = 0; i < phi.length; i++) s += phi[i] * model.w[i];
+      return s;
+    }
+
+    function fitModel(pts, c) {
+      return modelType === 'tree' ? fitTree(pts, c, 0) : fitPoly(pts, c);
+    }
+
+    function predictModel(model, x) {
+      return modelType === 'tree' ? predictTree(model, x) : predictPoly(model, x);
+    }
+
+    function computeR2(pts, model) {
+      let mean = 0;
+      for (let i = 0; i < pts.length; i++) mean += pts[i].y;
+      mean /= pts.length;
+      let ssRes = 0;
+      let ssTot = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const pred = predictModel(model, pts[i].x);
+        const err = pts[i].y - pred;
+        ssRes += err * err;
+        const dev = pts[i].y - mean;
+        ssTot += dev * dev;
+      }
+      if (ssTot < 1e-9) return 0;
+      return Math.max(-0.5, Math.min(1.0, 1 - ssRes / ssTot));
+    }
+
+    function recomputeValidationCurve() {
+      const results = [];
+      let bestVal = -Infinity;
+      let bestC = 1;
+
+      for (let c = 1; c <= 15; c++) {
+        const trainScores = [];
+        const valScores = [];
+        for (let f = 0; f < 5; f++) {
+          const trainPts = dataset.filter(p => p.fold !== f);
+          const valPts = dataset.filter(p => p.fold === f);
+          const m = fitModel(trainPts, c);
+          trainScores.push(computeR2(trainPts, m));
+          valScores.push(computeR2(valPts, m));
+        }
+        const tMean = trainScores.reduce((a, b) => a + b, 0) / 5;
+        const vMean = valScores.reduce((a, b) => a + b, 0) / 5;
+        const vVar = valScores.reduce((a, b) => a + Math.pow(b - vMean, 2), 0) / 5;
+        const vStd = Math.sqrt(vVar);
+
+        results.push({ c, trainMean: tMean, valMean: vMean, valStd: vStd });
+        if (vMean > bestVal) {
+          bestVal = vMean;
+          bestC = c;
+        }
+      }
+      curveResults = results;
+      bestComplexity = bestC;
+    }
+
+    // Steuerungs-Handler
+    function setComplexity(c) {
+      complexity = Math.max(1, Math.min(15, Math.round(c)));
+      document.getElementById('comp-slider').value = String(complexity);
+      document.getElementById('comp-val').textContent = String(complexity);
+      renderAll();
+    }
+
+    function setNoise(val) {
+      noiseSigma = val;
+      document.getElementById('noise-val').textContent = val.toFixed(2).replace('.', ',');
+      generateDataset();
+      recomputeValidationCurve();
+      renderAll();
+    }
+
+    function setSampleSize(n) {
+      sampleSize = n;
+      document.getElementById('n-val').textContent = `n = ${n}`;
+      generateDataset();
+      recomputeValidationCurve();
+      renderAll();
+    }
+
+    function setModelType(type) {
+      modelType = type;
+      document.getElementById('mode-tree').classList.toggle('active', type === 'tree');
+      document.getElementById('mode-poly').classList.toggle('active', type === 'poly');
+      document.getElementById('comp-label').textContent = type === 'tree'
+        ? 'Komplexität (max_depth)'
+        : 'Komplexität (Polynomgrad)';
+      recomputeValidationCurve();
+      renderAll();
+    }
+
+    function resampleData() {
+      dataSeed = Math.floor(Math.random() * 100000) + 1;
+      generateDataset();
+      recomputeValidationCurve();
+      renderAll();
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        bg: cs.getPropertyValue('--canvas-bg').trim(),
+        grid: cs.getPropertyValue('--canvas-grid').trim(),
+        axis: cs.getPropertyValue('--canvas-axis').trim(),
+        text: cs.getPropertyValue('--canvas-text').trim(),
+        indigo: cs.getPropertyValue('--indigo').trim(),
+        indigoSoft: cs.getPropertyValue('--indigo-soft').trim(),
+        emerald: cs.getPropertyValue('--emerald').trim(),
+        emeraldSoft: cs.getPropertyValue('--emerald-soft').trim(),
+        amber: cs.getPropertyValue('--amber').trim(),
+        amberSoft: cs.getPropertyValue('--amber-soft').trim(),
+        rose: cs.getPropertyValue('--rose').trim(),
+        roseSoft: cs.getPropertyValue('--rose-soft').trim(),
+        border: cs.getPropertyValue('--border').trim(),
+        trueLine: cs.getPropertyValue('--true-line').trim()
+      };
+    }
+
+    function prepCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawValidationCurve() {
+      const canvas = document.getElementById('vc-canvas');
+      const p = prepCanvas(canvas);
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const C = getThemeColors();
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 52;
+      const padR = 18;
+      const padT = 26;
+      const padB = 42;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      vcPlotBounds = { padL, plotW };
+
+      const yMin = -0.2;
+      const yMax = 1.05;
+      const xOf = c => padL + ((c - 1) / 14) * plotW;
+      const yOf = v => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * plotH;
+
+      // Schattierte Zonen: Underfitting | Optimum | Overfitting
+      const optLow = Math.max(1, bestComplexity - 1);
+      const optHigh = Math.min(15, bestComplexity + 1);
+      const xOptL = xOf(optLow);
+      const xOptR = xOf(optHigh);
+
+      // Underfitting
+      if (xOptL > padL) {
+        ctx.fillStyle = C.amberSoft;
+        ctx.fillRect(padL, padT, xOptL - padL, plotH);
+      }
+      // Optimum
+      ctx.fillStyle = C.emeraldSoft;
+      ctx.fillRect(xOptL, padT, Math.max(6, xOptR - xOptL), plotH);
+      // Overfitting
+      if (xOptR < padL + plotW) {
+        ctx.fillStyle = C.roseSoft;
+        ctx.fillRect(xOptR, padT, padL + plotW - xOptR, plotH);
+      }
+
+      // Zonen-Beschriftungen oben
+      ctx.font = '700 10px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      if (xOptL - padL > 54) {
+        ctx.fillStyle = C.amber;
+        ctx.fillText('Underfitting', (padL + xOptL) / 2, padT + 14);
+      }
+      ctx.fillStyle = C.emerald;
+      ctx.fillText('Optimum', (xOptL + xOptR) / 2, padT + 14);
+      if (padL + plotW - xOptR > 54) {
+        ctx.fillStyle = C.rose;
+        ctx.fillText('Overfitting', (xOptR + padL + plotW) / 2, padT + 14);
+      }
+
+      // Horizontales Gitter
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      const yTicks = [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0];
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = C.axis;
+      ctx.textAlign = 'right';
+      for (const yt of yTicks) {
+        const py = yOf(yt);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+        ctx.fillText(Math.round(yt * 100) + '%', padL - 7, py + 3);
+      }
+
+      // X-Ticks
+      ctx.textAlign = 'center';
+      for (let c = 1; c <= 15; c += 2) {
+        const px = xOf(c);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+        ctx.fillText(String(c), px, padT + plotH + 15);
+      }
+
+      // ±1σ-Band für Validierungs-Score
+      ctx.beginPath();
+      for (let i = 0; i < curveResults.length; i++) {
+        const r = curveResults[i];
+        const px = xOf(r.c);
+        const py = yOf(r.valMean + r.valStd);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      for (let i = curveResults.length - 1; i >= 0; i--) {
+        const r = curveResults[i];
+        ctx.lineTo(xOf(r.c), yOf(r.valMean - r.valStd));
+      }
+      ctx.closePath();
+      ctx.fillStyle = C.emeraldSoft;
+      ctx.fill();
+
+      // Trainings-Kurve
+      ctx.beginPath();
+      curveResults.forEach((r, i) => {
+        const px = xOf(r.c);
+        const py = yOf(r.trainMean);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = C.indigo;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Validierungs-Kurve
+      ctx.beginPath();
+      curveResults.forEach((r, i) => {
+        const px = xOf(r.c);
+        const py = yOf(r.valMean);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = C.emerald;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Aktuelle Komplexitätslinie
+      const curX = xOf(complexity);
+      const curRes = curveResults[complexity - 1];
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = C.rose;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(curX, padT);
+      ctx.lineTo(curX, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Hervorgehobene Punkte an aktueller Komplexität
+      if (curRes) {
+        const ty = yOf(curRes.trainMean);
+        const vy = yOf(curRes.valMean);
+
+        // Gap-Pfeil/Linie
+        ctx.strokeStyle = C.amber;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(curX, ty);
+        ctx.lineTo(curX, vy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(curX, ty, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = C.indigo;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(curX, vy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = C.emerald;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // Rahmen & Achsentitel
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, plotW, plotH);
+
+      ctx.fillStyle = C.axis;
+      ctx.font = '600 11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        modelType === 'tree' ? 'Modellkomplexität: max_depth →' : 'Modellkomplexität: Polynomgrad →',
+        padL + plotW / 2,
+        h - 8
+      );
+
+      ctx.save();
+      ctx.translate(14, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('R²-Score', 0, 0);
+      ctx.restore();
+    }
+
+    function drawModelFit() {
+      const canvas = document.getElementById('fit-canvas');
+      const p = prepCanvas(canvas);
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const C = getThemeColors();
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 46;
+      const padR = 18;
+      const padT = 22;
+      const padB = 42;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const yMin = -2.2;
+      const yMax = 2.2;
+      const xOf = x => padL + x * plotW;
+      const yOf = y => padT + (1 - (Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * plotH;
+
+      // Gitter
+      ctx.strokeStyle = C.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = C.axis;
+      ctx.textAlign = 'right';
+      for (const yt of [-2, -1, 0, 1, 2]) {
+        const py = yOf(yt);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+        ctx.fillText(String(yt), padL - 7, py + 3);
+      }
+
+      // Split Fold 0 als sichtbares Validierungs-Set, Folds 1..4 als Training
+      const trainPts = dataset.filter(pt => pt.fold !== 0);
+      const valPts = dataset.filter(pt => pt.fold === 0);
+      const model = fitModel(trainPts, complexity);
+
+      // Wahre Funktion (gestrichelt)
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = C.trueLine;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const x = i / 180;
+        const py = yOf(trueFn(x));
+        if (i === 0) ctx.moveTo(xOf(x), py); else ctx.lineTo(xOf(x), py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Modell-Vorhersagekurve
+      ctx.beginPath();
+      for (let i = 0; i <= 260; i++) {
+        const x = i / 260;
+        const pred = predictModel(model, x);
+        const py = yOf(pred);
+        if (i === 0) ctx.moveTo(xOf(x), py); else ctx.lineTo(xOf(x), py);
+      }
+      ctx.strokeStyle = C.indigo;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Trainingspunkte
+      for (const pt of trainPts) {
+        ctx.beginPath();
+        ctx.arc(xOf(pt.x), yOf(pt.y), 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = C.indigo;
+        ctx.fill();
+      }
+
+      // Validierungspunkte (Fold 0)
+      for (const pt of valPts) {
+        ctx.beginPath();
+        ctx.arc(xOf(pt.x), yOf(pt.y), 4.6, 0, Math.PI * 2);
+        ctx.fillStyle = C.amber;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+
+      // Rahmen & Achsen
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, plotW, plotH);
+
+      ctx.fillStyle = C.axis;
+      ctx.font = '600 11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Eingangsmerkmal x', padL + plotW / 2, h - 8);
+
+      ctx.save();
+      ctx.translate(14, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Zielwert y', 0, 0);
+      ctx.restore();
+    }
+
+    function updateKPIs() {
+      const r = curveResults[complexity - 1];
+      if (!r) return;
+      const gap = r.trainMean - r.valMean;
+
+      document.getElementById('fit-badge').textContent =
+        modelType === 'tree' ? `max_depth = ${complexity}` : `Polynomgrad = ${complexity}`;
+
+      document.getElementById('kpi-train').textContent = (r.trainMean * 100).toFixed(1).replace('.', ',') + ' %';
+      document.getElementById('kpi-val').textContent = (r.valMean * 100).toFixed(1).replace('.', ',') + ' %';
+      document.getElementById('kpi-val-std').textContent = `± ${(r.valStd * 100).toFixed(1).replace('.', ',')} % über 5 Folds`;
+      document.getElementById('kpi-gap').textContent = (gap * 100).toFixed(1).replace('.', ',') + ' Pp';
+      document.getElementById('kpi-opt-hint').textContent = `Empfohlenes Optimum: ${bestComplexity}`;
+
+      const diagEl = document.getElementById('kpi-diag');
+      const bannerText = document.getElementById('diag-text');
+
+      if (complexity < bestComplexity - 1) {
+        diagEl.textContent = 'Underfitting';
+        diagEl.style.color = 'var(--amber)';
+        bannerText.innerHTML =
+          `<strong>Underfitting (Hoher Bias):</strong> Bei Komplexität <strong>${complexity}</strong> ist das Modell zu einfach – es verfehlt die Struktur der Daten. Erhöhe die Komplexität Richtung <strong>${bestComplexity}</strong>.`;
+      } else if (complexity > bestComplexity + 1) {
+        diagEl.textContent = 'Overfitting';
+        diagEl.style.color = 'var(--rose)';
+        bannerText.innerHTML =
+          `<strong>Overfitting (Hohe Varianz):</strong> Der Trainings-Score liegt bei <strong>${(r.trainMean * 100).toFixed(1).replace('.', ',')} %</strong>, aber die Validierung fällt um <strong>${(gap * 100).toFixed(1).replace('.', ',')} Prozentpunkte</strong> ab. Das Modell passt sich an Rauschen an!`;
+      } else {
+        diagEl.textContent = 'Optimum (Sweet Spot)';
+        diagEl.style.color = 'var(--emerald)';
+        bannerText.innerHTML =
+          `<strong>Sweet Spot getroffen!</strong> Bei Komplexität <strong>${complexity}</strong> ist der CV-Validierungs-Score nahe seinem Maximum und der Generalisierungs-Gap bleibt kontrolliert.`;
+      }
+    }
+
+    function renderAll() {
+      drawValidationCurve();
+      drawModelFit();
+      updateKPIs();
+    }
+
+    // Ziehen / Klicken auf dem linken Validation-Curve-Canvas
+    (function setupDrag() {
+      const wrap = document.getElementById('vc-wrap');
+      let dragging = false;
+
+      function updateFromEvent(e) {
+        const rect = wrap.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const relX = clientX - rect.left;
+        const frac = (relX - vcPlotBounds.padL) / Math.max(1, vcPlotBounds.plotW);
+        const c = Math.round(1 + Math.max(0, Math.min(1, frac)) * 14);
+        if (c !== complexity) setComplexity(c);
+      }
+
+      wrap.addEventListener('pointerdown', e => {
+        dragging = true;
+        wrap.setPointerCapture(e.pointerId);
+        updateFromEvent(e);
+      });
+      wrap.addEventListener('pointermove', e => {
+        if (dragging) updateFromEvent(e);
+      });
+      wrap.addEventListener('pointerup', () => { dragging = false; });
+      wrap.addEventListener('pointercancel', () => { dragging = false; });
+    })();
+
+    // Init
+    generateDataset();
+    recomputeValidationCurve();
+
+    const ro = new ResizeObserver(() => renderAll());
+    isReady = true;
+    ro.observe(document.getElementById('vc-wrap'));
+    ro.observe(document.getElementById('fit-wrap'));
+    renderAll();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"comp-slider":"Modellkomplexität: Steuert, wie fein sich das Modell an die Daten anpassen darf (Baumtiefe bzw. Polynomgrad). Zu niedrig = Underfitting, zu hoch = Overfitting.","noise-slider":"Datenrauschen σ: Stärke der zufälligen Streuung in den Messwerten. Mehr Rauschen macht komplexe Modelle schneller anfällig für Overfitting.","n-slider":"Trainingsgröße n: Anzahl der verfügbaren Trainingsbeispiele. Mehr Daten schließen die Lücke zwischen Trainings- und Test-Score."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

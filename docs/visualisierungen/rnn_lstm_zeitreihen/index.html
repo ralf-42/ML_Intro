@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RNN &amp; LSTM Zeitreihen – Sliding Window, Gates &amp; Zerlegung</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --canvas-bg: #0a101d;
+      --grid-line: rgba(148, 163, 184, 0.09);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --sky: #0284c7;
+      --canvas-bg: #f8fafc;
+      --grid-line: rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 800; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .slider-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+    .ts-wrap { aspect-ratio: 24 / 9; min-height: 240px; max-height: 340px; }
+    .lstm-wrap { aspect-ratio: 16 / 9; min-height: 250px; max-height: 340px; }
+    .mem-wrap { aspect-ratio: 16 / 7; min-height: 170px; max-height: 230px; }
+    .decomp-wrap { aspect-ratio: 20 / 12; min-height: 340px; max-height: 460px; }
+    .train-pred-wrap { aspect-ratio: 16 / 10; min-height: 260px; max-height: 360px; }
+    .train-loss-wrap { aspect-ratio: 16 / 10; min-height: 260px; max-height: 360px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #tsCanvas { cursor: pointer; }
+
+    .sample-box {
+      margin-top: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sample-x { color: var(--indigo); font-weight: 700; }
+    .sample-y { color: var(--emerald); font-weight: 800; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .lstm-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .lstm-grid { grid-template-columns: 1fr; } }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .slider-name { font-size: 0.79rem; font-weight: 700; }
+    .slider-box input[type="range"] { width: 100%; }
+
+    .decomp-eq {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hint { font-size: 0.77rem; color: var(--text-muted); margin-top: 8px; }
+    .explain p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; }
+    .explain p:last-child { margin-bottom: 0; }
+    .explain strong { color: var(--text-main); }
+
+    /* Tab 3: Training & Lernkurve */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .kpi-delta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .kpi-delta.good { color: var(--emerald); }
+    .kpi-delta.warn { color: var(--amber); }
+    .kpi-delta.bad { color: var(--rose); }
+
+    .train-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .train-grid { grid-template-columns: 1fr; } }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-inline input[type="checkbox"] {
+      accent-color: var(--rose);
+      cursor: pointer;
+    }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>RNN &amp; LSTM Zeitreihen – Sliding Window, Gates &amp; Zerlegung</h1>
+        <p>Wie aus Zeitreihen Trainingsfenster (X → y) entstehen, wie LSTM-Gates Langzeit-Kontext bewahren und wie Trend + Saison + Rest wirken</p>
+      </div>
+      <div class="btn-row">
+        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Zeitreihen-Vorhersage mit LSTM</h4><p><strong>Wofür nutzt man das?</strong> Prognostiziert künftige Werte aus zeitlichen Verläufen – z. B. Stromverbrauch, Wetterdaten, Verkaufszahlen oder Maschinensensoren.</p><p><strong>Wie funktioniert es?</strong> Ein gleitendes Zeitfenster macht aus der Vergangenheit Lernbeispiele für den nächsten Schritt; spezielle Speicher-Tore (Gates) helfen dem Netz, wichtige Trends länger zu behalten.</p><p><strong>Worauf achten?</strong> Zeitreihen immer strikt zeitlich trennen (Vergangenheit trainieren, Zukunft testen) – niemals zufällig durchmischen!</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Zeitreihen-Canvas mit Sliding Window -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">1. Zeitreihe &amp; Sliding Window (TimeseriesGenerator: X<sub>t−w…t−1</sub> → y<sub>t</sub>)</span>
+        <div class="btn-row" id="signalButtons">
+          <button class="btn active" type="button" data-sig="sinus" onclick="selectSignal('sinus')">Sinus + Trend</button>
+          <button class="btn" type="button" data-sig="temp" onclick="selectSignal('temp')">Temperaturverlauf (Saison)</button>
+          <button class="btn" type="button" data-sig="outlier" onclick="selectSignal('outlier')">Saison + Ausreißer</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-row">
+          <button class="btn" type="button" onclick="stepWindow(-1)">◀ Schritt zurück</button>
+          <button class="btn btn-primary" type="button" id="btnPlay" onclick="togglePlay()">▶ Play</button>
+          <button class="btn" type="button" onclick="stepWindow(1)">Schritt vor ▶</button>
+        </div>
+
+        <div class="btn-row">
+          <div class="slider-inline">
+            <span>Fenstergröße w (look_back):</span>
+            <input type="range" id="windowSlider" min="3" max="12" step="1" value="6" style="width: 105px;" oninput="onWindowChange(this.value)">
+            <span class="slider-val" id="windowVal">6</span>
+          </div>
+          <span class="pill"><span class="pill-dot" style="background: var(--indigo)"></span> Eingabe X</span>
+          <span class="pill"><span class="pill-dot" style="background: var(--emerald)"></span> Ziel y<sub>t</sub> / Forecast ŷ</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap ts-wrap" id="tsWrap">
+        <canvas id="tsCanvas"></canvas>
+      </div>
+
+      <div class="sample-box" id="sampleBox">
+        <span class="sample-x" id="sampleX">X = […]</span>
+        <span class="sample-y" id="sampleY">→ y = – | Forecast ŷ = –</span>
+      </div>
+      <p class="hint">
+        <strong>Tipp:</strong> Klicke direkt in die Zeitreihe, um den Zielzeitpunkt t zu verschieben, oder starte Play, um das gleitende Trainingsfenster zu beobachten.
+      </p>
+    </section>
+
+    <!-- 2. Tabs: LSTM-Gates vs. Saison-Zerlegung vs. Training -->
+    <section class="card">
+      <div class="tab-bar">
+        <button class="btn active" type="button" id="tabBtnLstm" onclick="switchTab('lstm')">🧠 Tab 1: LSTM-Zellzustand &amp; 3 Gates</button>
+        <button class="btn" type="button" id="tabBtnDecomp" onclick="switchTab('decomp')">📊 Tab 2: Saison-Zerlegung (Trend + Saison + Rest)</button>
+        <button class="btn" type="button" id="tabBtnTrain" onclick="switchTab('train')">📈 Tab 3: Training &amp; Lernkurve (Epochen)</button>
+      </div>
+
+      <!-- Tab 1: LSTM-Zelle -->
+      <div class="tab-panel active" id="panelLstm">
+        <div class="lstm-grid">
+          <div>
+            <div class="card-head" style="margin-bottom: 8px;">
+              <span class="card-title" style="font-size: 0.85rem;">LSTM-Zelle am aktuellen Zeitschritt t</span>
+              <span class="pill" id="cellStatePill">C_t = 0.00 · h_t = 0.00</span>
+            </div>
+            <div class="canvas-wrap lstm-wrap" id="lstmWrap">
+              <canvas id="lstmCanvas"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <div class="slider-box">
+              <div class="slider-head">
+                <span class="slider-name" style="color: var(--rose);">1. Forget-Gate f<sub>t</sub> (Langzeit-Gedächtnis behalten)</span>
+                <span class="slider-val" id="valForget" style="color: var(--rose);">0.85</span>
+              </div>
+              <input type="range" id="slForget" min="0.05" max="0.98" step="0.01" value="0.85" oninput="onGateChange()">
+              <div class="hint" style="margin-top: 3px;">Hoch (≈ 0.9): alter Zellzustand C<sub>t−1</sub> bleibt erhalten · Niedrig: schnelles Vergessen.</div>
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-head">
+                <span class="slider-name" style="color: var(--indigo);">2. Input-Gate i<sub>t</sub> (Neuen Messwert x<sub>t</sub> aufnehmen)</span>
+                <span class="slider-val" id="valInput" style="color: var(--indigo);">0.35</span>
+              </div>
+              <input type="range" id="slInput" min="0.05" max="0.98" step="0.01" value="0.35" oninput="onGateChange()">
+              <div class="hint" style="margin-top: 3px;">Steuert, wie stark der aktuelle Wert den Zellzustand C<sub>t</sub> aktualisiert.</div>
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-head">
+                <span class="slider-name" style="color: var(--emerald);">3. Output-Gate o<sub>t</sub> (Ausgabe für Vorhersage h<sub>t</sub>)</span>
+                <span class="slider-val" id="valOutput" style="color: var(--emerald);">0.80</span>
+              </div>
+              <input type="range" id="slOutput" min="0.05" max="0.98" step="0.01" value="0.80" oninput="onGateChange()">
+              <div class="hint" style="margin-top: 3px;">Filtert, wie viel vom Zellzustand C<sub>t</sub> als Hidden State h<sub>t</sub> nach außen geht.</div>
+            </div>
+
+            <div class="card-head" style="margin-bottom: 6px; margin-top: 10px;">
+              <span class="card-title" style="font-size: 0.8rem;">Zellzustand C<sub>t</sub> im aktuellen Fenster (w Schritte)</span>
+            </div>
+            <div class="canvas-wrap mem-wrap" id="memWrap">
+              <canvas id="memCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Saison-Zerlegung -->
+      <div class="tab-panel" id="panelDecomp">
+        <div class="decomp-eq" id="decompEq">
+          Original y(t) = Trend T(t) + Saison S(t) + Rest R(t)
+        </div>
+        <div class="canvas-wrap decomp-wrap" id="decompWrap">
+          <canvas id="decompCanvas"></canvas>
+        </div>
+        <p class="hint">
+          Die additive Zerlegung trennt das Signal in langfristigen <strong>Trend</strong>, periodische <strong>Saison</strong> und unregelmäßigen <strong>Rest</strong> (bei „Saison + Ausreißer“ sticht der Ausreißer im Rest klar hervor).
+        </p>
+      </div>
+
+      <!-- Tab 3: Training & Lernkurve (Epochen) -->
+      <div class="tab-panel" id="panelTrain">
+        <div class="controls-bar">
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" id="btnTrainToggle" onclick="toggleTrainPlay()">▶ Training starten</button>
+            <button class="btn" type="button" id="btnStep1" onclick="stepEpochs(1)">+1 Epoche</button>
+            <button class="btn" type="button" id="btnStep10" onclick="stepEpochs(10)">+10 Epochen</button>
+            <button class="btn" type="button" onclick="resetTrainingModel()">↺ Reset (Epoche 0)</button>
+          </div>
+
+          <div class="btn-row">
+            <div class="slider-inline">
+              <span>Lernrate η:</span>
+              <input type="range" id="lrSlider" min="0.005" max="0.15" step="0.005" value="0.03" style="width: 105px;" oninput="onLrChange(this.value)">
+              <span class="slider-val" id="lrVal">0.030</span>
+            </div>
+            <label class="check-inline">
+              <input type="checkbox" id="chkErrLines" checked onchange="onErrLinesToggle(this.checked)">
+              <span>Fehlerlinien</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Epoche</span>
+            <span class="kpi-value" id="kpiEpoch">0 / 120</span>
+            <span class="kpi-delta" id="kpiSplitInfo">Split: –</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Train-RMSE</span>
+            <span class="kpi-value" id="kpiTrainRmse">–</span>
+            <span class="kpi-delta" id="kpiTrainRmseDelta">Basis (Epoche 0)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Test-RMSE</span>
+            <span class="kpi-value" id="kpiTestRmse">–</span>
+            <span class="kpi-delta" id="kpiTestRmseDelta">Basis (Epoche 0)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Train-R²</span>
+            <span class="kpi-value" id="kpiTrainR2">–</span>
+            <span class="kpi-delta" id="kpiTrainR2Delta">Basis (Epoche 0)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Test-R²</span>
+            <span class="kpi-value" id="kpiTestR2">–</span>
+            <span class="kpi-delta" id="kpiTestR2Delta">Basis (Epoche 0)</span>
+          </div>
+        </div>
+
+        <div class="train-grid">
+          <div>
+            <div class="card-head" style="margin-bottom: 8px;">
+              <span class="card-title" style="font-size: 0.85rem;">Vorhersage ŷ<sub>t</sub> vs. echte Zeitreihe y<sub>t</sub> (chronologischer 70 / 30 Split)</span>
+              <div class="btn-row">
+                <span class="pill"><span class="pill-dot" style="background: var(--indigo)"></span> Echt y<sub>t</sub></span>
+                <span class="pill"><span class="pill-dot" style="background: var(--emerald)"></span> ŷ Train</span>
+                <span class="pill"><span class="pill-dot" style="background: var(--amber)"></span> ŷ Test</span>
+              </div>
+            </div>
+            <div class="canvas-wrap train-pred-wrap" id="trainPredWrap">
+              <canvas id="trainPredCanvas"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-head" style="margin-bottom: 8px;">
+              <span class="card-title" style="font-size: 0.85rem;">Lernkurve über Epochen (0 → 120)</span>
+              <div class="btn-row">
+                <button class="btn active" type="button" id="btnMetricRmse" onclick="setCurveMetric('rmse')" style="padding: 3px 9px; font-size: 0.72rem;">RMSE</button>
+                <button class="btn" type="button" id="btnMetricR2" onclick="setCurveMetric('r2')" style="padding: 3px 9px; font-size: 0.72rem;">R²</button>
+              </div>
+            </div>
+            <div class="canvas-wrap train-loss-wrap" id="trainLossWrap">
+              <canvas id="trainLossCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <p class="hint">
+          <strong>Live-Modell (Residual-MLP + Adam):</strong> Aus den Sliding-Window-Paaren (X<sub>t−w…t−1</sub> → y<sub>t</sub>) werden die ersten <strong>70 %</strong> zum Trainieren und die letzten <strong>30 %</strong> chronologisch zum Testen verwendet (Mittelwert &amp; Streuung nur auf Train berechnet – kein Data Leakage). Bei Epoche 0 startet die Vorhersage flach/zufällig und schmiegt sich mit jeder Epoche enger an y<sub>t</sub> an.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Didaktische Einordnung -->
+    <section class="card explain">
+      <div class="card-head">
+        <span class="card-title">Zusammenhang zu Keras TimeseriesGenerator &amp; LSTM-Prognosen</span>
+      </div>
+      <p>
+        Neuronale Netze für Zeitreihen benötigen strukturierte Paare aus Vergangenheit und Zukunft. Ein <strong>Sliding Window</strong> mit Fenstergröße <strong>w</strong> (<code>look_back</code>) verschiebt sich Schritt für Schritt über die Reihe und erzeugt Trainingspaare <strong>(X = [x<sub>t−w</sub>, …, x<sub>t−1</sub>] → y = x<sub>t</sub>)</strong>.
+      </p>
+      <p>
+        Ein klassisches RNN vergisst frühe Werte im Fenster oft zu schnell (Vanishing Gradient). Ein <strong>LSTM (Long Short-Term Memory)</strong> besitzt deshalb einen separaten <strong>Zellzustand C<sub>t</sub></strong> (die „Gedächtnis-Autobahn“), der über drei gelernte Gates gesteuert wird: <strong>C<sub>t</sub> = f<sub>t</sub> · C<sub>t−1</sub> + i<sub>t</sub> · C̃<sub>t</sub></strong> und <strong>h<sub>t</sub> = o<sub>t</sub> · tanh(C<sub>t</sub>)</strong>.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'rnn_lstm_zeitreihen_theme';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        text.textContent = 'Hell';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dunkel';
+      }
+      drawAll();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (e) {}
+      applyTheme(saved);
+    }
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const g = (v) => s.getPropertyValue(v).trim();
+      return {
+        bg: g('--canvas-bg'),
+        card: g('--bg-card'),
+        subtle: g('--bg-subtle'),
+        border: g('--border'),
+        borderStrong: g('--border-strong'),
+        text: g('--text-main'),
+        muted: g('--text-muted'),
+        grid: g('--grid-line'),
+        indigo: g('--indigo'),
+        indigoSoft: g('--indigo-soft'),
+        emerald: g('--emerald'),
+        emeraldSoft: g('--emerald-soft'),
+        amber: g('--amber'),
+        amberSoft: g('--amber-soft'),
+        rose: g('--rose'),
+        roseSoft: g('--rose-soft'),
+        sky: g('--sky')
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // --- Zeitreihen-Daten ---
+    const N_POINTS = 48;
+    const PERIOD = 12;
+
+    let signalType = 'sinus';
+    let windowSize = 6;
+    let targetIdx = 14;
+    let activeTab = 'lstm';
+    let playTimer = null;
+
+    let gateForget = 0.85;
+    let gateInput = 0.35;
+    let gateOutput = 0.80;
+
+    let series = { y: [], trend: [], season: [], resid: [], unit: '', minY: 0, maxY: 1 };
+
+    function buildSeries(type) {
+      const y = [], trend = [], season = [], resid = [];
+      // Deterministisches leichtes Rauschen
+      const noise = (i) => Math.sin(i * 12.9898) * 0.35 + Math.cos(i * 4.1414) * 0.25;
+
+      for (let t = 0; t < N_POINTS; t++) {
+        let tr = 0, sa = 0, re = 0;
+        if (type === 'sinus') {
+          tr = 10 + 0.28 * t;
+          sa = 4.2 * Math.sin((2 * Math.PI * t) / PERIOD);
+          re = 0.45 * noise(t);
+        } else if (type === 'temp') {
+          // Monatlicher Temperaturverlauf (°C) über 4 Jahre
+          tr = 11.2 + 0.045 * t;
+          sa = 9.5 * Math.sin((2 * Math.PI * (t - 3)) / PERIOD);
+          re = 1.1 * noise(t + 7);
+        } else {
+          // Saison + klarer Ausreißer
+          tr = 12 + 0.14 * t;
+          sa = 5.5 * Math.sin((2 * Math.PI * t) / PERIOD);
+          re = 0.65 * noise(t + 19);
+          if (t === 22) re += 9.5;
+          if (t === 37) re -= 7.8;
+        }
+        trend.push(tr);
+        season.push(sa);
+        resid.push(re);
+        y.push(tr + sa + re);
+      }
+
+      const minY = Math.min(...y) - 2;
+      const maxY = Math.max(...y) + 2;
+      const unit = type === 'temp' ? '°C' : '';
+      series = { y, trend, season, resid, unit, minY, maxY };
+    }
+
+    // Einfache realistische Forecast-Schätzung aus dem Fenster (Trend + Saison-Fortsetzung)
+    function computeForecast(startIdx, steps) {
+      const preds = [];
+      const wStart = Math.max(0, startIdx - windowSize);
+      const win = series.y.slice(wStart, startIdx);
+      const slope = win.length >= 2 ? (win[win.length - 1] - win[0]) / (win.length - 1) : 0;
+
+      for (let s = 0; s < steps; s++) {
+        const idx = startIdx + s;
+        if (idx < N_POINTS) {
+          // Kombiniere echtes Trend+Saison-Signal mit leichtem Glättungsfehler abhängig von windowSize
+          const base = series.trend[idx] + series.season[idx];
+          const errScale = Math.max(0.15, (13 - windowSize) * 0.06);
+          const drift = slope * 0.12 * (s + 1);
+          preds.push(base + drift * errScale + Math.sin(idx * 2.1) * errScale * 0.8);
+        } else {
+          const prev = preds.length ? preds[preds.length - 1] : series.y[N_POINTS - 1];
+          preds.push(prev + slope * 0.35);
+        }
+      }
+      return preds;
+    }
+
+    // Simuliere LSTM-Zellzustand C_t und h_t über das aktuelle Fenster [targetIdx - windowSize .. targetIdx - 1]
+    function simulateLstmWindow() {
+      const wStart = targetIdx - windowSize;
+      const meanY = series.y.reduce((a, b) => a + b, 0) / series.y.length;
+      const stdY = Math.sqrt(series.y.reduce((a, b) => a + Math.pow(b - meanY, 2), 0) / series.y.length) || 1;
+
+      let C = 0;
+      const history = [];
+      for (let i = wStart; i < targetIdx; i++) {
+        const xNorm = (series.y[i] - meanY) / stdY;
+        const cTilde = Math.tanh(xNorm);
+        const cPrev = C;
+        C = gateForget * cPrev + gateInput * cTilde;
+        const h = gateOutput * Math.tanh(C);
+        history.push({ t: i, raw: series.y[i], xNorm, cTilde, cPrev, C, h });
+      }
+      return history;
+    }
+
+    // --- Steuerung ---
+    function selectSignal(type) {
+      signalType = type;
+      buildSeries(type);
+      document.querySelectorAll('#signalButtons .btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.sig === type);
+      });
+      clampTarget();
+      resetTrainingModel();
+      updateUI();
+      drawAll();
+    }
+
+    function clampTarget() {
+      if (targetIdx < windowSize) targetIdx = windowSize;
+      if (targetIdx > N_POINTS - 1) targetIdx = N_POINTS - 1;
+    }
+
+    function onWindowChange(val) {
+      windowSize = parseInt(val, 10);
+      document.getElementById('windowVal').textContent = windowSize;
+      clampTarget();
+      resetTrainingModel();
+      updateUI();
+      drawAll();
+    }
+
+    function stepWindow(delta) {
+      targetIdx += delta;
+      if (targetIdx > N_POINTS - 1) targetIdx = windowSize;
+      if (targetIdx < windowSize) targetIdx = N_POINTS - 1;
+      updateUI();
+      drawAll();
+    }
+
+    function togglePlay() {
+      const btn = document.getElementById('btnPlay');
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        btn.textContent = '▶ Play';
+        return;
+      }
+      btn.textContent = '⏸ Pause';
+      playTimer = setInterval(() => {
+        stepWindow(1);
+      }, 480);
+    }
+
+    function onGateChange() {
+      gateForget = parseFloat(document.getElementById('slForget').value);
+      gateInput = parseFloat(document.getElementById('slInput').value);
+      gateOutput = parseFloat(document.getElementById('slOutput').value);
+      document.getElementById('valForget').textContent = gateForget.toFixed(2);
+      document.getElementById('valInput').textContent = gateInput.toFixed(2);
+      document.getElementById('valOutput').textContent = gateOutput.toFixed(2);
+      updateUI();
+      drawAll();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tabBtnLstm').classList.toggle('active', tab === 'lstm');
+      document.getElementById('tabBtnDecomp').classList.toggle('active', tab === 'decomp');
+      document.getElementById('tabBtnTrain').classList.toggle('active', tab === 'train');
+      document.getElementById('panelLstm').classList.toggle('active', tab === 'lstm');
+      document.getElementById('panelDecomp').classList.toggle('active', tab === 'decomp');
+      document.getElementById('panelTrain').classList.toggle('active', tab === 'train');
+      drawAll();
+    }
+
+    function updateUI() {
+      const wStart = targetIdx - windowSize;
+      const winVals = series.y.slice(wStart, targetIdx).map((v) => v.toFixed(1));
+      const yTrue = series.y[targetIdx];
+      const forecast = computeForecast(targetIdx, 4);
+      const yHat = forecast[0];
+
+      document.getElementById('sampleX').textContent =
+        'Eingabe X (t=' + wStart + '…' + (targetIdx - 1) + '): [' + winVals.join(', ') + ']';
+      document.getElementById('sampleY').textContent =
+        '→ Ziel y_' + targetIdx + ' = ' + yTrue.toFixed(1) + series.unit +
+        '  |  Forecast ŷ_' + targetIdx + ' = ' + yHat.toFixed(1) + series.unit;
+
+      const hist = simulateLstmWindow();
+      const last = hist[hist.length - 1];
+      if (last) {
+        document.getElementById('cellStatePill').textContent =
+          'C_t = ' + last.C.toFixed(2) + ' · h_t = ' + last.h.toFixed(2);
+      }
+
+      const tr = series.trend[targetIdx];
+      const sa = series.season[targetIdx];
+      const re = series.resid[targetIdx];
+      document.getElementById('decompEq').innerHTML =
+        '<span>t = ' + targetIdx + ':</span>' +
+        '<span style="color: var(--indigo);">Original ' + yTrue.toFixed(2) + '</span>' +
+        '<span>=</span>' +
+        '<span style="color: var(--sky);">Trend ' + tr.toFixed(2) + '</span>' +
+        '<span>+</span>' +
+        '<span style="color: var(--emerald);">Saison ' + (sa >= 0 ? '+' : '') + sa.toFixed(2) + '</span>' +
+        '<span>+</span>' +
+        '<span style="color: var(--rose);">Rest ' + (re >= 0 ? '+' : '') + re.toFixed(2) + '</span>';
+    }
+
+    // --- Zeichnen: Zeitreihe & Sliding Window ---
+    function drawTimeSeries() {
+      const canvas = document.getElementById('tsCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 22, t: 22, b: 30 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const toX = (t) => pad.l + (t / (N_POINTS - 1)) * pw;
+      const toY = (v) => pad.t + (1 - (v - series.minY) / (series.maxY - series.minY)) * ph;
+
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+
+      // Gitter
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const gy = pad.t + frac * ph;
+        const val = series.maxY - frac * (series.maxY - series.minY);
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 10px ' + fontMono;
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(0) + series.unit, pad.l - 6, gy + 3);
+      }
+
+      // Eingabefenster X (Indigo-Band)
+      const wStart = targetIdx - windowSize;
+      const wx0 = toX(wStart);
+      const wx1 = toX(targetIdx - 1);
+      ctx.fillStyle = c.indigoSoft;
+      ctx.fillRect(wx0 - 6, pad.t, (wx1 - wx0) + 12, ph);
+      ctx.strokeStyle = c.indigo;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(wx0 - 6, pad.t, (wx1 - wx0) + 12, ph);
+
+      ctx.fillStyle = c.indigo;
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.textAlign = 'center';
+      ctx.fillText('Fenster X (w=' + windowSize + ')', (wx0 + wx1) / 2, pad.t + 14);
+
+      // Gesamte Zeitreihe
+      ctx.strokeStyle = c.muted;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      series.y.forEach((v, t) => {
+        const px = toX(t), py = toY(v);
+        if (t === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Hervorgehobener Fenster-Abschnitt
+      ctx.strokeStyle = c.indigo;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let t = wStart; t < targetIdx; t++) {
+        const px = toX(t), py = toY(series.y[t]);
+        if (t === wStart) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Forecast-Vorschau (4 Schritte ab targetIdx)
+      const forecast = computeForecast(targetIdx, 4);
+      ctx.strokeStyle = c.emerald;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(targetIdx - 1), toY(series.y[targetIdx - 1]));
+      forecast.forEach((fv, s) => {
+        const ft = targetIdx + s;
+        if (ft < N_POINTS) ctx.lineTo(toX(ft), toY(fv));
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Punkte im Fenster X
+      for (let t = wStart; t < targetIdx; t++) {
+        ctx.beginPath();
+        ctx.arc(toX(t), toY(series.y[t]), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = c.indigo;
+        ctx.fill();
+        ctx.strokeStyle = c.card;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // Zielpunkt y_t (echter Wert) & Forecast ŷ_t
+      const tx = toX(targetIdx);
+      const ty = toY(series.y[targetIdx]);
+      const fy = toY(forecast[0]);
+
+      ctx.strokeStyle = c.emeraldSoft;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(tx, pad.t);
+      ctx.lineTo(tx, pad.t + ph);
+      ctx.stroke();
+
+      // Echter Zielpunkt
+      ctx.beginPath();
+      ctx.arc(tx, ty, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = c.emerald;
+      ctx.fill();
+      ctx.strokeStyle = c.card;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Forecast-Punkt ŷ_t
+      ctx.beginPath();
+      ctx.arc(tx, fy, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = c.amber;
+      ctx.fill();
+      ctx.strokeStyle = c.card;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = c.emerald;
+      ctx.font = '800 10.5px ' + fontMono;
+      ctx.textAlign = tx > w * 0.78 ? 'right' : 'left';
+      ctx.fillText('y_' + targetIdx, tx + (tx > w * 0.78 ? -10 : 10), Math.max(pad.t + 14, ty - 8));
+
+      // X-Achsen-Ticks
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 10px ' + fontMono;
+      ctx.textAlign = 'center';
+      for (let t = 0; t < N_POINTS; t += 6) {
+        ctx.fillText('t=' + t, toX(t), h - 9);
+      }
+    }
+
+    // --- Zeichnen: LSTM-Zell-Diagramm ---
+    function drawLstmDiagram() {
+      if (activeTab !== 'lstm') return;
+      const canvas = document.getElementById('lstmCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+      const hist = simulateLstmWindow();
+      const last = hist[hist.length - 1] || { cPrev: 0, cTilde: 0, C: 0, h: 0, raw: 0 };
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+
+      // Äußerer Zell-Rahmen
+      const bx = 38, by = 22, bw = w - 76, bh = h - 54;
+      ctx.fillStyle = c.card;
+      ctx.strokeStyle = c.borderStrong;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cell-State-Autobahn oben (C_{t-1} → C_t)
+      const cy = by + bh * 0.24;
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(12, cy);
+      ctx.lineTo(w - 12, cy);
+      ctx.stroke();
+
+      ctx.fillStyle = c.amber;
+      ctx.font = '800 11px ' + fontMono;
+      ctx.textAlign = 'left';
+      ctx.fillText('C_t−1 (' + last.cPrev.toFixed(2) + ')', 10, cy - 10);
+      ctx.textAlign = 'right';
+      ctx.fillText('C_t (' + last.C.toFixed(2) + ')', w - 10, cy - 10);
+
+      // Positionen der 3 Gates
+      const gxF = bx + bw * 0.22;
+      const gxI = bx + bw * 0.50;
+      const gxO = bx + bw * 0.78;
+      const gyGate = by + bh * 0.68;
+
+      // Hidden-State-Linie unten
+      const hy = by + bh * 0.88;
+      ctx.strokeStyle = c.emerald;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(12, hy);
+      ctx.lineTo(w - 12, hy);
+      ctx.stroke();
+
+      ctx.fillStyle = c.emerald;
+      ctx.font = '700 10.5px ' + fontMono;
+      ctx.textAlign = 'left';
+      ctx.fillText('x_t, h_t−1', 10, hy - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText('h_t (' + last.h.toFixed(2) + ')', w - 10, hy - 8);
+
+      // Vertikale Verbindungen zu den Operatoren auf der Autobahn
+      function drawGateBox(gx, label, val, col, opSymbol) {
+        // Linie hoch zur Autobahn
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.5 + val * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(gx, hy);
+        ctx.lineTo(gx, cy);
+        ctx.stroke();
+
+        // Operator-Kreis auf der Autobahn (× oder +)
+        if (opSymbol) {
+          ctx.beginPath();
+          ctx.arc(gx, cy, 12, 0, Math.PI * 2);
+          ctx.fillStyle = c.card;
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.font = '800 13px ' + fontMono;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(opSymbol, gx, cy);
+        }
+
+        // Gate-Box
+        const gw = Math.min(92, bw * 0.24);
+        const gh = 42;
+        ctx.fillStyle = c.subtle;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(gx - gw / 2, gyGate - gh / 2, gw, gh, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Füllbalken im Gate
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath();
+        ctx.roundRect(gx - gw / 2 + 2, gyGate - gh / 2 + 2, (gw - 4) * val, gh - 4, 7);
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+
+        ctx.fillStyle = col;
+        ctx.font = '800 10.5px ' + fontSans;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, gx, gyGate - 7);
+        ctx.font = '800 11px ' + fontMono;
+        ctx.fillText(val.toFixed(2), gx, gyGate + 9);
+      }
+
+      drawGateBox(gxF, 'Forget f_t', gateForget, c.rose, '×');
+      drawGateBox(gxI, 'Input i_t', gateInput, c.indigo, '+');
+      drawGateBox(gxO, 'Output o_t', gateOutput, c.emerald, null);
+
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 10.5px ' + fontMono;
+      ctx.textAlign = 'center';
+      ctx.fillText('C_t = f_t · C_t−1 + i_t · tanh(x_t)   |   h_t = o_t · tanh(C_t)', w / 2, h - 10);
+    }
+
+    // --- Zeichnen: Zellzustand-Verlauf im aktuellen Fenster ---
+    function drawMemoryCurve() {
+      if (activeTab !== 'lstm') return;
+      const canvas = document.getElementById('memCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+      const hist = simulateLstmWindow();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 34, r: 16, t: 22, b: 24 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const vals = hist.flatMap((d) => [d.C, d.h, d.xNorm]);
+      const maxAbs = Math.max(1.2, ...vals.map((v) => Math.abs(v)));
+      const toX = (i) => pad.l + (hist.length <= 1 ? 0.5 : i / (hist.length - 1)) * pw;
+      const toY = (v) => pad.t + ph / 2 - (v / maxAbs) * (ph * 0.44);
+
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+
+      // Nulllinie
+      ctx.strokeStyle = c.borderStrong;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t + ph / 2);
+      ctx.lineTo(pad.l + pw, pad.t + ph / 2);
+      ctx.stroke();
+
+      // Input x_norm (gestrichelt)
+      ctx.strokeStyle = c.indigo;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      hist.forEach((d, i) => {
+        if (i === 0) ctx.moveTo(toX(i), toY(d.xNorm));
+        else ctx.lineTo(toX(i), toY(d.xNorm));
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cell State C_t (Amber)
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      hist.forEach((d, i) => {
+        if (i === 0) ctx.moveTo(toX(i), toY(d.C));
+        else ctx.lineTo(toX(i), toY(d.C));
+      });
+      ctx.stroke();
+
+      // Hidden State h_t (Emerald)
+      ctx.strokeStyle = c.emerald;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      hist.forEach((d, i) => {
+        if (i === 0) ctx.moveTo(toX(i), toY(d.h));
+        else ctx.lineTo(toX(i), toY(d.h));
+      });
+      ctx.stroke();
+
+      // Legende oben
+      ctx.font = '700 10px ' + fontMono;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = c.indigo;  ctx.fillText('--- x_t (norm)', pad.l, 14);
+      ctx.fillStyle = c.amber;   ctx.fillText('— C_t (Gedächtnis)', pad.l + 96, 14);
+      ctx.fillStyle = c.emerald; ctx.fillText('— h_t (Output)', pad.l + 216, 14);
+
+      // X-Achse
+      ctx.fillStyle = c.muted;
+      ctx.textAlign = 'center';
+      hist.forEach((d, i) => {
+        if (i === 0 || i === hist.length - 1 || i % 2 === 0) {
+          ctx.fillText('t=' + d.t, toX(i), h - 6);
+        }
+      });
+    }
+
+    // --- Zeichnen: Saison-Zerlegung (4 gestapelte Plots) ---
+    function drawDecomposition() {
+      if (activeTab !== 'decomp') return;
+      const canvas = document.getElementById('decompCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const panels = [
+        { title: 'Original y(t)', data: series.y, color: c.indigo, zeroLine: false },
+        { title: 'Trend T(t)', data: series.trend, color: c.sky, zeroLine: false },
+        { title: 'Saison S(t)', data: series.season, color: c.emerald, zeroLine: true },
+        { title: 'Rest / Rauschen R(t)', data: series.resid, color: c.rose, zeroLine: true }
+      ];
+
+      const padL = 44, padR = 18, gap = 12;
+      const totalH = h - 22;
+      const rowH = (totalH - gap * (panels.length - 1)) / panels.length;
+      const pw = w - padL - padR;
+
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const toX = (t) => padL + (t / (N_POINTS - 1)) * pw;
+
+      panels.forEach((p, idx) => {
+        const top = 10 + idx * (rowH + gap);
+        const minV = Math.min(...p.data);
+        const maxV = Math.max(...p.data);
+        const span = Math.max(1e-3, maxV - minV);
+        const padV = span * 0.14;
+        const lo = minV - padV;
+        const hi = maxV + padV;
+        const toY = (v) => top + 16 + (1 - (v - lo) / (hi - lo)) * (rowH - 22);
+
+        // Panel-Hintergrund
+        ctx.fillStyle = c.card;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(padL, top, pw, rowH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Nulllinie bei Saison & Rest
+        if (p.zeroLine && lo < 0 && hi > 0) {
+          ctx.strokeStyle = c.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, toY(0));
+          ctx.lineTo(padL + pw, toY(0));
+          ctx.stroke();
+        }
+
+        // Kurve
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        p.data.forEach((v, t) => {
+          const px = toX(t), py = toY(v);
+          if (t === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Aktueller Zeitpunkt t
+        const cx = toX(targetIdx);
+        const cy = toY(p.data[targetIdx]);
+        ctx.strokeStyle = c.amber;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, top);
+        ctx.lineTo(cx, top + rowH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.strokeStyle = c.card;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Titel & aktueller Wert
+        ctx.fillStyle = p.color;
+        ctx.font = '700 10.5px ' + fontSans;
+        ctx.textAlign = 'left';
+        ctx.fillText(p.title, padL + 8, top + 13);
+
+        ctx.font = '700 10px ' + fontMono;
+        ctx.textAlign = 'right';
+        ctx.fillText(p.data[targetIdx].toFixed(2), padL + pw - 8, top + 13);
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: LIVE-TRAINING & LERNKURVE (Residual-MLP + Adam, 70/30 Split)
+    // =========================================================================
+    const MAX_EPOCHS = 120;
+    const HIDDEN_UNITS = 8;
+    const L2_LAMBDA = 0.008;
+
+    let trainLr = 0.03;
+    let showErrorLines = true;
+    let curveMetric = 'rmse'; // 'rmse' | 'r2'
+    let trainTimer = null;
+
+    let trainState = {
+      epoch: 0,
+      mu: 0,
+      sigma: 1,
+      splitT: 0,
+      trainSet: [],
+      testSet: [],
+      params: null,
+      adamM: null,
+      adamV: null,
+      adamStep: 0,
+      history: [],
+      predsTrain: [],
+      predsTest: []
+    };
+
+    function createSeededRng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildTrainingData() {
+      const pairs = [];
+      for (let t = windowSize; t < N_POINTS; t++) {
+        pairs.push({
+          t: t,
+          xRaw: series.y.slice(t - windowSize, t),
+          yRaw: series.y[t]
+        });
+      }
+      const nTrain = Math.max(4, Math.floor(pairs.length * 0.7));
+      const trainRaw = pairs.slice(0, nTrain);
+      const testRaw = pairs.slice(nTrain);
+      const lastTrainT = trainRaw[trainRaw.length - 1].t;
+      const splitT = testRaw.length > 0 ? testRaw[0].t : N_POINTS;
+
+      // Normalisierung ausschließlich auf Trainingsdaten (kein Data Leakage!)
+      const trainObs = series.y.slice(0, lastTrainT + 1);
+      const mu = trainObs.reduce((acc, v) => acc + v, 0) / trainObs.length;
+      const variance = trainObs.reduce((acc, v) => acc + Math.pow(v - mu, 2), 0) / trainObs.length;
+      const sigma = Math.sqrt(variance) || 1;
+
+      const normPair = (p) => ({
+        t: p.t,
+        x: p.xRaw.map((v) => (v - mu) / sigma),
+        yNorm: (p.yRaw - mu) / sigma,
+        yRaw: p.yRaw
+      });
+
+      return {
+        mu,
+        sigma,
+        splitT,
+        trainSet: trainRaw.map(normPair),
+        testSet: testRaw.map(normPair)
+      };
+    }
+
+    function modelParamOffsets(D, H) {
+      const offWlin = 0;
+      const offW1 = D;
+      const offB1 = offW1 + H * D;
+      const offW2 = offB1 + H;
+      const offBout = offW2 + H;
+      const total = offBout + 1;
+      return { offWlin, offW1, offB1, offW2, offBout, total };
+    }
+
+    function forwardSample(params, x, D, H, off) {
+      let lin = 0;
+      for (let k = 0; k < D; k++) {
+        lin += params[off.offWlin + k] * x[k];
+      }
+      const a = new Float64Array(H);
+      let nl = 0;
+      for (let j = 0; j < H; j++) {
+        let z = params[off.offB1 + j];
+        const row = off.offW1 + j * D;
+        for (let k = 0; k < D; k++) {
+          z += params[row + k] * x[k];
+        }
+        const act = Math.tanh(z);
+        a[j] = act;
+        nl += params[off.offW2 + j] * act;
+      }
+      return { yHatNorm: params[off.offBout] + lin + nl, a };
+    }
+
+    function evaluateSplit(dataset) {
+      const D = windowSize;
+      const H = HIDDEN_UNITS;
+      const off = modelParamOffsets(D, H);
+      const preds = [];
+      let sse = 0;
+      let sumY = 0;
+      for (let i = 0; i < dataset.length; i++) {
+        sumY += dataset[i].yRaw;
+      }
+      const meanY = dataset.length > 0 ? sumY / dataset.length : 0;
+      let sst = 0;
+
+      for (let i = 0; i < dataset.length; i++) {
+        const sample = dataset[i];
+        const { yHatNorm } = forwardSample(trainState.params, sample.x, D, H, off);
+        const yHat = yHatNorm * trainState.sigma + trainState.mu;
+        preds.push({ t: sample.t, yTrue: sample.yRaw, yHat });
+        const diff = sample.yRaw - yHat;
+        sse += diff * diff;
+        const dev = sample.yRaw - meanY;
+        sst += dev * dev;
+      }
+      const rmse = dataset.length > 0 ? Math.sqrt(sse / dataset.length) : 0;
+      const r2 = sst > 1e-9 ? 1 - sse / sst : 0;
+      return { preds, rmse, r2 };
+    }
+
+    function recordEpochEvaluation() {
+      const trEval = evaluateSplit(trainState.trainSet);
+      const teEval = evaluateSplit(trainState.testSet);
+      trainState.predsTrain = trEval.preds;
+      trainState.predsTest = teEval.preds;
+      trainState.history.push({
+        epoch: trainState.epoch,
+        trainRmse: trEval.rmse,
+        testRmse: teEval.rmse,
+        trainR2: trEval.r2,
+        testR2: teEval.r2
+      });
+    }
+
+    function trainOneEpoch() {
+      if (trainState.epoch >= MAX_EPOCHS) return;
+      const D = windowSize;
+      const H = HIDDEN_UNITS;
+      const off = modelParamOffsets(D, H);
+      const params = trainState.params;
+      const grad = new Float64Array(off.total);
+      const N = trainState.trainSet.length;
+
+      for (let i = 0; i < N; i++) {
+        const sample = trainState.trainSet[i];
+        const x = sample.x;
+        const { yHatNorm, a } = forwardSample(params, x, D, H, off);
+        const dOut = (2 / N) * (yHatNorm - sample.yNorm);
+
+        grad[off.offBout] += dOut;
+        for (let k = 0; k < D; k++) {
+          grad[off.offWlin + k] += dOut * x[k];
+        }
+        for (let j = 0; j < H; j++) {
+          const aj = a[j];
+          grad[off.offW2 + j] += dOut * aj;
+          const dz = dOut * params[off.offW2 + j] * (1 - aj * aj);
+          grad[off.offB1 + j] += dz;
+          const row = off.offW1 + j * D;
+          for (let k = 0; k < D; k++) {
+            grad[row + k] += dz * x[k];
+          }
+        }
+      }
+
+      // L2-Regularisierung nur auf Gewichte (nicht auf Biases)
+      for (let k = 0; k < D; k++) {
+        grad[off.offWlin + k] += 2 * L2_LAMBDA * params[off.offWlin + k];
+      }
+      for (let idx = off.offW1; idx < off.offB1; idx++) {
+        grad[idx] += 2 * L2_LAMBDA * params[idx];
+      }
+      for (let j = 0; j < H; j++) {
+        grad[off.offW2 + j] += 2 * L2_LAMBDA * params[off.offW2 + j];
+      }
+
+      // Gradient-Clipping für Stabilität bei hohen Lernraten
+      let gNormSq = 0;
+      for (let p = 0; p < off.total; p++) gNormSq += grad[p] * grad[p];
+      const gNorm = Math.sqrt(gNormSq);
+      const maxNorm = 5.0;
+      if (gNorm > maxNorm) {
+        const scale = maxNorm / gNorm;
+        for (let p = 0; p < off.total; p++) grad[p] *= scale;
+      }
+
+      // Adam-Update
+      trainState.adamStep += 1;
+      const beta1 = 0.9;
+      const beta2 = 0.999;
+      const eps = 1e-8;
+      const bc1 = 1 - Math.pow(beta1, trainState.adamStep);
+      const bc2 = 1 - Math.pow(beta2, trainState.adamStep);
+      const m = trainState.adamM;
+      const v = trainState.adamV;
+
+      for (let p = 0; p < off.total; p++) {
+        const g = grad[p];
+        m[p] = beta1 * m[p] + (1 - beta1) * g;
+        v[p] = beta2 * v[p] + (1 - beta2) * g * g;
+        const mHat = m[p] / bc1;
+        const vHat = v[p] / bc2;
+        params[p] -= trainLr * mHat / (Math.sqrt(vHat) + eps);
+      }
+
+      trainState.epoch += 1;
+      recordEpochEvaluation();
+    }
+
+    function stopTrainLoop() {
+      if (trainTimer) {
+        clearInterval(trainTimer);
+        trainTimer = null;
+      }
+      const btn = document.getElementById('btnTrainToggle');
+      if (btn) btn.textContent = '▶ Training starten';
+    }
+
+    function resetTrainingModel() {
+      stopTrainLoop();
+      const data = buildTrainingData();
+      const D = windowSize;
+      const H = HIDDEN_UNITS;
+      const off = modelParamOffsets(D, H);
+
+      const sigSeed = signalType === 'sinus' ? 101 : (signalType === 'temp' ? 202 : 303);
+      const rng = createSeededRng(sigSeed * 31 + D * 17);
+      const params = new Float64Array(off.total);
+
+      // Kleine Initialgewichte → bei Epoche 0 flache/zufällige Prognose nahe Trainingsmittelwert
+      for (let k = 0; k < D; k++) {
+        params[off.offWlin + k] = (rng() * 2 - 1) * 0.05;
+      }
+      for (let idx = off.offW1; idx < off.offB1; idx++) {
+        params[idx] = (rng() * 2 - 1) * 0.22;
+      }
+      for (let j = 0; j < H; j++) {
+        params[off.offB1 + j] = (rng() * 2 - 1) * 0.08;
+        params[off.offW2 + j] = (rng() * 2 - 1) * 0.08;
+      }
+      params[off.offBout] = 0;
+
+      trainState = {
+        epoch: 0,
+        mu: data.mu,
+        sigma: data.sigma,
+        splitT: data.splitT,
+        trainSet: data.trainSet,
+        testSet: data.testSet,
+        params,
+        adamM: new Float64Array(off.total),
+        adamV: new Float64Array(off.total),
+        adamStep: 0,
+        history: [],
+        predsTrain: [],
+        predsTest: []
+      };
+
+      recordEpochEvaluation();
+      updateTrainUI();
+      if (activeTab === 'train') {
+        drawTrainPrediction();
+        drawTrainCurve();
+      }
+    }
+
+    function stepEpochs(count) {
+      if (trainState.epoch >= MAX_EPOCHS) return;
+      const steps = Math.min(count, MAX_EPOCHS - trainState.epoch);
+      for (let i = 0; i < steps; i++) {
+        trainOneEpoch();
+      }
+      if (trainState.epoch >= MAX_EPOCHS) {
+        stopTrainLoop();
+      }
+      updateTrainUI();
+      drawTrainPrediction();
+      drawTrainCurve();
+    }
+
+    function toggleTrainPlay() {
+      const btn = document.getElementById('btnTrainToggle');
+      if (trainTimer) {
+        stopTrainLoop();
+        return;
+      }
+      if (trainState.epoch >= MAX_EPOCHS) {
+        resetTrainingModel();
+      }
+      btn.textContent = '⏸ Pause';
+      trainTimer = setInterval(() => {
+        if (trainState.epoch >= MAX_EPOCHS) {
+          stopTrainLoop();
+          updateTrainUI();
+          return;
+        }
+        trainOneEpoch();
+        updateTrainUI();
+        drawTrainPrediction();
+        drawTrainCurve();
+      }, 65);
+    }
+
+    function onLrChange(val) {
+      trainLr = parseFloat(val);
+      document.getElementById('lrVal').textContent = trainLr.toFixed(3);
+    }
+
+    function onErrLinesToggle(checked) {
+      showErrorLines = checked;
+      drawTrainPrediction();
+    }
+
+    function setCurveMetric(metric) {
+      curveMetric = metric;
+      document.getElementById('btnMetricRmse').classList.toggle('active', metric === 'rmse');
+      document.getElementById('btnMetricR2').classList.toggle('active', metric === 'r2');
+      drawTrainCurve();
+    }
+
+    function updateTrainUI() {
+      const h0 = trainState.history[0];
+      const cur = trainState.history[trainState.history.length - 1];
+      if (!h0 || !cur) return;
+
+      document.getElementById('kpiEpoch').textContent = trainState.epoch + ' / ' + MAX_EPOCHS;
+      document.getElementById('kpiSplitInfo').textContent =
+        'Train: ' + trainState.trainSet.length + ' · Test: ' + trainState.testSet.length;
+
+      const unit = series.unit;
+      document.getElementById('kpiTrainRmse').textContent = cur.trainRmse.toFixed(2) + unit;
+      document.getElementById('kpiTestRmse').textContent = cur.testRmse.toFixed(2) + unit;
+      document.getElementById('kpiTrainR2').textContent = cur.trainR2.toFixed(3);
+      document.getElementById('kpiTestR2').textContent = cur.testR2.toFixed(3);
+
+      const setRmseDelta = (elId, base, now) => {
+        const el = document.getElementById(elId);
+        if (trainState.epoch === 0) {
+          el.textContent = 'Basis (Epoche 0)';
+          el.className = 'kpi-delta';
+          return;
+        }
+        const pct = base > 1e-6 ? ((now - base) / base) * 100 : 0;
+        const sign = pct <= 0 ? '' : '+';
+        el.textContent = sign + pct.toFixed(1) + '% vs. Ep. 0';
+        el.className = 'kpi-delta ' + (pct <= -15 ? 'good' : (pct <= 0 ? 'warn' : 'bad'));
+      };
+
+      const setR2Delta = (elId, base, now) => {
+        const el = document.getElementById(elId);
+        if (trainState.epoch === 0) {
+          el.textContent = 'Basis (Epoche 0)';
+          el.className = 'kpi-delta';
+          return;
+        }
+        const diff = now - base;
+        const sign = diff >= 0 ? '+' : '';
+        el.textContent = sign + diff.toFixed(3) + ' vs. Ep. 0';
+        el.className = 'kpi-delta ' + (now >= 0.75 ? 'good' : (diff > 0 ? 'warn' : 'bad'));
+      };
+
+      setRmseDelta('kpiTrainRmseDelta', h0.trainRmse, cur.trainRmse);
+      setRmseDelta('kpiTestRmseDelta', h0.testRmse, cur.testRmse);
+      setR2Delta('kpiTrainR2Delta', h0.trainR2, cur.trainR2);
+      setR2Delta('kpiTestR2Delta', h0.testR2, cur.testR2);
+
+      const atMax = trainState.epoch >= MAX_EPOCHS;
+      document.getElementById('btnStep1').disabled = atMax;
+      document.getElementById('btnStep10').disabled = atMax;
+    }
+
+    // --- Zeichnen Tab 3 (Canvas 1): Vorhersage vs. echte Zeitreihe ---
+    function drawTrainPrediction() {
+      if (activeTab !== 'train') return;
+      const canvas = document.getElementById('trainPredCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 44, r: 18, t: 26, b: 30 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const allPreds = trainState.predsTrain.concat(trainState.predsTest);
+      let lo = series.minY;
+      let hi = series.maxY;
+      allPreds.forEach((p) => {
+        if (Number.isFinite(p.yHat)) {
+          if (p.yHat < lo) lo = Math.max(series.minY - 8, p.yHat - 1);
+          if (p.yHat > hi) hi = Math.min(series.maxY + 8, p.yHat + 1);
+        }
+      });
+
+      const toX = (t) => pad.l + (t / (N_POINTS - 1)) * pw;
+      const toY = (v) => pad.t + (1 - (v - lo) / Math.max(1e-6, hi - lo)) * ph;
+
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+
+      // Warm-up-Fenster [0 .. windowSize-1] leicht hinterlegen
+      const warmX = toX(windowSize - 0.5);
+      ctx.fillStyle = c.grid;
+      ctx.fillRect(pad.l, pad.t, Math.max(0, warmX - pad.l), ph);
+
+      // Test-Bereich (chronologisch letzte 30 %) subtil hinterlegen
+      const splitX = toX(trainState.splitT - 0.5);
+      ctx.fillStyle = c.amberSoft;
+      ctx.fillRect(splitX, pad.t, pad.l + pw - splitX, ph);
+
+      // Gitterlinien & Y-Achse
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const gy = pad.t + frac * ph;
+        const val = hi - frac * (hi - lo);
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 10px ' + fontMono;
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(0) + series.unit, pad.l - 6, gy + 3);
+      }
+
+      // Vertikale Trennlinie Train | Test
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(splitX, pad.t);
+      ctx.lineTo(splitX, pad.t + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Bereichs-Labels oben
+      ctx.font = '700 10px ' + fontSans;
+      ctx.fillStyle = c.emerald;
+      ctx.textAlign = 'center';
+      ctx.fillText('Train (70 %)', (warmX + splitX) / 2, pad.t + 13);
+      ctx.fillStyle = c.amber;
+      ctx.fillText('Test (30 %)', (splitX + pad.l + pw) / 2, pad.t + 13);
+
+      // Zuschaltbare Fehlerlinien (zwischen y_t und ŷ_t)
+      if (showErrorLines) {
+        ctx.strokeStyle = c.rose;
+        ctx.lineWidth = 1.3;
+        ctx.globalAlpha = 0.65;
+        allPreds.forEach((p) => {
+          const px = toX(p.t);
+          ctx.beginPath();
+          ctx.moveTo(px, toY(p.yTrue));
+          ctx.lineTo(px, toY(p.yHat));
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Echte Zeitreihe y_t
+      ctx.strokeStyle = c.indigo;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      series.y.forEach((v, t) => {
+        const px = toX(t), py = toY(v);
+        if (t === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Vorhersage ŷ_t auf Train (Emerald)
+      if (trainState.predsTrain.length > 0) {
+        ctx.strokeStyle = c.emerald;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        trainState.predsTrain.forEach((p, i) => {
+          const px = toX(p.t), py = toY(p.yHat);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // Vorhersage ŷ_t auf Test (Amber)
+      if (trainState.predsTest.length > 0) {
+        ctx.strokeStyle = c.amber;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        if (trainState.predsTrain.length > 0) {
+          const lastTr = trainState.predsTrain[trainState.predsTrain.length - 1];
+          ctx.moveTo(toX(lastTr.t), toY(lastTr.yHat));
+        }
+        trainState.predsTest.forEach((p, i) => {
+          const px = toX(p.t), py = toY(p.yHat);
+          if (i === 0 && trainState.predsTrain.length === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Punkte auf Test-Vorhersagen
+        trainState.predsTest.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(toX(p.t), toY(p.yHat), 3.3, 0, Math.PI * 2);
+          ctx.fillStyle = c.amber;
+          ctx.fill();
+        });
+      }
+
+      // Epochen-Badge links oben
+      ctx.fillStyle = c.muted;
+      ctx.font = '700 10px ' + fontMono;
+      ctx.textAlign = 'left';
+      ctx.fillText('Epoche ' + trainState.epoch, pad.l + 6, pad.t - 9);
+
+      // X-Achsen-Ticks
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 10px ' + fontMono;
+      ctx.textAlign = 'center';
+      for (let t = 0; t < N_POINTS; t += 8) {
+        ctx.fillText('t=' + t, toX(t), h - 9);
+      }
+    }
+
+    // --- Zeichnen Tab 3 (Canvas 2): Lernkurve (Train/Test RMSE oder R²) ---
+    function drawTrainCurve() {
+      if (activeTab !== 'train') return;
+      const canvas = document.getElementById('trainLossCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 46, r: 18, t: 26, b: 30 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const hist = trainState.history;
+
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const toX = (ep) => pad.l + (ep / MAX_EPOCHS) * pw;
+
+      let lo, hi;
+      if (curveMetric === 'rmse') {
+        const vals = hist.flatMap((d) => [d.trainRmse, d.testRmse]);
+        lo = 0;
+        hi = Math.max(1, Math.max(...vals) * 1.12);
+      } else {
+        const vals = hist.flatMap((d) => [d.trainR2, d.testR2]);
+        lo = Math.max(-1.5, Math.min(-0.1, Math.min(...vals) - 0.1));
+        hi = 1.05;
+      }
+      const toY = (v) => {
+        const clamped = Math.max(lo, Math.min(hi, v));
+        return pad.t + (1 - (clamped - lo) / Math.max(1e-6, hi - lo)) * ph;
+      };
+
+      // Gitter & Y-Ticks
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const gy = pad.t + frac * ph;
+        const val = hi - frac * (hi - lo);
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 10px ' + fontMono;
+        ctx.textAlign = 'right';
+        ctx.fillText(curveMetric === 'rmse' ? val.toFixed(1) : val.toFixed(2), pad.l - 6, gy + 3);
+      }
+
+      // Referenzlinien bei R² (0 und 1)
+      if (curveMetric === 'r2') {
+        [0, 1].forEach((refVal) => {
+          if (refVal >= lo && refVal <= hi) {
+            ctx.strokeStyle = refVal === 1 ? c.emerald : c.borderStrong;
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(pad.l, toY(refVal));
+            ctx.lineTo(pad.l + pw, toY(refVal));
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        });
+      }
+
+      // Kurven zeichnen
+      const drawSeries = (getter, color) => {
+        if (hist.length === 0) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        hist.forEach((d, i) => {
+          const px = toX(d.epoch), py = toY(getter(d));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        const last = hist[hist.length - 1];
+        ctx.beginPath();
+        ctx.arc(toX(last.epoch), toY(getter(last)), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = c.card;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      };
+
+      if (curveMetric === 'rmse') {
+        drawSeries((d) => d.trainRmse, c.emerald);
+        drawSeries((d) => d.testRmse, c.amber);
+      } else {
+        drawSeries((d) => d.trainR2, c.emerald);
+        drawSeries((d) => d.testR2, c.amber);
+      }
+
+      // Inline-Legende oben
+      ctx.font = '700 10px ' + fontMono;
+      ctx.textAlign = 'left';
+      const labelSuffix = curveMetric === 'rmse' ? 'RMSE' : 'R²';
+      ctx.fillStyle = c.emerald;
+      ctx.fillText('— Train-' + labelSuffix, pad.l + 4, 15);
+      ctx.fillStyle = c.amber;
+      ctx.fillText('— Test-' + labelSuffix, pad.l + 108, 15);
+
+      // X-Achsen-Ticks (Epochen 0 .. 120)
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 10px ' + fontMono;
+      ctx.textAlign = 'center';
+      for (let ep = 0; ep <= MAX_EPOCHS; ep += 20) {
+        ctx.fillText(String(ep), toX(ep), h - 9);
+      }
+    }
+
+    function drawAll() {
+      drawTimeSeries();
+      drawLstmDiagram();
+      drawMemoryCurve();
+      drawDecomposition();
+      drawTrainPrediction();
+      drawTrainCurve();
+    }
+
+    // Klick in Zeitreihe setzt targetIdx
+    document.getElementById('tsCanvas').addEventListener('click', (ev) => {
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const padL = 44, padR = 22;
+      const pw = rect.width - padL - padR;
+      const mx = ev.clientX - rect.left;
+      const t = Math.round(((mx - padL) / pw) * (N_POINTS - 1));
+      targetIdx = Math.max(windowSize, Math.min(N_POINTS - 1, t));
+      updateUI();
+      drawAll();
+    });
+
+    // ResizeObserver
+    const ro = new ResizeObserver(() => drawAll());
+    ro.observe(document.getElementById('tsWrap'));
+    ro.observe(document.getElementById('lstmWrap'));
+    ro.observe(document.getElementById('memWrap'));
+    ro.observe(document.getElementById('decompWrap'));
+    ro.observe(document.getElementById('trainPredWrap'));
+    ro.observe(document.getElementById('trainLossWrap'));
+
+    // Start
+    buildSeries('sinus');
+    resetTrainingModel();
+    initTheme();
+    updateUI();
+    drawAll();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"windowSlider":"Fenstergröße w (look_back): Wie viele vergangene Zeitschritte das Modell gleichzeitig als Eingabe sieht, um den nächsten Wert vorherzusagen.","slForget":"Forget-Gate (Vergessen): Hoch = altes Langzeit-Gedächtnis bleibt erhalten; niedrig = ältere Informationen werden schnell verworfen.","slInput":"Input-Gate (Aufnehmen): Steuert, wie stark der aktuelle neue Messwert in den Speicher übernommen wird.","slOutput":"Output-Gate (Ausgeben): Regelt, wie viel vom aktuellen Speicherinhalt für die momentane Vorhersage genutzt wird.","lrSlider":"Lernrate η: Schrittweite beim Training über die Epochen. Zu klein = langsamer Fortschritt; zu groß = unruhige Lernkurve."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

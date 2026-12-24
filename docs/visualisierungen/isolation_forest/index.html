@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isolation Forest – Anomalieerkennung durch zufällige Splits</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --canvas-bg: #0a101d;
+      --grid-line: rgba(148, 163, 184, 0.09);
+      --point-normal: #38bdf8;
+      --point-outlier: #f43f5e;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --sky: #0284c7;
+      --canvas-bg: #f8fafc;
+      --grid-line: rgba(15, 23, 42, 0.06);
+      --point-normal: #0284c7;
+      --point-outlier: #e11d48;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.08); }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 800; }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      min-height: 300px;
+      max-height: 540px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .canvas-wrap.tree-wrap {
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      max-height: 300px;
+    }
+    .canvas-wrap.hist-wrap {
+      aspect-ratio: 16 / 6;
+      min-height: 135px;
+      max-height: 185px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #spaceCanvas { cursor: crosshair; }
+
+    .hint {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .status-banner.normal {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .status-banner.anomaly {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      line-height: 1.65;
+    }
+    .formula-box .hl { color: var(--indigo); font-weight: 800; }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .slider-name { font-size: 0.8rem; font-weight: 700; }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .depth-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+    .depth-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+    }
+    .depth-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .explain p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .explain p:last-child { margin-bottom: 0; }
+    .explain strong { color: var(--text-main); }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Isolation Forest – Anomalieerkennung durch zufällige Splits</h1>
+        <p>Ausreißer liegen isoliert am Rand und brauchen wenige zufällige Schnitte (kurze Pfadlänge h(x))</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" onclick="selectPresetPoint('normal')">Normalpunkt</button>
+        <button class="btn" type="button" onclick="selectPresetPoint('outlier')">Ausreißer</button>
+        <button class="btn" type="button" onclick="regenerateDataset()">Neue Daten</button>
+        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Isolation Forest (Ausreißer aufspüren)</h4><p><strong>Wofür nutzt man das?</strong> Findet automatisch ungewöhnliche Fälle in großen Datenmengen – etwa auffälligen Netzwerkverkehr, Betrugsfälle oder fehlerhafte Messwerte.</p><p><strong>Wie funktioniert es?</strong> Das Verfahren zerschneidet die Daten zufällig in immer kleinere Bereiche. Einzelgänger am Rand sind schon nach wenigen Schnitten isoliert, normale Punkte brauchen viele.</p><p><strong>Worauf achten?</strong> Funktioniert sehr schnell auch bei vielen Spalten und kommt komplett ohne vorab markierte Betrugs- oder Fehlerbeispiele aus.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Linke Spalte: 2D-Raum & Splits -->
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">1. 2D-Merkmalsraum &amp; rekursive zufällige Splits</span>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" id="btnNextSplit" onclick="nextSplitStep()">Nächster zufälliger Split</button>
+            <button class="btn" type="button" id="btnAutoPlay" onclick="toggleAutoPlay()">▶ Auto-Play</button>
+            <button class="btn" type="button" onclick="newSingleTree()">Neuer Baum</button>
+            <button class="btn btn-emerald" type="button" onclick="computeEnsemble()">100 Bäume (Ensemble)</button>
+          </div>
+        </div>
+
+        <div class="badge-row">
+          <span class="pill"><span class="pill-dot" style="background: var(--point-normal)"></span> Normal-Cluster (<span id="countNormal">0</span>)</span>
+          <span class="pill"><span class="pill-dot" style="background: var(--point-outlier)"></span> Ausreißer (<span id="countOutlier">0</span>)</span>
+          <span class="pill"><span class="pill-dot" style="background: var(--amber)"></span> Aktiv: <span id="selectedLabel">Punkt</span></span>
+          <span class="pill">Aktuelle Tiefe: <span id="currentDepth">0</span></span>
+          <button class="btn" type="button" id="btnShowScores" onclick="toggleScoreOverlay()" style="padding: 3px 9px; font-size: 0.72rem;">Ensemble-Klassifikation: Aus</button>
+        </div>
+
+        <div class="canvas-wrap" id="spaceWrap">
+          <canvas id="spaceCanvas"></canvas>
+        </div>
+
+        <div class="depth-legend">
+          <span>Split-Farbe nach Tiefe:</span>
+          <span class="depth-item"><span class="depth-swatch" style="background: var(--indigo)"></span> Tiefe 1</span>
+          <span class="depth-item"><span class="depth-swatch" style="background: var(--sky)"></span> Tiefe 2</span>
+          <span class="depth-item"><span class="depth-swatch" style="background: var(--emerald)"></span> Tiefe 3</span>
+          <span class="depth-item"><span class="depth-swatch" style="background: var(--amber)"></span> Tiefe 4</span>
+          <span class="depth-item"><span class="depth-swatch" style="background: var(--rose)"></span> Tiefe 5+</span>
+        </div>
+
+        <p class="hint">
+          <strong>Interaktion:</strong> Klicke auf einen bestehenden Punkt, um ihn zu untersuchen, oder klicke in den leeren Raum, um einen eigenen Prüfpunkt zu setzen.
+        </p>
+      </section>
+
+      <section class="card explain">
+        <div class="card-head">
+          <span class="card-title">Warum isoliert der Isolation Forest Anomalien so schnell?</span>
+        </div>
+        <p>
+          Im Gegensatz zu abstandsbasierten Verfahren modelliert ein <strong>Isolation Forest</strong> nicht zuerst, wie „normale“ Daten aussehen, sondern nutzt direkt aus, dass Anomalien <strong>selten und andersartig</strong> sind.
+        </p>
+        <p>
+          In jedem Isolation-Baum (iTree) wird wiederholt eine zufällige Achse (x₁ oder x₂) und ein zufälliger Schwellenwert zwischen Minimum und Maximum gewählt. Ein <strong>Ausreißer am Rand</strong> wird oft schon nach 1–3 Schnitten vollständig isoliert (kurze Pfadlänge <strong>h(x)</strong>). Ein <strong>Normalpunkt mitten im dichten Cluster</strong> benötigt dagegen viele Schnitte, bis er allein in einer Region liegt.
+        </p>
+        <p>
+          Weil ein einzelner Zufallsbaum stark schwankt, mittelt der Wald die Pfadlänge über viele Bäume (<strong>E[h(x)]</strong>) und normiert sie mit der erwarteten Pfadlänge eines Zufallsbaums <strong>c(n)</strong> zum Anomalie-Score <strong>s(x, n) ∈ (0, 1]</strong>.
+        </p>
+      </section>
+    </div>
+
+    <!-- Rechte Spalte: Baum-Pfad & Ensemble-Score -->
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">2. Live-Pfad im aktuellen Isolation-Baum</span>
+          <span class="pill" id="treeStatusPill">Bereit (0 Splits)</span>
+        </div>
+        <div class="canvas-wrap tree-wrap" id="treeWrap">
+          <canvas id="treeCanvas"></canvas>
+        </div>
+        <p class="hint" id="treeStepNote">
+          Klicke auf „Nächster zufälliger Split“, um den ausgewählten Punkt schrittweise zu isolieren.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">3. Ensemble-Score (100 Bäume) &amp; Schwellenwert</span>
+          <span class="pill" id="ensembleBadge">100 Bäume aktiv</span>
+        </div>
+
+        <div class="status-banner normal" id="decisionBanner">
+          <span id="decisionText">✅ Normal klassifiziert</span>
+          <span style="font-family: var(--font-mono);" id="decisionScore">s(x, n) = 0.000</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Ausgewählt</div>
+            <div class="kpi-val" id="kpiSelDepth">–</div>
+            <div class="kpi-sub" id="kpiSelScore">s = –</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Ø Normalpunkte</div>
+            <div class="kpi-val" id="kpiNormDepth">–</div>
+            <div class="kpi-sub" id="kpiNormScore">s = –</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Ø Ausreißer</div>
+            <div class="kpi-val" id="kpiOutDepth">–</div>
+            <div class="kpi-sub" id="kpiOutScore">s = –</div>
+          </div>
+        </div>
+
+        <div class="formula-box" id="formulaBox">
+          s(x, n) = 2<sup>−E[h(x)] / c(n)</sup>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-head">
+            <span class="slider-name">Anomalie-Schwellenwert τ (Score-Grenze)</span>
+            <span class="slider-val" id="threshVal">0.60</span>
+          </div>
+          <input type="range" id="threshSlider" min="0.45" max="0.80" step="0.01" value="0.60" oninput="onThresholdChange(this.value)">
+          <div class="hint" style="margin-top: 5px;" id="contaminationInfo">
+            Markierte Anomalien im Datensatz: –
+          </div>
+        </div>
+
+        <div class="card-head" style="margin-bottom: 6px;">
+          <span class="card-title" style="font-size: 0.82rem;">Pfadlängen-Verteilung über 100 Bäume (ausgewählter Punkt)</span>
+        </div>
+        <div class="canvas-wrap hist-wrap" id="histWrap">
+          <canvas id="histCanvas"></canvas>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const THEME_KEY = 'isolation_forest_theme';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        text.textContent = 'Hell';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dunkel';
+      }
+      drawAll();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (e) {}
+      applyTheme(saved);
+    }
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const g = (v) => s.getPropertyValue(v).trim();
+      return {
+        bg: g('--canvas-bg'),
+        card: g('--bg-card'),
+        subtle: g('--bg-subtle'),
+        border: g('--border'),
+        borderStrong: g('--border-strong'),
+        text: g('--text-main'),
+        muted: g('--text-muted'),
+        grid: g('--grid-line'),
+        indigo: g('--indigo'),
+        indigoSoft: g('--indigo-soft'),
+        emerald: g('--emerald'),
+        emeraldSoft: g('--emerald-soft'),
+        amber: g('--amber'),
+        amberSoft: g('--amber-soft'),
+        rose: g('--rose'),
+        roseSoft: g('--rose-soft'),
+        sky: g('--sky'),
+        pointNormal: g('--point-normal'),
+        pointOutlier: g('--point-outlier')
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // --- Mathematische Hilfsfunktionen für Isolation Forest ---
+    const EULER_GAMMA = 0.5772156649;
+
+    function harmonic(i) {
+      if (i <= 0) return 0;
+      return Math.log(i) + EULER_GAMMA;
+    }
+
+    function cFactor(n) {
+      if (n <= 1) return 0;
+      if (n === 2) return 1;
+      return 2 * harmonic(n - 1) - (2 * (n - 1)) / n;
+    }
+
+    function anomalyScore(avgPath, n) {
+      const cn = cFactor(n);
+      if (cn <= 0) return 0.5;
+      return Math.pow(2, -avgPath / cn);
+    }
+
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // --- Zustand ---
+    const MAX_DEPTH = 9;
+    const NUM_TREES = 100;
+
+    let points = [];           // { id, x, y, trueType: 'normal'|'outlier'|'custom', label }
+    let selectedIndex = 0;
+    let threshold = 0.60;
+    let showScoreOverlay = false;
+
+    // Aktueller einzelner Isolation-Baum (Pfad für ausgewählten Punkt)
+    let activeSplits = [];     // [{ axis: 'x'|'y', value, bounds: {x0,x1,y0,y1}, side: 'left'|'right', countAfter, depth }]
+    let activeRegion = { x0: 0, x1: 1, y0: 0, y1: 1 };
+    let activeSubset = [];
+    let isIsolated = false;
+    let autoPlayTimer = null;
+
+    // Ensemble-Ergebnisse (100 Bäume)
+    let ensembleForest = [];
+    let ensembleStats = [];    // je Punkt: { avgPath, score, depths: [] }
+
+    function generateDataset() {
+      points = [];
+      let id = 1;
+      // Dichtes Normal-Cluster im Zentrum
+      const cx = 0.48, cy = 0.50;
+      for (let i = 0; i < 42; i++) {
+        const x = Math.min(0.86, Math.max(0.14, cx + randNormal() * 0.085));
+        const y = Math.min(0.86, Math.max(0.14, cy + randNormal() * 0.085));
+        points.push({ id: id++, x, y, trueType: 'normal', label: 'Normal #' + (i + 1) });
+      }
+      // 6 klare Ausreißer am Rand
+      const outlierAnchors = [
+        [0.10, 0.86],
+        [0.88, 0.84],
+        [0.13, 0.14],
+        [0.89, 0.17],
+        [0.84, 0.54],
+        [0.16, 0.58]
+      ];
+      outlierAnchors.forEach((a, idx) => {
+        const x = Math.min(0.95, Math.max(0.05, a[0] + (Math.random() - 0.5) * 0.05));
+        const y = Math.min(0.95, Math.max(0.05, a[1] + (Math.random() - 0.5) * 0.05));
+        points.push({ id: id++, x, y, trueType: 'outlier', label: 'Ausreißer #' + (idx + 1) });
+      });
+
+      // Standardmäßig ersten Ausreißer wählen, damit der Effekt sofort sichtbar wird
+      selectedIndex = points.length - 6;
+      stopAutoPlay();
+      buildEnsemble();
+      resetSingleTree();
+    }
+
+    // Rekursiver Bau eines vollständigen iTree
+    function buildITree(subset, depth, maxDepth) {
+      if (subset.length <= 1 || depth >= maxDepth) {
+        return { leaf: true, size: subset.length };
+      }
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of subset) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      if (maxX - minX < 1e-6 && maxY - minY < 1e-6) {
+        return { leaf: true, size: subset.length };
+      }
+      let axis = Math.random() < 0.5 ? 'x' : 'y';
+      if (axis === 'x' && maxX - minX < 1e-6) axis = 'y';
+      if (axis === 'y' && maxY - minY < 1e-6) axis = 'x';
+
+      const minV = axis === 'x' ? minX : minY;
+      const maxV = axis === 'x' ? maxX : maxY;
+      const splitVal = minV + Math.random() * (maxV - minV);
+
+      const left = [];
+      const right = [];
+      for (const p of subset) {
+        if ((axis === 'x' ? p.x : p.y) < splitVal) left.push(p);
+        else right.push(p);
+      }
+      return {
+        leaf: false,
+        axis,
+        splitVal,
+        left: buildITree(left, depth + 1, maxDepth),
+        right: buildITree(right, depth + 1, maxDepth)
+      };
+    }
+
+    function pathLengthInTree(point, node, depth) {
+      if (node.leaf) {
+        return depth + cFactor(node.size);
+      }
+      const val = node.axis === 'x' ? point.x : point.y;
+      if (val < node.splitVal) {
+        return pathLengthInTree(point, node.left, depth + 1);
+      }
+      return pathLengthInTree(point, node.right, depth + 1);
+    }
+
+    function buildEnsemble() {
+      const n = points.length;
+      ensembleForest = [];
+      for (let t = 0; t < NUM_TREES; t++) {
+        ensembleForest.push(buildITree(points, 0, MAX_DEPTH));
+      }
+      ensembleStats = points.map((p) => {
+        const depths = [];
+        let sum = 0;
+        for (let t = 0; t < NUM_TREES; t++) {
+          const h = pathLengthInTree(p, ensembleForest[t], 0);
+          depths.push(h);
+          sum += h;
+        }
+        const avgPath = sum / NUM_TREES;
+        return {
+          avgPath,
+          score: anomalyScore(avgPath, n),
+          depths
+        };
+      });
+      updateUI();
+    }
+
+    function computeEnsemble() {
+      buildEnsemble();
+      showScoreOverlay = true;
+      updateOverlayButton();
+      drawAll();
+    }
+
+    function resetSingleTree() {
+      stopAutoPlay();
+      activeSplits = [];
+      activeRegion = { x0: 0, x1: 1, y0: 0, y1: 1 };
+      activeSubset = points.slice();
+      isIsolated = activeSubset.length <= 1;
+      updateUI();
+      drawAll();
+    }
+
+    function newSingleTree() {
+      resetSingleTree();
+    }
+
+    function nextSplitStep() {
+      if (isIsolated || activeSplits.length >= MAX_DEPTH) {
+        stopAutoPlay();
+        return;
+      }
+      const target = points[selectedIndex];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of activeSubset) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      if (maxX - minX < 1e-6 && maxY - minY < 1e-6) {
+        isIsolated = true;
+        stopAutoPlay();
+        updateUI();
+        drawAll();
+        return;
+      }
+
+      let axis = Math.random() < 0.5 ? 'x' : 'y';
+      if (axis === 'x' && maxX - minX < 1e-6) axis = 'y';
+      if (axis === 'y' && maxY - minY < 1e-6) axis = 'x';
+
+      const minV = axis === 'x' ? minX : minY;
+      const maxV = axis === 'x' ? maxX : maxY;
+      const splitVal = minV + Math.random() * (maxV - minV);
+
+      const prevBounds = { ...activeRegion };
+      const targetVal = axis === 'x' ? target.x : target.y;
+      const side = targetVal < splitVal ? 'left' : 'right';
+
+      const nextSubset = activeSubset.filter((p) => {
+        const v = axis === 'x' ? p.x : p.y;
+        return side === 'left' ? v < splitVal : v >= splitVal;
+      });
+
+      if (axis === 'x') {
+        if (side === 'left') activeRegion.x1 = splitVal;
+        else activeRegion.x0 = splitVal;
+      } else {
+        if (side === 'left') activeRegion.y1 = splitVal;
+        else activeRegion.y0 = splitVal;
+      }
+
+      const depth = activeSplits.length + 1;
+      activeSplits.push({
+        axis,
+        value: splitVal,
+        bounds: prevBounds,
+        side,
+        countBefore: activeSubset.length,
+        countAfter: nextSubset.length,
+        depth
+      });
+
+      activeSubset = nextSubset;
+      if (activeSubset.length <= 1 || depth >= MAX_DEPTH) {
+        isIsolated = true;
+        stopAutoPlay();
+      }
+      updateUI();
+      drawAll();
+    }
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) {
+        stopAutoPlay();
+        return;
+      }
+      if (isIsolated) resetSingleTree();
+      document.getElementById('btnAutoPlay').textContent = '⏸ Pause';
+      document.getElementById('btnAutoPlay').classList.add('active');
+      autoPlayTimer = setInterval(() => {
+        if (isIsolated) {
+          stopAutoPlay();
+        } else {
+          nextSplitStep();
+        }
+      }, 650);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      const btn = document.getElementById('btnAutoPlay');
+      if (btn) {
+        btn.textContent = '▶ Auto-Play';
+        btn.classList.remove('active');
+      }
+    }
+
+    function selectPresetPoint(type) {
+      if (type === 'normal') {
+        // Punkt nahe am Cluster-Zentrum wählen
+        let bestIdx = 0, bestDist = Infinity;
+        points.forEach((p, idx) => {
+          if (p.trueType === 'normal') {
+            const d = Math.hypot(p.x - 0.48, p.y - 0.50);
+            if (d < bestDist) { bestDist = d; bestIdx = idx; }
+          }
+        });
+        selectedIndex = bestIdx;
+      } else {
+        const idx = points.findIndex((p) => p.trueType === 'outlier');
+        if (idx >= 0) selectedIndex = idx;
+      }
+      resetSingleTree();
+    }
+
+    function regenerateDataset() {
+      generateDataset();
+    }
+
+    function onThresholdChange(val) {
+      threshold = parseFloat(val);
+      document.getElementById('threshVal').textContent = threshold.toFixed(2);
+      updateUI();
+      drawAll();
+    }
+
+    function toggleScoreOverlay() {
+      showScoreOverlay = !showScoreOverlay;
+      updateOverlayButton();
+      drawAll();
+    }
+
+    function updateOverlayButton() {
+      const btn = document.getElementById('btnShowScores');
+      btn.textContent = 'Ensemble-Klassifikation: ' + (showScoreOverlay ? 'An' : 'Aus');
+      btn.classList.toggle('active', showScoreOverlay);
+    }
+
+    function updateUI() {
+      if (!points.length || !ensembleStats.length) return;
+      const n = points.length;
+      const normPts = points.filter((p) => p.trueType === 'normal');
+      const outPts = points.filter((p) => p.trueType === 'outlier');
+      document.getElementById('countNormal').textContent = normPts.length;
+      document.getElementById('countOutlier').textContent = outPts.length;
+
+      const selPt = points[selectedIndex];
+      const selStat = ensembleStats[selectedIndex];
+      document.getElementById('selectedLabel').textContent = selPt.label;
+      document.getElementById('currentDepth').textContent = activeSplits.length;
+
+      document.getElementById('btnNextSplit').disabled = isIsolated;
+
+      const treePill = document.getElementById('treeStatusPill');
+      const treeNote = document.getElementById('treeStepNote');
+      if (activeSplits.length === 0) {
+        treePill.textContent = 'Bereit (0 Splits)';
+        treeNote.textContent = 'Klicke auf „Nächster zufälliger Split“, um ' + selPt.label + ' schrittweise zu isolieren.';
+      } else if (isIsolated) {
+        const restC = cFactor(activeSubset.length);
+        const totalH = activeSplits.length + restC;
+        treePill.textContent = activeSubset.length <= 1
+          ? 'Isoliert nach h(x) = ' + activeSplits.length
+          : 'Max-Tiefe (h ≈ ' + totalH.toFixed(1) + ')';
+        treeNote.textContent = activeSubset.length <= 1
+          ? selPt.label + ' liegt nach ' + activeSplits.length + ' zufälligen Schnitten allein in seiner Region.'
+          : 'Maximale Baumtiefe (' + MAX_DEPTH + ') erreicht; noch ' + activeSubset.length + ' Punkte in der Region (+ c(' + activeSubset.length + ') = ' + restC.toFixed(2) + ').';
+      } else {
+        treePill.textContent = 'Tiefe ' + activeSplits.length + ' · ' + activeSubset.length + ' Punkte übrig';
+        const last = activeSplits[activeSplits.length - 1];
+        const axisName = last.axis === 'x' ? 'x₁' : 'x₂';
+        const op = last.side === 'left' ? '<' : '≥';
+        treeNote.textContent = 'Split ' + last.depth + ': ' + axisName + ' ' + op + ' ' + last.value.toFixed(2) + ' → noch ' + last.countAfter + ' von ' + last.countBefore + ' Punkten in der aktiven Region.';
+      }
+
+      // Durchschnitt Normal vs Ausreißer
+      let normSumH = 0, normSumS = 0, normCnt = 0;
+      let outSumH = 0, outSumS = 0, outCnt = 0;
+      let flaggedCount = 0;
+
+      points.forEach((p, idx) => {
+        const st = ensembleStats[idx];
+        if (st.score >= threshold) flaggedCount++;
+        if (p.trueType === 'normal') { normSumH += st.avgPath; normSumS += st.score; normCnt++; }
+        if (p.trueType === 'outlier') { outSumH += st.avgPath; outSumS += st.score; outCnt++; }
+      });
+
+      const isAnom = selStat.score >= threshold;
+      const banner = document.getElementById('decisionBanner');
+      banner.className = 'status-banner ' + (isAnom ? 'anomaly' : 'normal');
+      document.getElementById('decisionText').textContent = isAnom
+        ? '🚨 Anomalie erkannt (s ≥ ' + threshold.toFixed(2) + ')'
+        : '✅ Normal klassifiziert (s < ' + threshold.toFixed(2) + ')';
+      document.getElementById('decisionScore').textContent = 's(x, n) = ' + selStat.score.toFixed(3);
+
+      document.getElementById('kpiSelDepth').textContent = 'E[h] = ' + selStat.avgPath.toFixed(2);
+      document.getElementById('kpiSelScore').textContent = 's = ' + selStat.score.toFixed(3);
+
+      document.getElementById('kpiNormDepth').textContent = normCnt ? 'E[h] = ' + (normSumH / normCnt).toFixed(2) : '–';
+      document.getElementById('kpiNormScore').textContent = normCnt ? 's = ' + (normSumS / normCnt).toFixed(3) : '–';
+
+      document.getElementById('kpiOutDepth').textContent = outCnt ? 'E[h] = ' + (outSumH / outCnt).toFixed(2) : '–';
+      document.getElementById('kpiOutScore').textContent = outCnt ? 's = ' + (outSumS / outCnt).toFixed(3) : '–';
+
+      const cn = cFactor(n);
+      document.getElementById('formulaBox').innerHTML =
+        's(x, n) = 2<sup>−E[h(x)] / c(n)</sup> = 2<sup>−' +
+        '<span class="hl">' + selStat.avgPath.toFixed(2) + '</span> / ' + cn.toFixed(2) +
+        '</sup> = <span class="hl">' + selStat.score.toFixed(3) + '</span>' +
+        '<br><span style="color: var(--text-muted)">n = ' + n + ' Punkte · c(n) = ' + cn.toFixed(2) + ' · Kurzes E[h(x)] ⇒ s → 1 (Anomalie)</span>';
+
+      const pct = ((flaggedCount / n) * 100).toFixed(1);
+      document.getElementById('contaminationInfo').textContent =
+        'Markierte Anomalien im Datensatz: ' + flaggedCount + ' von ' + n + ' (' + pct + ' % Kontamination)';
+    }
+
+    // --- Zeichnen: 2D-Raum ---
+    function getDepthColor(depth, c) {
+      const palette = [c.indigo, c.sky, c.emerald, c.amber, c.rose];
+      return palette[Math.min(depth - 1, palette.length - 1)];
+    }
+
+    function drawSpace() {
+      const canvas = document.getElementById('spaceCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+      const pad = { l: 42, r: 18, t: 18, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const toX = (vx) => pad.l + vx * pw;
+      const toY = (vy) => pad.t + (1 - vy) * ph;
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Gitter
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const t = i / 5;
+        const gx = toX(t);
+        const gy = toY(t);
+        ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+      }
+
+      // Aktive Region (hervorgehobener Kasten um den ausgewählten Punkt)
+      if (activeSplits.length > 0) {
+        const rx0 = toX(activeRegion.x0);
+        const rx1 = toX(activeRegion.x1);
+        const ry0 = toY(activeRegion.y1);
+        const ry1 = toY(activeRegion.y0);
+        ctx.fillStyle = isIsolated ? c.emeraldSoft : c.indigoSoft;
+        ctx.fillRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+        ctx.strokeStyle = isIsolated ? c.emerald : c.indigo;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+        ctx.setLineDash([]);
+      }
+
+      // Zufällige Split-Linien (nach Tiefe farbcodiert)
+      activeSplits.forEach((sp) => {
+        const col = getDepthColor(sp.depth, c);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        if (sp.axis === 'x') {
+          const sx = toX(sp.value);
+          ctx.moveTo(sx, toY(sp.bounds.y0));
+          ctx.lineTo(sx, toY(sp.bounds.y1));
+        } else {
+          const sy = toY(sp.value);
+          ctx.moveTo(toX(sp.bounds.x0), sy);
+          ctx.lineTo(toX(sp.bounds.x1), sy);
+        }
+        ctx.stroke();
+
+        // Kleines Tiefen-Badge an der Linie
+        ctx.fillStyle = col;
+        ctx.font = '700 10px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        if (sp.axis === 'x') {
+          ctx.fillText('T' + sp.depth, toX(sp.value) + 4, toY(sp.bounds.y1) + 12);
+        } else {
+          ctx.fillText('T' + sp.depth, toX(sp.bounds.x0) + 5, toY(sp.value) - 4);
+        }
+      });
+
+      // Datenpunkte
+      points.forEach((p, idx) => {
+        const px = toX(p.x);
+        const py = toY(p.y);
+        const isSel = idx === selectedIndex;
+        const st = ensembleStats[idx];
+
+        let fill = p.trueType === 'outlier' ? c.pointOutlier : (p.trueType === 'custom' ? c.amber : c.pointNormal);
+        if (showScoreOverlay && st) {
+          fill = st.score >= threshold ? c.rose : c.emerald;
+        }
+
+        // Punkte außerhalb der aktiven Region leicht abblenden
+        const inActive = activeSubset.includes(p);
+        ctx.globalAlpha = (activeSplits.length > 0 && !inActive && !isSel) ? 0.35 : 1.0;
+
+        if (showScoreOverlay && st && st.score >= threshold) {
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fillStyle = c.roseSoft;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, isSel ? 7 : 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = isSel ? 2.5 : 1.2;
+        ctx.strokeStyle = isSel ? c.amber : c.card;
+        ctx.stroke();
+
+        if (isSel) {
+          ctx.globalAlpha = 1.0;
+          ctx.beginPath();
+          ctx.arc(px, py, 12.5, 0, Math.PI * 2);
+          ctx.strokeStyle = c.amber;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+      ctx.globalAlpha = 1.0;
+
+      // Achsen & Beschriftung
+      ctx.strokeStyle = c.borderStrong;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, pad.t + ph);
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+      ctx.textAlign = 'center';
+      ctx.fillText('Merkmal x₁ (z. B. Paketrate)', pad.l + pw / 2, h - 8);
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Merkmal x₂ (z. B. Byte-Volumen)', 0, 0);
+      ctx.restore();
+    }
+
+    // --- Zeichnen: Live-Pfad im Isolation-Baum ---
+    function drawTree() {
+      const canvas = document.getElementById('treeCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const steps = activeSplits.length;
+      const levels = Math.max(2, steps + 1);
+      const topY = 26;
+      const botY = h - 26;
+      const stepY = levels > 1 ? (botY - topY) / (levels - 1) : 0;
+
+      // Positionen entlang des aktiven Pfades (sanft nach links/rechts versetzt)
+      let curX = w * 0.5;
+      const nodes = [{ x: curX, y: topY, label: 'Wurzel', sub: 'n=' + points.length, isLeaf: steps === 0 && isIsolated, depth: 0 }];
+
+      const spreadBase = Math.min(w * 0.16, 76);
+      activeSplits.forEach((sp, i) => {
+        const dx = Math.max(24, spreadBase * Math.pow(0.84, i));
+        const nextX = Math.max(44, Math.min(w - 44, curX + (sp.side === 'left' ? -dx : dx)));
+        const siblingX = Math.max(30, Math.min(w - 30, curX + (sp.side === 'left' ? dx : -dx)));
+        const nextY = topY + (i + 1) * stepY;
+
+        // Kante zum nicht gewählten Geschwisterknoten (dezent)
+        ctx.strokeStyle = c.borderStrong;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(curX, topY + i * stepY);
+        ctx.lineTo(siblingX, nextY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Kleiner Geschwisterknoten
+        ctx.beginPath();
+        ctx.arc(siblingX, nextY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = c.borderStrong;
+        ctx.fill();
+
+        // Aktive Pfad-Kante
+        const col = getDepthColor(sp.depth, c);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(curX, topY + i * stepY);
+        ctx.lineTo(nextX, nextY);
+        ctx.stroke();
+
+        // Split-Bedingung als Beschriftung an der Kante
+        const axisName = sp.axis === 'x' ? 'x₁' : 'x₂';
+        const op = sp.side === 'left' ? '<' : '≥';
+        ctx.fillStyle = col;
+        ctx.font = '700 10px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        ctx.textAlign = sp.side === 'left' ? 'right' : 'left';
+        const midX = (curX + nextX) / 2 + (sp.side === 'left' ? -6 : 6);
+        const midY = topY + (i + 0.5) * stepY;
+        ctx.fillText(axisName + op + sp.value.toFixed(2), midX, midY);
+
+        nodes.push({
+          x: nextX,
+          y: nextY,
+          label: sp.countAfter <= 1 ? 'Isoliert!' : 'n=' + sp.countAfter,
+          sub: 'h=' + sp.depth,
+          isLeaf: i === steps - 1 && isIsolated,
+          depth: sp.depth
+        });
+        curX = nextX;
+      });
+
+      // Knoten zeichnen
+      nodes.forEach((nd, i) => {
+        const isLast = i === nodes.length - 1;
+        const r = isLast ? 13 : 10;
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, r, 0, Math.PI * 2);
+        if (nd.isLeaf) {
+          ctx.fillStyle = c.emerald;
+        } else if (i === 0) {
+          ctx.fillStyle = c.indigo;
+        } else {
+          ctx.fillStyle = getDepthColor(nd.depth, c);
+        }
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.card;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 9px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(i === 0 ? 'R' : String(nd.depth), nd.x, nd.y);
+
+        // Label neben dem Knoten
+        ctx.fillStyle = isLast ? c.text : c.muted;
+        ctx.font = (isLast ? '700 ' : '600 ') + '10.5px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        ctx.textAlign = nd.x > w * 0.65 ? 'right' : 'left';
+        ctx.fillText(nd.label, nd.x + (nd.x > w * 0.65 ? -17 : 17), nd.y);
+      });
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    // --- Zeichnen: Histogramm der Pfadlängen über 100 Bäume ---
+    function drawHist() {
+      const canvas = document.getElementById('histCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      if (!ensembleStats.length) return;
+      const selStat = ensembleStats[selectedIndex];
+      const maxBin = MAX_DEPTH + 3;
+      const counts = new Array(maxBin + 1).fill(0);
+      selStat.depths.forEach((d) => {
+        const b = Math.min(maxBin, Math.max(1, Math.round(d)));
+        counts[b]++;
+      });
+
+      const maxCount = Math.max(1, ...counts);
+      const pad = { l: 30, r: 14, t: 16, b: 24 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const barW = pw / maxBin;
+
+      // Balken
+      const isAnom = selStat.score >= threshold;
+      for (let b = 1; b <= maxBin; b++) {
+        const bh = (counts[b] / maxCount) * ph;
+        const bx = pad.l + (b - 1) * barW + 2;
+        const by = pad.t + ph - bh;
+        ctx.fillStyle = isAnom ? c.rose : c.emerald;
+        ctx.globalAlpha = 0.82;
+        ctx.fillRect(bx, by, Math.max(4, barW - 4), bh);
+        ctx.globalAlpha = 1.0;
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 9.5px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        ctx.textAlign = 'center';
+        ctx.fillText(String(b), bx + Math.max(4, barW - 4) / 2, h - 7);
+      }
+
+      // Vertikale Linie für E[h(x)]
+      const meanX = pad.l + (Math.min(maxBin, Math.max(1, selStat.avgPath)) - 0.5) * barW;
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(meanX, pad.t);
+      ctx.lineTo(meanX, pad.t + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = c.amber;
+      ctx.font = '700 10px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      ctx.textAlign = meanX > w * 0.72 ? 'right' : 'left';
+      ctx.fillText('E[h]=' + selStat.avgPath.toFixed(1), meanX + (meanX > w * 0.72 ? -5 : 5), pad.t + 10);
+    }
+
+    function drawAll() {
+      drawSpace();
+      drawTree();
+      drawHist();
+    }
+
+    // --- Klick-Interaktion im 2D-Raum ---
+    document.getElementById('spaceCanvas').addEventListener('click', (ev) => {
+      const canvas = ev.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const pad = { l: 42, r: 18, t: 18, b: 34 };
+      const pw = rect.width - pad.l - pad.r;
+      const ph = rect.height - pad.t - pad.b;
+
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      const vx = Math.min(0.97, Math.max(0.03, (mx - pad.l) / pw));
+      const vy = Math.min(0.97, Math.max(0.03, 1 - (my - pad.t) / ph));
+
+      // Prüfen, ob ein bestehender Punkt getroffen wurde
+      let hitIdx = -1;
+      let minDist = 16;
+      points.forEach((p, idx) => {
+        const px = pad.l + p.x * pw;
+        const py = pad.t + (1 - p.y) * ph;
+        const d = Math.hypot(mx - px, my - py);
+        if (d < minDist) {
+          minDist = d;
+          hitIdx = idx;
+        }
+      });
+
+      if (hitIdx >= 0) {
+        selectedIndex = hitIdx;
+        resetSingleTree();
+      } else {
+        // Eigenen Prüfpunkt setzen oder verschieben
+        let customIdx = points.findIndex((p) => p.trueType === 'custom');
+        if (customIdx >= 0) {
+          points[customIdx].x = vx;
+          points[customIdx].y = vy;
+          selectedIndex = customIdx;
+        } else {
+          points.push({ id: points.length + 1, x: vx, y: vy, trueType: 'custom', label: 'Eigener Prüfpunkt' });
+          selectedIndex = points.length - 1;
+        }
+        buildEnsemble();
+        resetSingleTree();
+      }
+    });
+
+    // ResizeObserver für alle Canvases
+    const ro = new ResizeObserver(() => drawAll());
+    ro.observe(document.getElementById('spaceWrap'));
+    ro.observe(document.getElementById('treeWrap'));
+    ro.observe(document.getElementById('histWrap'));
+
+    // Start
+    generateDataset();
+    initTheme();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"threshSlider":"Anomalie-Schwelle: Ab diesem Score gilt ein Punkt als Ausreißer. Niedrigere Schwelle = strenger (mehr Alarmmeldungen), höhere Schwelle = nur sehr extreme Einzelgänger."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

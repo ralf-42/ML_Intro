@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grid Search vs. Randomized Search – Hyperparameter-Optimierung</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+
+      --canvas-bg: #0b1220;
+      --canvas-grid: rgba(148, 163, 184, 0.18);
+      --canvas-axis: #94a3b8;
+      --canvas-text: #e2e8f0;
+      --point-fill: #f8fafc;
+      --point-stroke: #0f172a;
+
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.11);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+
+      --canvas-bg: #f8fafc;
+      --canvas-grid: rgba(71, 85, 105, 0.16);
+      --canvas-axis: #475569;
+      --canvas-text: #0f172a;
+      --point-fill: #ffffff;
+      --point-stroke: #0f172a;
+
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 760px) {
+      header { position: static; }
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo);
+      filter: brightness(1.08);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-weight: 700;
+    }
+
+    .control-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .seg-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .canvas-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .canvas-pair { grid-template-columns: 1fr; }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 390px;
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .color-scale {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-gradient {
+      width: 110px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e1b4b, #312e81, #2563eb, #0d9488, #10b981, #f59e0b, #fde047);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-compare {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-side {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+    }
+
+    .kpi-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .kpi-num.grid-col { color: var(--indigo); }
+    .kpi-num.rand-col { color: var(--emerald); }
+    .kpi-num.amber-col { color: var(--amber); }
+
+    .sim-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-bar-track {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .sim-bar-rand {
+      background: var(--emerald);
+      transition: width 0.3s ease;
+    }
+
+    .sim-bar-tie {
+      background: var(--amber);
+      transition: width 0.3s ease;
+    }
+
+    .sim-bar-grid {
+      background: var(--indigo);
+      transition: width 0.3s ease;
+    }
+
+    .sim-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .insight-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--indigo);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+
+    .insight-item.emerald { border-left-color: var(--emerald); }
+    .insight-item.amber { border-left-color: var(--amber); }
+
+    .insight-item h3 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .insight-item p {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Grid Search vs. Randomized Search</h1>
+        <p>Warum zufällige Suche bei gleichem Budget das Optimum oft zuverlässiger findet (Bergstra &amp; Bengio, 2012)</p>
+      </div>
+      <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Feinabstimmung: Raster vs. Zufallssuche</h4><p><strong>Wofür nutzt man das?</strong> Hilft dabei, die besten Einstellungen (Hyperparameter) für ein ML-Modell zu finden, ohne unnötig viel Rechenzeit zu verschwenden.</p><p><strong>Wie funktioniert es?</strong> Die Rastersuche prüft starre Kombinationen und testet wichtige Stellschrauben oft zu selten. Die Zufallssuche streut die Versuche frei und trifft gute Bereiche meist schneller.</p><p><strong>Worauf achten?</strong> In der Praxis zuerst breit per Zufallssuche nach guten Bereichen suchen und erst danach gezielt feinjustieren.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten"><span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span></button></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="controls-grid">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Suchbudget (Anzahl Versuche N)</span>
+            <span class="control-value" id="budget-val">N = 9 (3 × 3)</span>
+          </div>
+          <div class="seg-group" role="group" aria-label="Suchbudget wählen">
+            <button type="button" class="seg-btn active" data-n="9" onclick="setBudget(9)">9 (3×3)</button>
+            <button type="button" class="seg-btn" data-n="16" onclick="setBudget(16)">16 (4×4)</button>
+            <button type="button" class="seg-btn" data-n="25" onclick="setBudget(25)">25 (5×5)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Wichtigkeit von Parameter 2 (alpha)</span>
+            <span class="control-value" id="w2-val">10 % (unwichtig)</span>
+          </div>
+          <input type="range" id="w2-slider" min="0" max="100" step="5" value="10" oninput="onWeightChange(this.value)">
+          <div class="control-hint">
+            <span>0 % (unwichtig)</span>
+            <span>100 % (beide gleich wichtig)</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Experimentieren</span>
+            <span class="control-value" id="opt-val">Optimum: 95,0 %</span>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" onclick="newRandomSample()">🎲 Neue Zufallsziehung</button>
+            <button type="button" class="btn btn-emerald" onclick="runSimulation()">📊 50× Simulation (Win-Rate)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="canvas-pair">
+      <div class="card">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Grid Search (festes Raster)</span>
+          </div>
+          <span class="badge badge-indigo" id="grid-badge">3 eindeutige η-Werte</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="grid-canvas" aria-label="Grid Search 2D-Suchraum mit 1D-Randprojektion"></canvas>
+        </div>
+        <div class="legend-bar">
+          <span>Oben: 1D-Projektion auf wichtigen Parameter 1 (Lernrate η)</span>
+          <span class="color-scale"><span>Niedrig</span><span class="color-gradient"></span><span>Hoch</span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Randomized Search (zufällige Auswahl)</span>
+          </div>
+          <span class="badge badge-emerald" id="rand-badge">9 eindeutige η-Werte</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="rand-canvas" aria-label="Randomized Search 2D-Suchraum mit 1D-Randprojektion"></canvas>
+        </div>
+        <div class="legend-bar">
+          <span>Jeder Versuch testet einen neuen Wert von Parameter 1 (η)</span>
+          <span>★ = Bester Versuch · ⊕ = Globales Optimum</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Eindeutige Werte von Param. 1 (η)</span>
+          <div class="kpi-compare">
+            <div class="kpi-side">
+              <span class="kpi-sub">Grid Search</span>
+              <span class="kpi-num grid-col" id="kpi-unique-grid">3</span>
+            </div>
+            <div class="kpi-side" style="text-align:right">
+              <span class="kpi-sub">Random Search</span>
+              <span class="kpi-num rand-col" id="kpi-unique-rand">9</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Bester gefundener CV-Score</span>
+          <div class="kpi-compare">
+            <div class="kpi-side">
+              <span class="kpi-sub">Grid Search</span>
+              <span class="kpi-num grid-col" id="kpi-score-grid">–</span>
+            </div>
+            <div class="kpi-side" style="text-align:right">
+              <span class="kpi-sub">Random Search</span>
+              <span class="kpi-num rand-col" id="kpi-score-rand">–</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Abstand zum globalen Optimum</span>
+          <div class="kpi-compare">
+            <div class="kpi-side">
+              <span class="kpi-sub">Grid Search</span>
+              <span class="kpi-num grid-col" id="kpi-gap-grid">–</span>
+            </div>
+            <div class="kpi-side" style="text-align:right">
+              <span class="kpi-sub">Random Search</span>
+              <span class="kpi-num rand-col" id="kpi-gap-rand">–</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Aktueller Sieger</span>
+          <div class="kpi-compare">
+            <div class="kpi-side">
+              <span class="kpi-sub">Einzelziehung</span>
+              <span class="kpi-num amber-col" id="kpi-winner">–</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-box" id="sim-box">
+        <div class="sim-stats">
+          <strong>50× Monte-Carlo-Simulation (gleiches Budget N &amp; aktuelle Landschaft):</strong>
+          <span id="sim-summary" style="color:var(--text-muted)">Klicke auf „50× Simulation (Win-Rate)“, um die statistische Überlegenheit zu prüfen.</span>
+        </div>
+        <div class="sim-bar-track" aria-label="Verteilung der Gewinner in 50 Läufen">
+          <div class="sim-bar-rand" id="sim-bar-rand" style="width:0%"></div>
+          <div class="sim-bar-tie" id="sim-bar-tie" style="width:0%"></div>
+          <div class="sim-bar-grid" id="sim-bar-grid" style="width:0%"></div>
+        </div>
+        <div class="sim-stats" id="sim-legend" style="font-size:0.78rem; color:var(--text-muted); display:none;">
+          <span style="color:var(--emerald); font-weight:700;" id="sim-rand-txt"></span>
+          <span style="color:var(--amber); font-weight:700;" id="sim-tie-txt"></span>
+          <span style="color:var(--indigo); font-weight:700;" id="sim-grid-txt"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="insight-grid">
+        <div class="insight-item">
+          <h3>Das Problem bei Grid Search</h3>
+          <p>Bei einem 3×3-Raster (9 Versuche) fallen jeweils 3 Punkte auf exakt denselben Wert der wichtigen Lernrate η. Ist Parameter 2 kaum relevant, verschwendet das Raster 2/3 des Rechenbudgets auf redundante Auswertungen.</p>
+        </div>
+        <div class="insight-item emerald">
+          <h3>Der Vorteil von Randomized Search</h3>
+          <p>Mit demselben Budget von 9 Versuchen prüft Randomized Search 9 verschiedene Werte von Parameter 1. Die Wahrscheinlichkeit, einen schmalen Optimalbereich zu treffen, steigt dadurch drastisch – besonders bei vielen Hyperparametern.</p>
+        </div>
+        <div class="insight-item amber">
+          <h3>Praxis-Empfehlung (scikit-learn)</h3>
+          <p>Starte mit <code>RandomizedSearchCV</code> über einen breiten Suchraum, um vielversprechende Regionen günstig zu finden. Danach kannst du optional mit einem feinen <code>GridSearchCV</code> lokal nachjustieren.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'grid_vs_random_search_theme';
+
+    let isReady = false;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        text.textContent = 'Hell';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dunkel';
+      }
+      if (isReady) renderAll();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    (function initTheme() {
+      let saved = 'light';
+      try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+      applyTheme(saved);
+    })();
+
+    // State
+    let budgetN = 9;
+    let weight2 = 0.10; // 0 = unwichtig, 1 = gleich wichtig
+    let randPoints = [];
+    let optX = 0.63;
+    let optY = 0.36;
+    let globalOptScore = 0.95;
+
+    // 1D-Komponenten (normalisiert in [0, 1])
+    function g1(x) {
+      // Schmaler Hauptpeak bei x = 0.63 (liegt bewusst zwischen 3x3 und 4x4 Rasterlinien!)
+      const peak1 = Math.exp(-Math.pow((x - 0.63) / 0.085, 2));
+      const peak2 = 0.58 * Math.exp(-Math.pow((x - 0.21) / 0.13, 2));
+      const base = 0.18 + 0.12 * Math.sin(x * Math.PI);
+      return Math.min(1, base + 0.72 * peak1 + 0.30 * peak2);
+    }
+
+    function g2(y) {
+      const peak = Math.exp(-Math.pow((y - 0.36) / 0.20, 2));
+      return 0.25 + 0.75 * peak;
+    }
+
+    function rawScore(x, y, w2) {
+      const alpha = 0.5 * w2; // max 50% Anteil für Parameter 2
+      return (1 - alpha) * g1(x) + alpha * g2(y);
+    }
+
+    // Normiert auf realistischen CV-Score in [60%, 95%]
+    function computeOptimum() {
+      let best = -Infinity;
+      let bx = 0.63;
+      let by = 0.36;
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const x = i / steps;
+        for (let j = 0; j <= steps; j++) {
+          const y = j / steps;
+          const v = rawScore(x, y, weight2);
+          if (v > best) {
+            best = v;
+            bx = x;
+            by = y;
+          }
+        }
+      }
+      optX = bx;
+      optY = by;
+      globalOptScore = best;
+    }
+
+    function scorePct(x, y) {
+      const v = rawScore(x, y, weight2);
+      const norm = Math.max(0, Math.min(1, (v - 0.18) / Math.max(0.01, globalOptScore - 0.18)));
+      return 62.0 + norm * 33.0; // 62.0% bis 95.0%
+    }
+
+    function getGridPoints(n) {
+      const k = Math.round(Math.sqrt(n));
+      const pts = [];
+      for (let i = 0; i < k; i++) {
+        const x = (i + 0.5) / k;
+        for (let j = 0; j < k; j++) {
+          const y = (j + 0.5) / k;
+          pts.push({ x, y, score: scorePct(x, y) });
+        }
+      }
+      return pts;
+    }
+
+    function generateRandomPoints(n) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const x = 0.04 + Math.random() * 0.92;
+        const y = 0.04 + Math.random() * 0.92;
+        pts.push({ x, y, score: scorePct(x, y) });
+      }
+      return pts;
+    }
+
+    function refreshRandomScores() {
+      for (let i = 0; i < randPoints.length; i++) {
+        randPoints[i].score = scorePct(randPoints[i].x, randPoints[i].y);
+      }
+    }
+
+    function setBudget(n) {
+      budgetN = n;
+      const k = Math.round(Math.sqrt(n));
+      document.getElementById('budget-val').textContent = `N = ${n} (${k} × ${k})`;
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.n) === n);
+      });
+      randPoints = generateRandomPoints(budgetN);
+      clearSimulationUI();
+      renderAll();
+    }
+
+    function onWeightChange(val) {
+      const pct = Number(val);
+      weight2 = pct / 100;
+      let label = 'unwichtig';
+      if (pct >= 75) label = 'beide wichtig';
+      else if (pct >= 35) label = 'mäßig wichtig';
+      else if (pct > 0) label = 'kaum wichtig';
+      document.getElementById('w2-val').textContent = `${pct} % (${label})`;
+      computeOptimum();
+      refreshRandomScores();
+      clearSimulationUI();
+      renderAll();
+    }
+
+    function newRandomSample() {
+      randPoints = generateRandomPoints(budgetN);
+      renderAll();
+    }
+
+    function clearSimulationUI() {
+      document.getElementById('sim-summary').textContent = 'Klicke auf „50× Simulation (Win-Rate)“, um die statistische Überlegenheit zu prüfen.';
+      document.getElementById('sim-bar-rand').style.width = '0%';
+      document.getElementById('sim-bar-tie').style.width = '0%';
+      document.getElementById('sim-bar-grid').style.width = '0%';
+      document.getElementById('sim-legend').style.display = 'none';
+    }
+
+    function runSimulation() {
+      const runs = 50;
+      const gridPts = getGridPoints(budgetN);
+      let gridBest = -Infinity;
+      for (const p of gridPts) if (p.score > gridBest) gridBest = p.score;
+
+      let randWins = 0;
+      let gridWins = 0;
+      let ties = 0;
+      let randSum = 0;
+
+      for (let r = 0; r < runs; r++) {
+        const pts = generateRandomPoints(budgetN);
+        let rBest = -Infinity;
+        for (const p of pts) if (p.score > rBest) rBest = p.score;
+        randSum += rBest;
+        if (rBest > gridBest + 0.05) randWins++;
+        else if (gridBest > rBest + 0.05) gridWins++;
+        else ties++;
+      }
+
+      const avgRand = randSum / runs;
+      const diff = avgRand - gridBest;
+      const randPct = Math.round((randWins / runs) * 100);
+      const tiePct = Math.round((ties / runs) * 100);
+      const gridPct = 100 - randPct - tiePct;
+
+      document.getElementById('sim-bar-rand').style.width = randPct + '%';
+      document.getElementById('sim-bar-tie').style.width = tiePct + '%';
+      document.getElementById('sim-bar-grid').style.width = gridPct + '%';
+      document.getElementById('sim-legend').style.display = 'flex';
+
+      document.getElementById('sim-rand-txt').textContent = `Random gewinnt: ${randWins}/50 (${randPct} %)`;
+      document.getElementById('sim-tie-txt').textContent = `Unentschieden: ${ties}/50 (${tiePct} %)`;
+      document.getElementById('sim-grid-txt').textContent = `Grid gewinnt: ${gridWins}/50 (${gridPct} %)`;
+
+      const sign = diff >= 0 ? '+' : '';
+      document.getElementById('sim-summary').textContent =
+        `Ø Random: ${avgRand.toFixed(2).replace('.', ',')} % vs. Grid: ${gridBest.toFixed(2).replace('.', ',')} % (${sign}${diff.toFixed(2).replace('.', ',')} Prozentpunkte)`;
+    }
+
+    // Farbskala für Heatmap (tiefes Indigo -> Blau -> Türkis -> Emerald -> Amber -> Gelb)
+    const COLOR_STOPS = [
+      [30, 27, 75],
+      [49, 46, 129],
+      [37, 99, 235],
+      [13, 148, 136],
+      [16, 185, 129],
+      [245, 158, 11],
+      [253, 224, 71]
+    ];
+
+    function sampleHeatmapColor(t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const scaled = clamped * (COLOR_STOPS.length - 1);
+      const idx = Math.min(COLOR_STOPS.length - 2, Math.floor(scaled));
+      const frac = scaled - idx;
+      const c0 = COLOR_STOPS[idx];
+      const c1 = COLOR_STOPS[idx + 1];
+      return [
+        Math.round(c0[0] + (c1[0] - c0[0]) * frac),
+        Math.round(c0[1] + (c1[1] - c0[1]) * frac),
+        Math.round(c0[2] + (c1[2] - c0[2]) * frac)
+      ];
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        bg: cs.getPropertyValue('--canvas-bg').trim(),
+        grid: cs.getPropertyValue('--canvas-grid').trim(),
+        axis: cs.getPropertyValue('--canvas-axis').trim(),
+        text: cs.getPropertyValue('--canvas-text').trim(),
+        indigo: cs.getPropertyValue('--indigo').trim(),
+        emerald: cs.getPropertyValue('--emerald').trim(),
+        amber: cs.getPropertyValue('--amber').trim(),
+        rose: cs.getPropertyValue('--rose').trim(),
+        border: cs.getPropertyValue('--border').trim(),
+        pointFill: cs.getPropertyValue('--point-fill').trim(),
+        pointStroke: cs.getPropertyValue('--point-stroke').trim()
+      };
+    }
+
+    function drawSearchPanel(canvas, points, accentColor, isGrid) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const C = getThemeColors();
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Layout: oben 1D-Randprojektion, darunter 2D-Heatmap
+      const padL = 52;
+      const padR = 18;
+      const padT = 14;
+      const padB = 40;
+      const projH = 74;
+      const gapY = 14;
+
+      const plotW = Math.max(40, w - padL - padR);
+      const heatY = padT + projH + gapY;
+      const heatH = Math.max(80, h - heatY - padB);
+
+      // --- 1) 1D-Randprojektion (oben) ---
+      ctx.fillStyle = C.bg;
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, plotW, projH);
+
+      // Label links
+      ctx.save();
+      ctx.fillStyle = C.axis;
+      ctx.font = '600 10px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('1D-Profil', padL - 7, padT + 18);
+      ctx.fillText('f(η)', padL - 7, padT + 31);
+      ctx.restore();
+
+      // 1D-Kurve g1(x)
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const t = i / 120;
+        const val = g1(t);
+        const px = padL + t * plotW;
+        const py = padT + projH - 8 - val * (projH - 18);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = C.axis;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Gestrichelte Optimum-Linie im 1D-Profil
+      const optPx = padL + optX * plotW;
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = C.amber;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(optPx, padT + 2);
+      ctx.lineTo(optPx, padT + projH);
+      ctx.stroke();
+      ctx.restore();
+
+      // --- 2) 2D-Heatmap via Offscreen-Pixelbild ---
+      const hmW = Math.max(2, Math.round(plotW));
+      const hmH = Math.max(2, Math.round(heatH));
+      const off = document.createElement('canvas');
+      off.width = hmW;
+      off.height = hmH;
+      const octx = off.getContext('2d');
+      const img = octx.createImageData(hmW, hmH);
+      const data = img.data;
+
+      for (let py = 0; py < hmH; py++) {
+        const y = 1 - py / (hmH - 1);
+        for (let px = 0; px < hmW; px++) {
+          const x = px / (hmW - 1);
+          const sc = (scorePct(x, y) - 62.0) / 33.0;
+          const rgb = sampleHeatmapColor(sc);
+          const idx = (py * hmW + px) * 4;
+          data[idx] = rgb[0];
+          data[idx + 1] = rgb[1];
+          data[idx + 2] = rgb[2];
+          data[idx + 3] = 225;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.drawImage(off, padL, heatY, plotW, heatH);
+
+      // Rahmen der Heatmap
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, heatY, plotW, heatH);
+
+      // Globales Optimum markieren
+      const optPy = heatY + (1 - optY) * heatH;
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(optPx, optPy, 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(optPx - 12, optPy);
+      ctx.lineTo(optPx + 12, optPy);
+      ctx.moveTo(optPx, optPy - 12);
+      ctx.lineTo(optPx, optPy + 12);
+      ctx.stroke();
+      ctx.restore();
+
+      // Besten Punkt finden
+      let bestIdx = 0;
+      for (let i = 1; i < points.length; i++) {
+        if (points[i].score > points[bestIdx].score) bestIdx = i;
+      }
+
+      // Projektionslinien von jedem Punkt in die 1D-Randprojektion
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = isGrid ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.38)';
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const px = padL + p.x * plotW;
+        const py = heatY + (1 - p.y) * heatH;
+        const projY = padT + projH - 8 - g1(p.x) * (projH - 18);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, projY);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Punkte auf der 1D-Kurve zeichnen
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const px = padL + p.x * plotW;
+        const projY = padT + projH - 8 - g1(p.x) * (projH - 18);
+        ctx.beginPath();
+        ctx.arc(px, projY, i === bestIdx ? 5.2 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = i === bestIdx ? C.amber : accentColor;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // Punkte auf der 2D-Heatmap zeichnen
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const px = padL + p.x * plotW;
+        const py = heatY + (1 - p.y) * heatH;
+        const isBest = i === bestIdx;
+
+        ctx.beginPath();
+        ctx.arc(px, py, isBest ? 7.5 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = isBest ? C.amber : C.pointFill;
+        ctx.fill();
+        ctx.strokeStyle = isBest ? '#ffffff' : C.pointStroke;
+        ctx.lineWidth = isBest ? 2.5 : 1.8;
+        ctx.stroke();
+
+        if (isBest) {
+          // Score-Label für besten Punkt
+          const label = `★ ${p.score.toFixed(1).replace('.', ',')} %`;
+          ctx.font = '700 11px JetBrains Mono, monospace';
+          const tw = ctx.measureText(label).width;
+          const lx = Math.min(padL + plotW - tw - 12, Math.max(padL + 6, px + 10));
+          const ly = py > heatY + 26 ? py - 12 : py + 22;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+          ctx.beginPath();
+          ctx.roundRect(lx - 5, ly - 12, tw + 10, 17, 5);
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, lx, ly);
+        }
+      }
+
+      // Achsenbeschriftungen
+      ctx.fillStyle = C.axis;
+      ctx.font = '600 11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Parameter 1: Lernrate η (wichtig) →', padL + plotW / 2, h - 10);
+
+      // X-Ticks
+      const xTicks = ['0.001', '0.01', '0.1', '1.0'];
+      ctx.font = '10px JetBrains Mono, monospace';
+      for (let i = 0; i < xTicks.length; i++) {
+        const tx = padL + (i / (xTicks.length - 1)) * plotW;
+        ctx.textAlign = i === 0 ? 'left' : (i === xTicks.length - 1 ? 'right' : 'center');
+        ctx.fillText(xTicks[i], tx, heatY + heatH + 14);
+      }
+
+      // Y-Achsenbeschriftung rotiert
+      ctx.save();
+      ctx.translate(15, heatY + heatH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = '600 11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Parameter 2: alpha', 0, 0);
+      ctx.restore();
+    }
+
+    function countUniqueX(points) {
+      const seen = new Set();
+      for (const p of points) {
+        seen.add(Math.round(p.x * 1000));
+      }
+      return seen.size;
+    }
+
+    function updateKPIs(gridPts, rPts) {
+      const uGrid = countUniqueX(gridPts);
+      const uRand = countUniqueX(rPts);
+
+      let gBest = -Infinity;
+      for (const p of gridPts) if (p.score > gBest) gBest = p.score;
+      let rBest = -Infinity;
+      for (const p of rPts) if (p.score > rBest) rBest = p.score;
+
+      const optPct = 95.0;
+      const gGap = Math.max(0, optPct - gBest);
+      const rGap = Math.max(0, optPct - rBest);
+
+      document.getElementById('grid-badge').textContent = `${uGrid} eindeutige η-Werte`;
+      document.getElementById('rand-badge').textContent = `${uRand} eindeutige η-Werte`;
+      document.getElementById('kpi-unique-grid').textContent = String(uGrid);
+      document.getElementById('kpi-unique-rand').textContent = String(uRand);
+      document.getElementById('kpi-score-grid').textContent = gBest.toFixed(1).replace('.', ',') + ' %';
+      document.getElementById('kpi-score-rand').textContent = rBest.toFixed(1).replace('.', ',') + ' %';
+      document.getElementById('kpi-gap-grid').textContent = '−' + gGap.toFixed(1).replace('.', ',') + ' Pp';
+      document.getElementById('kpi-gap-rand').textContent = '−' + rGap.toFixed(1).replace('.', ',') + ' Pp';
+
+      const winEl = document.getElementById('kpi-winner');
+      if (rBest > gBest + 0.05) {
+        winEl.textContent = `Random (+${(rBest - gBest).toFixed(1).replace('.', ',')} Pp)`;
+        winEl.style.color = 'var(--emerald)';
+      } else if (gBest > rBest + 0.05) {
+        winEl.textContent = `Grid (+${(gBest - rBest).toFixed(1).replace('.', ',')} Pp)`;
+        winEl.style.color = 'var(--indigo)';
+      } else {
+        winEl.textContent = 'Unentschieden';
+        winEl.style.color = 'var(--amber)';
+      }
+    }
+
+    function renderAll() {
+      const gridCanvas = document.getElementById('grid-canvas');
+      const randCanvas = document.getElementById('rand-canvas');
+      if (!gridCanvas || !randCanvas) return;
+      const C = getThemeColors();
+      const gridPts = getGridPoints(budgetN);
+      if (randPoints.length !== budgetN) randPoints = generateRandomPoints(budgetN);
+
+      drawSearchPanel(gridCanvas, gridPts, C.indigo, true);
+      drawSearchPanel(randCanvas, randPoints, C.emerald, false);
+      updateKPIs(gridPts, randPoints);
+    }
+
+    // Init
+    computeOptimum();
+    randPoints = generateRandomPoints(budgetN);
+
+    const ro = new ResizeObserver(() => renderAll());
+    isReady = true;
+    ro.observe(document.getElementById('grid-canvas').parentElement);
+    ro.observe(document.getElementById('rand-canvas').parentElement);
+    renderAll();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"w2-slider":"Einfluss von Parameter 2: Steuert, wie stark der zweite Hyperparameter das Ergebnis überhaupt beeinflusst. Ist er unwichtig, schlägt Zufallssuche das Raster besonders deutlich."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

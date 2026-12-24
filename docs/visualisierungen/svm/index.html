@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Vector Machine (SVM) – Maximale Margin &amp; Soft-Margin C</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --canvas-bg: #0b1220;
+      --grid-line: rgba(148, 163, 184, 0.14);
+      --axis-text: #94a3b8;
+      --pos-fill: #10b981;
+      --pos-region: rgba(16, 185, 129, 0.08);
+      --neg-fill: #f43f5e;
+      --neg-region: rgba(244, 63, 94, 0.08);
+      --margin-fill: rgba(99, 102, 241, 0.16);
+      --hyperplane: #f1f5f9;
+      --margin-line: #818cf8;
+      --sv-ring: #f59e0b;
+      --point-stroke: #0f172a;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --canvas-bg: #ffffff;
+      --grid-line: rgba(148, 163, 184, 0.24);
+      --axis-text: #475569;
+      --pos-fill: #059669;
+      --pos-region: rgba(5, 150, 105, 0.06);
+      --neg-fill: #e11d48;
+      --neg-region: rgba(225, 29, 72, 0.06);
+      --margin-fill: rgba(79, 70, 229, 0.11);
+      --hyperplane: #0f172a;
+      --margin-line: #4f46e5;
+      --sv-ring: #d97706;
+      --point-stroke: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn:active { transform: translateY(1px); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn.active-emerald { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .btn.active-rose { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+    .btn-danger { color: var(--rose); border-color: var(--border); }
+    .btn-danger:hover { border-color: var(--rose); background: var(--rose-soft); }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 340px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .swatch-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .swatch-ring {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2.5px solid var(--sv-ring);
+      display: inline-block;
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+    .c-presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .c-presets .btn { padding: 4px 6px; font-size: 0.73rem; font-family: var(--font-mono); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .kpi-lbl { font-size: 0.69rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 800; color: var(--indigo); margin-top: 2px; }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.rose { color: var(--rose); }
+    .kpi-val.emerald { color: var(--emerald); }
+
+    .eq-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--text-main);
+      margin-top: 10px;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--text-main);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      color: var(--indigo);
+      overflow-x: auto;
+    }
+    .info-text { font-size: 0.81rem; color: var(--text-muted); }
+    .info-text strong { color: var(--text-main); }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Support Vector Machine (SVM)</h1>
+        <p>Hyperebene mit maximaler Margin, Support Vectors und Soft-Margin-Regularisierung über C</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn active" type="button" id="preset-sep" onclick="loadPreset('separable')">Linear trennbar</button>
+        <button class="btn" type="button" id="preset-ovl" onclick="loadPreset('overlapping')">Mit Überlappung</button>
+        <button class="btn" type="button" id="preset-out" onclick="loadPreset('outlier')">Ausreißer</button>
+        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Support Vector Machine (Sicherheitsabstand)</h4><p><strong>Wofür nutzt man das?</strong> Trennt zwei Klassen (z. B. „Defekt“ vs. „OK“ oder „Spam“ vs. „Kein Spam“) besonders sauber – auch wenn nur relativ wenige Trainingsdaten vorliegen.</p><p><strong>Wie funktioniert es?</strong> Das Modell legt die Trennlinie so, dass der Sicherheitsabstand (Margin) zu den nächsten Grenzfällen auf beiden Seiten möglichst breit bleibt.</p><p><strong>Worauf achten?</strong> Vorher unbedingt skalieren! Mit dem Regler C entscheidest du, ob einzelne Ausreißer zugunsten einer breiteren, stabileren Grenze toleriert werden dürfen.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <!-- Left: Interactive 2D SVM Plot -->
+      <section class="card">
+        <div class="toolbar">
+          <div class="btn-row">
+            <button class="btn active-emerald" type="button" id="add-pos" onclick="setAddClass(1)">+ Klasse +1</button>
+            <button class="btn" type="button" id="add-neg" onclick="setAddClass(-1)">+ Klasse −1</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" type="button" onclick="undoLastPoint()">Letzten entfernen</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="svm-canvas"></canvas>
+        </div>
+
+        <div class="canvas-footer">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--pos-fill);"></span> Klasse +1</span>
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--neg-fill);"></span> Klasse −1</span>
+            <span class="legend-item"><span class="swatch-ring"></span> Support Vector</span>
+          </div>
+          <span>Punkte per Drag-and-Drop verschieben · Klick fügt Punkt hinzu · Rechtsklick löscht</span>
+        </div>
+      </section>
+
+      <!-- Right: C-Slider & Live SVM Metrics -->
+      <aside class="side-stack">
+        <section class="card">
+          <div class="card-title">Strafterm C (Soft Margin vs. Hard Margin)</div>
+
+          <div class="slider-head">
+            <label for="slider-c">Parameter C (logarithmisch)</label>
+            <span class="slider-val" id="val-c">C = 1.00</span>
+          </div>
+          <input id="slider-c" type="range" min="-1.301" max="1.301" step="0.01" value="0">
+          <div class="c-presets">
+            <button class="btn" type="button" onclick="setC(0.05)">0.05</button>
+            <button class="btn" type="button" onclick="setC(0.25)">0.25</button>
+            <button class="btn" type="button" onclick="setC(1)">1.0</button>
+            <button class="btn" type="button" onclick="setC(5)">5.0</button>
+            <button class="btn" type="button" onclick="setC(20)">20</button>
+          </div>
+
+          <div class="hint-box" id="c-hint">
+            <strong>Tipp zum Ausprobieren:</strong> Verschiebe einen <em>inneren Punkt</em> (ohne Ring) — die Grenze bleibt stabil! Verschiebe einen <em>Support Vector</em> (mit goldenem Ring) — die Grenze reagiert sofort.
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Live-Kennzahlen</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Margin-Breite 2/‖w‖</div>
+              <div class="kpi-val" id="kpi-margin">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Support Vectors</div>
+              <div class="kpi-val amber" id="kpi-sv">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Margin-Verletzungen</div>
+              <div class="kpi-val rose" id="kpi-viol">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Accuracy</div>
+              <div class="kpi-val emerald" id="kpi-acc">–</div>
+            </div>
+          </div>
+
+          <div class="eq-box" id="eq-box">
+            w·x + b = 0
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="info-grid">
+      <article class="card">
+        <div class="card-title">1. Maximale Margin</div>
+        <div class="formula-box">min ½‖w‖² + C · Σ max(0, 1 − yᵢ(w·xᵢ + b))</div>
+        <p class="info-text">
+          Unter allen trennenden Geraden sucht die SVM diejenige mit der größten <strong>Margin-Breite 2/‖w‖</strong> zwischen den parallelen Stützgeraden <em>w·x + b = ±1</em>.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-title">2. Rolle der Support Vectors</div>
+        <p class="info-text">
+          Nur Punkte auf oder innerhalb der Margin (<strong>yᵢ(w·xᵢ + b) ≤ 1</strong>) tragen zum Gradienten bei. Alle weit entfernten inneren Punkte haben Verlust 0 und beeinflussen die Hyperebene nicht.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-title">3. Der Trade-off von C</div>
+        <p class="info-text">
+          Ein <strong>kleines C</strong> erlaubt einzelne Margin-Verletzungen zugunsten einer breiteren, robusteren Margin (Soft Margin). Ein <strong>großes C</strong> bestraft Fehler hart und erzwingt eine schmale Margin — anfällig für Ausreißer!
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'svm_theme';
+
+    const PRESETS = {
+      separable: [
+        { x: 1.6, y: 7.8, yCls: 1 }, { x: 2.3, y: 8.4, yCls: 1 }, { x: 2.0, y: 6.4, yCls: 1 },
+        { x: 3.1, y: 7.4, yCls: 1 }, { x: 3.7, y: 6.2, yCls: 1 }, { x: 2.7, y: 5.5, yCls: 1 },
+        { x: 4.4, y: 7.8, yCls: 1 }, { x: 1.4, y: 5.3, yCls: 1 },
+        { x: 6.3, y: 3.9, yCls: -1 }, { x: 7.0, y: 4.7, yCls: -1 }, { x: 7.5, y: 3.1, yCls: -1 },
+        { x: 8.2, y: 4.1, yCls: -1 }, { x: 6.8, y: 2.2, yCls: -1 }, { x: 8.4, y: 2.3, yCls: -1 },
+        { x: 5.6, y: 2.6, yCls: -1 }, { x: 8.8, y: 5.2, yCls: -1 }
+      ],
+      overlapping: [
+        { x: 1.8, y: 8.0, yCls: 1 }, { x: 2.6, y: 7.2, yCls: 1 }, { x: 3.5, y: 6.8, yCls: 1 },
+        { x: 2.3, y: 5.8, yCls: 1 }, { x: 4.1, y: 5.6, yCls: 1 }, { x: 5.1, y: 5.3, yCls: 1 },
+        { x: 5.7, y: 4.3, yCls: 1 }, { x: 3.3, y: 8.4, yCls: 1 }, { x: 4.8, y: 7.4, yCls: 1 },
+        { x: 4.5, y: 4.9, yCls: -1 }, { x: 5.4, y: 3.6, yCls: -1 }, { x: 6.2, y: 4.8, yCls: -1 },
+        { x: 6.9, y: 3.4, yCls: -1 }, { x: 7.8, y: 4.2, yCls: -1 }, { x: 7.4, y: 2.1, yCls: -1 },
+        { x: 8.4, y: 2.8, yCls: -1 }, { x: 6.0, y: 2.4, yCls: -1 }, { x: 8.2, y: 5.5, yCls: -1 }
+      ],
+      outlier: [
+        { x: 1.5, y: 7.9, yCls: 1 }, { x: 2.2, y: 8.5, yCls: 1 }, { x: 2.1, y: 6.5, yCls: 1 },
+        { x: 3.0, y: 7.3, yCls: 1 }, { x: 3.5, y: 6.2, yCls: 1 }, { x: 2.5, y: 5.4, yCls: 1 },
+        { x: 4.2, y: 7.7, yCls: 1 }, { x: 6.1, y: 4.6, yCls: 1 }, // Ausreißer der Klasse +1
+        { x: 6.7, y: 3.9, yCls: -1 }, { x: 7.4, y: 4.6, yCls: -1 }, { x: 7.6, y: 3.0, yCls: -1 },
+        { x: 8.3, y: 3.9, yCls: -1 }, { x: 6.8, y: 2.1, yCls: -1 }, { x: 8.5, y: 2.2, yCls: -1 },
+        { x: 5.8, y: 2.5, yCls: -1 }, { x: 8.8, y: 5.0, yCls: -1 }
+      ]
+    };
+
+    const state = {
+      points: [],
+      C: 1.0,
+      addClass: 1,
+      dragIdx: -1,
+      activePreset: 'separable',
+      model: { w1: -0.5, w2: 0.5, b: 0 }
+    };
+
+    const canvas = document.getElementById('svm-canvas');
+    const ctx = canvas.getContext('2d');
+    const shell = document.getElementById('canvas-shell');
+    const sliderC = document.getElementById('slider-c');
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const isLight = theme === 'light';
+      document.getElementById('theme-icon').textContent = isLight ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = isLight ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      draw();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (_) {}
+      applyTheme(saved);
+    }
+
+    // Primal Soft-Margin SVM via Subgradient Descent on:
+    // J(w, b) = 0.5 * ||w||^2 + C * sum_i max(0, 1 - y_i * (w . x_i + b))
+    // Uses pure translation by fixed center (5, 5) so interior points remain 100% invariant.
+    function solveSoftMarginSVM(points, C) {
+      const hasPos = points.some((p) => p.yCls === 1);
+      const hasNeg = points.some((p) => p.yCls === -1);
+      if (!hasPos || !hasNeg) {
+        return { w1: -0.5, w2: 0.5, b: 0, valid: false };
+      }
+
+      const cx = 5.0;
+      const cy = 5.0;
+      let w1 = 0.0;
+      let w2 = 0.0;
+      let bC = 0.0;
+
+      const evalObj = (tw1, tw2, tb) => {
+        let loss = 0.5 * (tw1 * tw1 + tw2 * tw2);
+        for (let i = 0; i < points.length; i++) {
+          const ux = points[i].x - cx;
+          const uy = points[i].y - cy;
+          const margin = points[i].yCls * (tw1 * ux + tw2 * uy + tb);
+          if (margin < 1) loss += C * (1 - margin);
+        }
+        return loss;
+      };
+
+      let bestObj = Infinity;
+      let bestW1 = 0, bestW2 = 0, bestBC = 0;
+
+      const steps = 2600;
+      const baseLr = 0.12 / Math.max(1, Math.sqrt(C));
+
+      for (let t = 1; t <= steps; t++) {
+        let g1 = w1;
+        let g2 = w2;
+        let gb = 0;
+        for (let i = 0; i < points.length; i++) {
+          const ux = points[i].x - cx;
+          const uy = points[i].y - cy;
+          const y = points[i].yCls;
+          const margin = y * (w1 * ux + w2 * uy + bC);
+          if (margin < 1) {
+            g1 -= C * y * ux;
+            g2 -= C * y * uy;
+            gb -= C * y;
+          }
+        }
+        const lr = baseLr / (1 + 0.008 * t);
+        // Clip gradient norm slightly for numerical stability at large C
+        const gNorm = Math.hypot(g1, g2, gb);
+        const scale = gNorm > 25 ? 25 / gNorm : 1;
+        w1 -= lr * g1 * scale;
+        w2 -= lr * g2 * scale;
+        bC -= lr * gb * scale * 1.4;
+
+        if (t > 600 && (t % 20 === 0 || t === steps)) {
+          const obj = evalObj(w1, w2, bC);
+          if (obj < bestObj) {
+            bestObj = obj;
+            bestW1 = w1;
+            bestW2 = w2;
+            bestBC = bC;
+          }
+        }
+      }
+
+      const bOrig = bestBC - bestW1 * cx - bestW2 * cy;
+      return { w1: bestW1, w2: bestW2, b: bOrig, valid: Math.hypot(bestW1, bestW2) > 1e-5 };
+    }
+
+    function recomputeAndDraw() {
+      state.model = solveSoftMarginSVM(state.points, state.C);
+      updateMetricsUI();
+      draw();
+    }
+
+    function updateMetricsUI() {
+      const { w1, w2, b, valid } = state.model;
+      const wNorm = Math.hypot(w1, w2);
+      document.getElementById('val-c').textContent = `C = ${state.C < 1 ? state.C.toFixed(2) : state.C.toFixed(1)}`;
+
+      if (!valid || wNorm < 1e-5) {
+        document.getElementById('kpi-margin').textContent = '–';
+        document.getElementById('kpi-sv').textContent = '0';
+        document.getElementById('kpi-viol').textContent = '0';
+        document.getElementById('kpi-acc').textContent = '–';
+        document.getElementById('eq-box').textContent = 'Mindestens je 1 Punkt pro Klasse benötigt.';
+        return;
+      }
+
+      let svCount = 0;
+      let violCount = 0;
+      let correct = 0;
+      for (const pt of state.points) {
+        const score = w1 * pt.x + w2 * pt.y + b;
+        const margin = pt.yCls * score;
+        if (margin <= 1.05) svCount++;
+        if (margin < 0.95) violCount++;
+        if (margin >= 0) correct++;
+      }
+
+      const marginWidth = 2 / wNorm;
+      const acc = state.points.length > 0 ? (correct / state.points.length) * 100 : 0;
+
+      document.getElementById('kpi-margin').textContent = marginWidth.toFixed(2);
+      document.getElementById('kpi-sv').textContent = `${svCount} / ${state.points.length}`;
+      document.getElementById('kpi-viol').textContent = String(violCount);
+      document.getElementById('kpi-acc').textContent = `${acc.toFixed(1)} %`;
+
+      const s2 = w2 >= 0 ? `+ ${w2.toFixed(2)}` : `− ${Math.abs(w2).toFixed(2)}`;
+      const sb = b >= 0 ? `+ ${b.toFixed(2)}` : `− ${Math.abs(b).toFixed(2)}`;
+      document.getElementById('eq-box').textContent = `${w1.toFixed(2)}·x₁ ${s2}·x₂ ${sb} = 0   (‖w‖ = ${wNorm.toFixed(2)})`;
+
+      const hint = document.getElementById('c-hint');
+      if (state.C <= 0.25) {
+        hint.innerHTML = '<strong>Kleines C (weiche Margin):</strong> Breite Sicherheitszone — einzelne Ausreißer oder Überlappungen werden bewusst toleriert.';
+      } else if (state.C >= 5) {
+        hint.innerHTML = '<strong>Großes C (harte Margin):</strong> Fehler werden stark bestraft — die Margin wird schmaler und kippt bei Ausreißern stark mit.';
+      } else {
+        hint.innerHTML = '<strong>Tipp zum Ausprobieren:</strong> Verschiebe einen <em>inneren Punkt</em> (ohne Ring) — die Grenze bleibt stabil! Verschiebe einen <em>Support Vector</em> (mit goldenem Ring) — die Grenze reagiert sofort.';
+      }
+    }
+
+    function getPlotMetrics(width, height) {
+      const pad = 16;
+      const plotW = Math.max(40, width - pad * 2);
+      const plotH = Math.max(40, height - pad * 2);
+      const xToPx = (x) => pad + (x / 10) * plotW;
+      const yToPx = (y) => pad + ((10 - y) / 10) * plotH;
+      const pxToX = (px) => ((px - pad) / plotW) * 10;
+      const pxToY = (py) => 10 - ((py - pad) / plotH) * 10;
+      return { pad, plotW, plotH, xToPx, yToPx, pxToX, pxToY };
+    }
+
+    // Clip line w1*x + w2*y + b = level to [0, 10] x [0, 10]
+    function lineSegmentInBox(w1, w2, b, level) {
+      const pts = [];
+      const eps = 1e-9;
+      if (Math.abs(w2) > eps) {
+        const y0 = (level - b - w1 * 0) / w2;
+        if (y0 >= 0 && y0 <= 10) pts.push({ x: 0, y: y0 });
+        const y10 = (level - b - w1 * 10) / w2;
+        if (y10 >= 0 && y10 <= 10) pts.push({ x: 10, y: y10 });
+      }
+      if (Math.abs(w1) > eps) {
+        const x0 = (level - b - w2 * 0) / w1;
+        if (x0 > 0 && x0 < 10) pts.push({ x: x0, y: 0 });
+        const x10 = (level - b - w2 * 10) / w1;
+        if (x10 > 0 && x10 < 10) pts.push({ x: x10, y: 10 });
+      }
+      return pts.length >= 2 ? [pts[0], pts[1]] : null;
+    }
+
+    function resizeCanvas() {
+      const rect = shell.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(200, Math.round(rect.width * dpr));
+      const h = Math.max(200, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      draw();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      if (width <= 0 || height <= 0) return;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bg = cssVar('--canvas-bg');
+      const gridColor = cssVar('--grid-line');
+      const posFill = cssVar('--pos-fill');
+      const negFill = cssVar('--neg-fill');
+      const posReg = cssVar('--pos-region');
+      const negReg = cssVar('--neg-region');
+      const marginFill = cssVar('--margin-fill');
+      const hpCol = cssVar('--hyperplane');
+      const marginLine = cssVar('--margin-line');
+      const svRing = cssVar('--sv-ring');
+      const ptStroke = cssVar('--point-stroke');
+      const fontMono = cssVar('--font-mono');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      const { pad, plotW, plotH, xToPx, yToPx } = getPlotMetrics(width, height);
+      const { w1, w2, b, valid } = state.model;
+      const wNorm = Math.hypot(w1, w2);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, plotW, plotH);
+      ctx.clip();
+
+      // Grid
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let v = 1; v < 10; v++) {
+        ctx.beginPath();
+        ctx.moveTo(xToPx(v), pad);
+        ctx.lineTo(xToPx(v), pad + plotH);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(pad, yToPx(v));
+        ctx.lineTo(pad + plotW, yToPx(v));
+        ctx.stroke();
+      }
+
+      if (valid && wNorm > 1e-5) {
+        // Build huge half-plane polygons and margin band polygon
+        const nx = w1 / wNorm;
+        const ny = w2 / wNorm;
+        // Tangent vector
+        const tx = -ny;
+        const ty = nx;
+        // Point on decision boundary closest to (5, 5)
+        const dCenter = (w1 * 5 + w2 * 5 + b) / wNorm;
+        const x0 = 5 - dCenter * nx;
+        const y0 = 5 - dCenter * ny;
+        const halfMargin = 1 / wNorm;
+        const far = 30;
+
+        // Positive side shading
+        ctx.fillStyle = posReg;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(x0 - tx * far), yToPx(y0 - ty * far));
+        ctx.lineTo(xToPx(x0 + tx * far), yToPx(y0 + ty * far));
+        ctx.lineTo(xToPx(x0 + tx * far + nx * far), yToPx(y0 + ty * far + ny * far));
+        ctx.lineTo(xToPx(x0 - tx * far + nx * far), yToPx(y0 - ty * far + ny * far));
+        ctx.closePath();
+        ctx.fill();
+
+        // Negative side shading
+        ctx.fillStyle = negReg;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(x0 - tx * far), yToPx(y0 - ty * far));
+        ctx.lineTo(xToPx(x0 + tx * far), yToPx(y0 + ty * far));
+        ctx.lineTo(xToPx(x0 + tx * far - nx * far), yToPx(y0 + ty * far - ny * far));
+        ctx.lineTo(xToPx(x0 - tx * far - nx * far), yToPx(y0 - ty * far - ny * far));
+        ctx.closePath();
+        ctx.fill();
+
+        // Shaded margin band between -1 and +1
+        ctx.fillStyle = marginFill;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(x0 - tx * far + nx * halfMargin), yToPx(y0 - ty * far + ny * halfMargin));
+        ctx.lineTo(xToPx(x0 + tx * far + nx * halfMargin), yToPx(y0 + ty * far + ny * halfMargin));
+        ctx.lineTo(xToPx(x0 + tx * far - nx * halfMargin), yToPx(y0 + ty * far - ny * halfMargin));
+        ctx.lineTo(xToPx(x0 - tx * far - nx * halfMargin), yToPx(y0 - ty * far - ny * halfMargin));
+        ctx.closePath();
+        ctx.fill();
+
+        // Margin boundary lines (+1 and -1)
+        ctx.save();
+        ctx.strokeStyle = marginLine;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 5]);
+        for (const lvl of [-1, 1]) {
+          const seg = lineSegmentInBox(w1, w2, b, lvl);
+          if (seg) {
+            ctx.beginPath();
+            ctx.moveTo(xToPx(seg[0].x), yToPx(seg[0].y));
+            ctx.lineTo(xToPx(seg[1].x), yToPx(seg[1].y));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Decision boundary (w.x + b = 0)
+        const mainSeg = lineSegmentInBox(w1, w2, b, 0);
+        if (mainSeg) {
+          ctx.strokeStyle = hpCol;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(xToPx(mainSeg[0].x), yToPx(mainSeg[0].y));
+          ctx.lineTo(xToPx(mainSeg[1].x), yToPx(mainSeg[1].y));
+          ctx.stroke();
+
+          // Margin width indicator arrow near midpoint of visible boundary
+          const mx = (mainSeg[0].x + mainSeg[1].x) / 2;
+          const my = (mainSeg[0].y + mainSeg[1].y) / 2;
+          const p1x = xToPx(mx + nx * halfMargin);
+          const p1y = yToPx(my + ny * halfMargin);
+          const p2x = xToPx(mx - nx * halfMargin);
+          const p2y = yToPx(my - ny * halfMargin);
+
+          ctx.strokeStyle = marginLine;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p1x, p1y);
+          ctx.lineTo(p2x, p2y);
+          ctx.stroke();
+
+          // Endpoints of margin width bar
+          ctx.fillStyle = marginLine;
+          ctx.beginPath();
+          ctx.arc(p1x, p1y, 3.5, 0, Math.PI * 2);
+          ctx.arc(p2x, p2y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const labelX = (p1x + p2x) / 2;
+          const labelY = (p1y + p2y) / 2;
+          ctx.fillStyle = hpCol;
+          ctx.font = `700 11px ${fontMono}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`2/‖w‖ = ${(2 / wNorm).toFixed(2)}`, labelX + 4, labelY - 8);
+        }
+
+        // Slack indicators for margin-violating points
+        for (const pt of state.points) {
+          const margin = pt.yCls * (w1 * pt.x + w2 * pt.y + b);
+          if (margin < 0.95) {
+            // Project onto own margin line yCls*(w.x + b) = 1
+            const delta = (pt.yCls - (w1 * pt.x + w2 * pt.y + b)) / (wNorm * wNorm);
+            const projX = pt.x + delta * w1;
+            const projY = pt.y + delta * w2;
+            ctx.save();
+            ctx.strokeStyle = svRing;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(xToPx(pt.x), yToPx(pt.y));
+            ctx.lineTo(xToPx(projX), yToPx(projY));
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Draw data points & Support Vector rings
+      for (let i = 0; i < state.points.length; i++) {
+        const pt = state.points[i];
+        const px = xToPx(pt.x);
+        const py = yToPx(pt.y);
+        const margin = valid ? pt.yCls * (w1 * pt.x + w2 * pt.y + b) : 99;
+        const isSV = valid && margin <= 1.05;
+
+        if (isSV) {
+          ctx.strokeStyle = svRing;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(px, py, 11.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = pt.yCls === 1 ? posFill : negFill;
+        ctx.strokeStyle = ptStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, i === state.dragIdx ? 8 : 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore(); // end clip
+
+      ctx.strokeStyle = cssVar('--border-strong');
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, pad, plotW, plotH);
+
+      ctx.restore();
+    }
+
+    function getCanvasPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: evt.clientX - rect.left, y: evt.clientY - rect.top, width: rect.width, height: rect.height };
+    }
+
+    function findPointAt(pos) {
+      const { xToPx, yToPx } = getPlotMetrics(pos.width, pos.height);
+      let best = -1;
+      let bestDist = 15;
+      for (let i = 0; i < state.points.length; i++) {
+        const d = Math.hypot(pos.x - xToPx(state.points[i].x), pos.y - yToPx(state.points[i].y));
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      return best;
+    }
+
+    canvas.addEventListener('contextmenu', (evt) => {
+      evt.preventDefault();
+      const pos = getCanvasPos(evt);
+      const idx = findPointAt(pos);
+      if (idx !== -1) {
+        state.points.splice(idx, 1);
+        recomputeAndDraw();
+      }
+    });
+
+    canvas.addEventListener('pointerdown', (evt) => {
+      if (evt.button === 2) return;
+      const pos = getCanvasPos(evt);
+      const { pad, plotW, plotH, pxToX, pxToY } = getPlotMetrics(pos.width, pos.height);
+      if (pos.x < pad || pos.x > pad + plotW || pos.y < pad || pos.y > pad + plotH) return;
+
+      const idx = findPointAt(pos);
+      if (idx !== -1) {
+        state.dragIdx = idx;
+        canvas.setPointerCapture(evt.pointerId);
+        return;
+      }
+
+      const xVal = Math.max(0.25, Math.min(9.75, pxToX(pos.x)));
+      const yVal = Math.max(0.25, Math.min(9.75, pxToY(pos.y)));
+      state.points.push({ x: xVal, y: yVal, yCls: state.addClass });
+      recomputeAndDraw();
+    });
+
+    canvas.addEventListener('pointermove', (evt) => {
+      const pos = getCanvasPos(evt);
+      const { pxToX, pxToY } = getPlotMetrics(pos.width, pos.height);
+      if (state.dragIdx === -1) {
+        canvas.style.cursor = findPointAt(pos) !== -1 ? 'grab' : 'crosshair';
+        return;
+      }
+      canvas.style.cursor = 'grabbing';
+      state.points[state.dragIdx].x = Math.max(0.25, Math.min(9.75, pxToX(pos.x)));
+      state.points[state.dragIdx].y = Math.max(0.25, Math.min(9.75, pxToY(pos.y)));
+      recomputeAndDraw();
+    });
+
+    canvas.addEventListener('pointerup', (evt) => {
+      if (state.dragIdx !== -1) {
+        state.dragIdx = -1;
+        try { canvas.releasePointerCapture(evt.pointerId); } catch (_) {}
+      }
+    });
+
+    sliderC.addEventListener('input', () => {
+      state.C = Math.pow(10, parseFloat(sliderC.value));
+      recomputeAndDraw();
+    });
+
+    function setC(val) {
+      state.C = val;
+      sliderC.value = Math.log10(val).toFixed(3);
+      recomputeAndDraw();
+    }
+
+    function setAddClass(cls) {
+      state.addClass = cls;
+      document.getElementById('add-pos').className = 'btn' + (cls === 1 ? ' active-emerald' : '');
+      document.getElementById('add-neg').className = 'btn' + (cls === -1 ? ' active-rose' : '');
+    }
+
+    function undoLastPoint() {
+      if (state.points.length > 0) {
+        state.points.pop();
+        recomputeAndDraw();
+      }
+    }
+
+    function loadPreset(name) {
+      state.activePreset = name;
+      state.points = PRESETS[name].map((p) => ({ ...p }));
+      document.getElementById('preset-sep').classList.toggle('active', name === 'separable');
+      document.getElementById('preset-ovl').classList.toggle('active', name === 'overlapping');
+      document.getElementById('preset-out').classList.toggle('active', name === 'outlier');
+      recomputeAndDraw();
+    }
+
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(shell);
+
+    initTheme();
+    loadPreset('separable');
+    resizeCanvas();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"slider-c":"Strafterm C: Steuert den Kompromiss zwischen Sicherheit und Strenge. Kleines C erlaubt einzelne Ausreißer für eine breite, stabile Grenze; großes C erzwingt möglichst wenige Trainingsfehler (Risiko: Overfitting)."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

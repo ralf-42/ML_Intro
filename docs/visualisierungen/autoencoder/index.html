@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autoencoder – Anomalieerkennung über Rekonstruktionsfehler</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --canvas-bg: #0a101d;
+      --grid-line: rgba(148, 163, 184, 0.09);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --sky: #0284c7;
+      --canvas-bg: #f8fafc;
+      --grid-line: rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn.active-anom { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 800; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 780px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .feature-grid { grid-template-columns: 1fr; } }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .slider-name { font-size: 0.78rem; font-weight: 700; }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+    .arch-wrap { aspect-ratio: 22 / 9; min-height: 240px; max-height: 330px; }
+    .bars-wrap { aspect-ratio: 16 / 9; min-height: 230px; max-height: 320px; }
+    .dist-wrap { aspect-ratio: 16 / 8; min-height: 210px; max-height: 290px; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .status-banner.normal {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .status-banner.anomaly {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .controls-inline {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) { .controls-inline { grid-template-columns: 1fr; } }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .formula-box .hl { color: var(--indigo); font-weight: 800; }
+
+    .hint { font-size: 0.77rem; color: var(--text-muted); margin-top: 8px; }
+    .explain p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; }
+    .explain p:last-child { margin-bottom: 0; }
+    .explain strong { color: var(--text-main); }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Autoencoder – Anomalieerkennung über Rekonstruktionsfehler (MSE)</h1>
+        <p>Kompression über den Bottleneck (Latent Space): Normaldaten werden sauber rekonstruiert, unbekannte Angriffe erzeugen hohen Fehler</p>
+      </div>
+      <div class="btn-row">
+        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Autoencoder (Anomalieerkennung)</h4><p><strong>Wofür nutzt man das?</strong> Erkennt ungewöhnliche Vorfälle – etwa Cyberangriffe im Netzwerk, defekte Sensoren oder Kreditkartenbetrug – selbst wenn man vorher noch nie ein Beispiel für den Fehler gesehen hat.</p><p><strong>Wie funktioniert es?</strong> Das Netz lernt, normale Daten stark zusammenzufassen und wiederherzustellen. Kommt plötzlich ein fremdes Muster, klappt die Wiederherstellung schlecht – der hohe Fehler schlägt Alarm.</p><p><strong>Worauf achten?</strong> Ideal, wenn normale Betriebsdaten reichlich vorhanden sind, echte Schadensfälle aber extrem selten vorkommen.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Eingabe-Profile & Feature-Slider -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">1. Netzwerk-Profil wählen oder Merkmale manuell verändern (6 Features)</span>
+        <div class="btn-row" id="presetButtons">
+          <button class="btn active" type="button" data-preset="web" onclick="selectPreset('web')">Normal: Web-Traffic</button>
+          <button class="btn" type="button" data-preset="db" onclick="selectPreset('db')">Normal: Datenbank</button>
+          <button class="btn" type="button" data-preset="portscan" onclick="selectPreset('portscan')">Anomalie: Port-Scan</button>
+          <button class="btn" type="button" data-preset="ddos" onclick="selectPreset('ddos')">Anomalie: DDoS-Spitze</button>
+        </div>
+      </div>
+
+      <div class="feature-grid" id="featureSliders"></div>
+    </section>
+
+    <!-- 2. Interaktive Architektur-Ansicht -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">2. Autoencoder-Architektur &amp; Live-Aktivierungen</span>
+        <div class="btn-row">
+          <span class="pill" id="archPill">6 → 4 → 2 → 4 → 6</span>
+          <div style="display: inline-flex; align-items: center; gap: 8px; background: var(--bg-subtle); border: 1px solid var(--border); padding: 4px 10px; border-radius: 9px;">
+            <span style="font-size: 0.76rem; font-weight: 700;">Bottleneck-Dimensionen:</span>
+            <input type="range" id="bottleneckSlider" min="1" max="4" step="1" value="2" style="width: 90px;" oninput="onBottleneckChange(this.value)">
+            <span class="slider-val" id="bottleneckVal">2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap arch-wrap" id="archWrap">
+        <canvas id="archCanvas"></canvas>
+      </div>
+      <p class="hint" id="bottleneckHint">
+        <strong>Bottleneck = 2:</strong> Optimaler Engpass – normaler Web- und Datenbank-Traffic lässt sich fast verlustfrei komprimieren, Angriffe scheitern an der Rekonstruktion.
+      </p>
+    </section>
+
+    <!-- 3. Vergleich & Fehlerverteilung -->
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">3. Original vs. Rekonstruktion je Feature</span>
+          <span class="pill" id="msePill">MSE = 0.0000</span>
+        </div>
+        <div class="canvas-wrap bars-wrap" id="barsWrap">
+          <canvas id="barsCanvas"></canvas>
+        </div>
+        <div class="formula-box" id="mseFormula">
+          MSE = 1/6 · Σ (xᵢ − x̂ᵢ)²
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">4. Rekonstruktionsfehler-Verteilung &amp; Schwellenwert</span>
+        </div>
+
+        <div class="status-banner normal" id="decisionBanner">
+          <span id="decisionLabel">✅ Normal</span>
+          <span style="font-family: var(--font-mono);" id="decisionDetail">MSE 0.004 ≤ τ 0.045</span>
+        </div>
+
+        <div class="slider-box" style="margin-bottom: 10px;">
+          <div class="slider-head">
+            <span class="slider-name">Anomalie-Schwellenwert τ (MSE-Grenze)</span>
+            <span class="slider-val" id="threshVal">0.045</span>
+          </div>
+          <input type="range" id="threshSlider" min="0.005" max="0.160" step="0.002" value="0.045" oninput="onThresholdChange(this.value)">
+        </div>
+
+        <div class="canvas-wrap dist-wrap" id="distWrap">
+          <canvas id="distCanvas"></canvas>
+        </div>
+        <p class="hint">
+          Grün = Verteilung normaler Verbindungen (Trainingsdaten). Rot = typische Angriffe. Die gestrichelte Linie zeigt den Schwellenwert τ, der Marker die aktuelle Eingabe.
+        </p>
+      </section>
+    </div>
+
+    <!-- 4. Didaktische Einordnung -->
+    <section class="card explain">
+      <div class="card-head">
+        <span class="card-title">Kernprinzip: Warum erkennt ein Autoencoder unbekannte Angriffe?</span>
+      </div>
+      <p>
+        Der Autoencoder wird <strong>ausschließlich auf normalem Netzwerkverkehr</strong> trainiert. Durch den engen <strong>Bottleneck (Latent Space)</strong> kann das Netz nicht einfach alle 6 Eingabewerte auswendig kopieren, sondern muss die typischen Zusammenhänge normaler Muster lernen (z. B. moderate Paketrate + stabile Verbindungsdauer + niedrige Fehlerquote).
+      </p>
+      <p>
+        Trifft im Betrieb eine <strong>Anomalie</strong> ein (z. B. ein Port-Scan mit extrem vielen Ziel-Ports und hohem SYN-Anteil), passt dieses Muster nicht in den gelernten komprimierten Raum. Der Decoder rekonstruiert stattdessen das „nächstgelegene normale Muster“ – der <strong>Rekonstruktionsfehler (MSE)</strong> schießt in die Höhe und überschreitet den Schwellenwert <strong>τ</strong>.
+      </p>
+      <p>
+        <strong>Tipp zum Ausprobieren:</strong> Verändere die Bottleneck-Größe von 1 bis 4! Bei <strong>1 Dimension</strong> ist der Engpass zu streng (auch Normaldaten haben Fehler); bei <strong>4 Dimensionen</strong> wird der Engpass zu groß, sodass selbst Angriffe teilweise rekonstruiert werden können.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'autoencoder_theme';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        text.textContent = 'Hell';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dunkel';
+      }
+      drawAll();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (e) {}
+      applyTheme(saved);
+    }
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const g = (v) => s.getPropertyValue(v).trim();
+      return {
+        bg: g('--canvas-bg'),
+        card: g('--bg-card'),
+        subtle: g('--bg-subtle'),
+        border: g('--border'),
+        borderStrong: g('--border-strong'),
+        text: g('--text-main'),
+        muted: g('--text-muted'),
+        grid: g('--grid-line'),
+        indigo: g('--indigo'),
+        indigoSoft: g('--indigo-soft'),
+        emerald: g('--emerald'),
+        emeraldSoft: g('--emerald-soft'),
+        amber: g('--amber'),
+        amberSoft: g('--amber-soft'),
+        rose: g('--rose'),
+        roseSoft: g('--rose-soft'),
+        sky: g('--sky')
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // --- Domänenmodell: 6 Netzwerk-Features ---
+    const FEATURES = [
+      { key: 'pkt', name: 'Paketrate', short: 'Pakete' },
+      { key: 'byt', name: 'Byte-Volumen', short: 'Bytes' },
+      { key: 'dur', name: 'Verbindungsdauer', short: 'Dauer' },
+      { key: 'prt', name: 'Ziel-Ports', short: 'Ports' },
+      { key: 'syn', name: 'SYN-Anteil', short: 'SYN' },
+      { key: 'err', name: 'Fehlerquote', short: 'Fehler' }
+    ];
+
+    const PRESETS = {
+      web:      { label: 'Normal: Web-Traffic',  type: 'normal',  vals: [0.34, 0.42, 0.36, 0.14, 0.18, 0.08] },
+      db:       { label: 'Normal: Datenbank',    type: 'normal',  vals: [0.58, 0.72, 0.76, 0.10, 0.12, 0.06] },
+      portscan: { label: 'Anomalie: Port-Scan',  type: 'anomaly', vals: [0.76, 0.12, 0.08, 0.94, 0.88, 0.72] },
+      ddos:     { label: 'Anomalie: DDoS-Spitze',type: 'anomaly', vals: [0.96, 0.88, 0.06, 0.28, 0.92, 0.84] }
+    };
+
+    // Orthonormale Hauptkomponenten des gelernten Normal-Traffic-Unterraums (Mean + 4 Basisvektoren)
+    // Basis 1 & 2 erfassen Web- ↔ Datenbank-Traffic sehr genau; Basis 3 & 4 lassen zunehmend Abweichungen durch.
+    const NORMAL_MEAN = [0.46, 0.57, 0.56, 0.12, 0.15, 0.07];
+
+    function normalizeVec(v) {
+      const norm = Math.hypot(...v);
+      return v.map((x) => x / (norm || 1));
+    }
+
+    function gramSchmidt(rawBasis) {
+      const ortho = [];
+      for (const vec of rawBasis) {
+        let v = vec.slice();
+        for (const u of ortho) {
+          const dot = v.reduce((acc, val, i) => acc + val * u[i], 0);
+          v = v.map((val, i) => val - dot * u[i]);
+        }
+        ortho.push(normalizeVec(v));
+      }
+      return ortho;
+    }
+
+    // 4 kalibrierte Basisrichtungen des Autoencoders (gelernt auf Normaldaten + leichtes Rauschen)
+    const BASIS = gramSchmidt([
+      [0.38, 0.48, 0.68, -0.06, -0.09, -0.03],   // Hauptachse: Web ↔ Datenbank
+      [0.72, -0.45, -0.25, 0.10, 0.08, 0.05],    // Nebenachse: kurze vs. lange normale Sessions
+      [0.20, 0.65, -0.55, 0.35, 0.25, 0.15],     // 3. Dimension: leichte Varianz
+      [0.10, -0.20, 0.15, 0.75, 0.45, 0.38]      // 4. Dimension: zu breiter Bottleneck erfasst auch Scan/SYN
+    ]);
+
+    let currentInput = PRESETS.web.vals.slice();
+    let currentPresetKey = 'web';
+    let bottleneckDim = 2;
+    let threshold = 0.045;
+    let pulsePhase = 0;
+
+    // Synthetische Referenz-Verteilung (deterministisch) für Histogramm Normal vs. Anomalie
+    const SYNTH_NORMAL = [];
+    const SYNTH_ANOM = [];
+    function initSyntheticPopulations() {
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+      const rn = () => (rand() + rand() + rand() - 1.5) * 0.9;
+
+      for (let i = 0; i < 90; i++) {
+        const mix = rand();
+        const v = PRESETS.web.vals.map((w, j) => {
+          const base = w * (1 - mix) + PRESETS.db.vals[j] * mix;
+          return Math.min(1, Math.max(0, base + rn() * 0.065));
+        });
+        SYNTH_NORMAL.push(v);
+      }
+      for (let i = 0; i < 45; i++) {
+        const src = i % 2 === 0 ? PRESETS.portscan.vals : PRESETS.ddos.vals;
+        const v = src.map((val) => Math.min(1, Math.max(0, val + rn() * 0.09)));
+        SYNTH_ANOM.push(v);
+      }
+    }
+
+    // Autoencoder Forward-Pass: Input (6) → Enc (4) → Bottleneck (k) → Dec (4) → Recon (6)
+    function forwardAutoencoder(x, k) {
+      const centered = x.map((v, i) => v - NORMAL_MEAN[i]);
+
+      // Encoder Hidden (4)
+      const enc = [];
+      for (let j = 0; j < 4; j++) {
+        const dot = centered.reduce((s, v, i) => s + v * BASIS[j][i], 0);
+        enc.push(Math.tanh(dot * 2.2));
+      }
+
+      // Bottleneck (k Dimensionen)
+      const latent = [];
+      for (let j = 0; j < k; j++) {
+        const dot = centered.reduce((s, v, i) => s + v * BASIS[j][i], 0);
+        // Sättigung im Bottleneck verhindert extremes Kopieren von Ausreißern
+        const cap = j < 2 ? 0.55 : 0.42;
+        latent.push(cap * Math.tanh(dot / cap));
+      }
+
+      // Rekonstruktion aus den k Bottleneck-Dimensionen
+      const recon = NORMAL_MEAN.slice();
+      for (let j = 0; j < k; j++) {
+        for (let i = 0; i < 6; i++) {
+          recon[i] += latent[j] * BASIS[j][i];
+        }
+      }
+      const reconClamped = recon.map((v) => Math.min(1, Math.max(0, v)));
+
+      // Decoder Hidden (4)
+      const dec = [];
+      for (let j = 0; j < 4; j++) {
+        const val = j < k ? latent[j] * 1.8 : (latent[0] || 0) * 0.35 * (j % 2 === 0 ? 1 : -1);
+        dec.push(Math.tanh(val));
+      }
+
+      // Per-Feature Fehler & MSE
+      const sqErrors = x.map((v, i) => Math.pow(v - reconClamped[i], 2));
+      const mse = sqErrors.reduce((a, b) => a + b, 0) / x.length;
+
+      return { input: x, enc, latent, dec, recon: reconClamped, sqErrors, mse };
+    }
+
+    // --- UI Setup ---
+    function buildFeatureSliders() {
+      const container = document.getElementById('featureSliders');
+      container.innerHTML = '';
+      FEATURES.forEach((f, idx) => {
+        const box = document.createElement('div');
+        box.className = 'slider-box';
+        box.innerHTML =
+          '<div class="slider-head">' +
+            '<span class="slider-name">' + f.name + '</span>' +
+            '<span class="slider-val" id="fval-' + idx + '">' + currentInput[idx].toFixed(2) + '</span>' +
+          '</div>' +
+          '<input type="range" id="fslider-' + idx + '" min="0" max="1" step="0.01" value="' + currentInput[idx] + '" oninput="onFeatureSlider(' + idx + ', this.value)">';
+        container.appendChild(box);
+      });
+    }
+
+    function syncSliders() {
+      currentInput.forEach((val, idx) => {
+        const sl = document.getElementById('fslider-' + idx);
+        const lb = document.getElementById('fval-' + idx);
+        if (sl) sl.value = val;
+        if (lb) lb.textContent = val.toFixed(2);
+      });
+    }
+
+    function selectPreset(key) {
+      currentPresetKey = key;
+      currentInput = PRESETS[key].vals.slice();
+      syncSliders();
+      document.querySelectorAll('#presetButtons .btn').forEach((b) => {
+        b.classList.remove('active', 'active-anom');
+        if (b.dataset.preset === key) {
+          b.classList.add(PRESETS[key].type === 'anomaly' ? 'active-anom' : 'active');
+        }
+      });
+      pulsePhase = 0;
+      updateUI();
+      drawAll();
+    }
+
+    function onFeatureSlider(idx, val) {
+      currentInput[idx] = parseFloat(val);
+      document.getElementById('fval-' + idx).textContent = currentInput[idx].toFixed(2);
+      currentPresetKey = 'custom';
+      document.querySelectorAll('#presetButtons .btn').forEach((b) => b.classList.remove('active', 'active-anom'));
+      updateUI();
+      drawAll();
+    }
+
+    function onBottleneckChange(val) {
+      bottleneckDim = parseInt(val, 10);
+      document.getElementById('bottleneckVal').textContent = bottleneckDim;
+      document.getElementById('archPill').textContent = '6 → 4 → ' + bottleneckDim + ' → 4 → 6';
+
+      const hints = {
+        1: '<strong>Bottleneck = 1:</strong> Sehr starker Engpass – selbst normale Profile (Web vs. Datenbank) verlieren Informationen und zeigen höheren Fehler.',
+        2: '<strong>Bottleneck = 2:</strong> Optimaler Engpass – normaler Web- und Datenbank-Traffic lässt sich fast verlustfrei komprimieren, Angriffe scheitern an der Rekonstruktion.',
+        3: '<strong>Bottleneck = 3:</strong> Etwas mehr Kapazität – Normaldaten werden sehr exakt rekonstruiert, deutliche Angriffe bleiben gut trennbar.',
+        4: '<strong>Bottleneck = 4:</strong> Weiter Engpass – das Netz kann nun auch ungewöhnliche Muster teilweise durchreichen; der Abstand zwischen Normal und Anomalie schrumpft.'
+      };
+      document.getElementById('bottleneckHint').innerHTML = hints[bottleneckDim];
+      updateUI();
+      drawAll();
+    }
+
+    function onThresholdChange(val) {
+      threshold = parseFloat(val);
+      document.getElementById('threshVal').textContent = threshold.toFixed(3);
+      updateUI();
+      drawAll();
+    }
+
+    function updateUI() {
+      const res = forwardAutoencoder(currentInput, bottleneckDim);
+      const isAnom = res.mse > threshold;
+
+      document.getElementById('msePill').textContent = 'MSE = ' + res.mse.toFixed(4);
+
+      const banner = document.getElementById('decisionBanner');
+      banner.className = 'status-banner ' + (isAnom ? 'anomaly' : 'normal');
+      document.getElementById('decisionLabel').textContent = isAnom ? '🚨 Anomalie erkannt' : '✅ Normal';
+      document.getElementById('decisionDetail').textContent =
+        'MSE ' + res.mse.toFixed(4) + (isAnom ? ' > τ ' : ' ≤ τ ') + threshold.toFixed(3);
+
+      const terms = res.sqErrors.map((e) => e.toFixed(3)).join(' + ');
+      document.getElementById('mseFormula').innerHTML =
+        'MSE = 1/6 · (' + terms + ') = <span class="hl">' + res.mse.toFixed(4) + '</span>';
+    }
+
+    // --- Zeichnen: Architektur (Input → Enc → Bottleneck → Dec → Recon) ---
+    function drawArchitecture() {
+      const canvas = document.getElementById('archCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+      const res = forwardAutoencoder(currentInput, bottleneckDim);
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const layers = [
+        { title: 'Input (6)', values: res.input, color: c.indigo, labels: FEATURES.map((f) => f.short), isLatent: false },
+        { title: 'Encoder (4)', values: res.enc.map((v) => (v + 1) / 2), color: c.sky, labels: null, isLatent: false },
+        { title: 'Bottleneck (' + bottleneckDim + ')', values: res.latent.map((v) => Math.min(1, Math.abs(v) * 1.8 + 0.15)), color: c.amber, labels: null, isLatent: true },
+        { title: 'Decoder (4)', values: res.dec.map((v) => (v + 1) / 2), color: c.sky, labels: null, isLatent: false },
+        { title: 'Rekonstruktion (6)', values: res.recon, color: res.mse > threshold ? c.rose : c.emerald, labels: res.recon.map((v) => v.toFixed(2)), isLatent: false }
+      ];
+
+      const padX = Math.max(58, w * 0.095);
+      const topY = 34;
+      const botY = h - 22;
+      const usableH = botY - topY;
+      const xs = layers.map((_, i) => padX + (i / (layers.length - 1)) * (w - padX * 2));
+
+      // Knoten-Koordinaten berechnen
+      const coords = layers.map((layer, li) => {
+        const n = layer.values.length;
+        const maxSpan = layer.isLatent ? Math.min(usableH * 0.65, n * 44) : usableH * 0.9;
+        const startY = topY + (usableH - maxSpan) / 2;
+        return layer.values.map((val, ni) => ({
+          x: xs[li],
+          y: n === 1 ? topY + usableH / 2 : startY + (ni / (n - 1)) * maxSpan,
+          val
+        }));
+      });
+
+      // Bottleneck-Highlight-Box
+      const bx = xs[2];
+      ctx.fillStyle = c.amberSoft;
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.roundRect(bx - 36, topY - 8, 72, usableH + 16, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Verbindungen zeichnen
+      for (let li = 0; li < coords.length - 1; li++) {
+        const from = coords[li];
+        const to = coords[li + 1];
+        for (let i = 0; i < from.length; i++) {
+          for (let j = 0; j < to.length; j++) {
+            const strength = 0.12 + 0.55 * ((from[i].val + to[j].val) / 2);
+            ctx.strokeStyle = li === 1 || li === 2 ? c.amber : c.indigo;
+            ctx.globalAlpha = Math.min(0.75, strength * 0.55);
+            ctx.lineWidth = 1 + strength * 1.1;
+            ctx.beginPath();
+            ctx.moveTo(from[i].x, from[i].y);
+            ctx.lineTo(to[j].x, to[j].y);
+            ctx.stroke();
+
+            // Animierter Signal-Impuls
+            const t = (pulsePhase + li * 0.25 + (i + j) * 0.05) % 1;
+            if (t >= 0 && t <= 1 && (i + j) % 2 === 0) {
+              const px = from[i].x + (to[j].x - from[i].x) * t;
+              const py = from[i].y + (to[j].y - from[i].y) * t;
+              ctx.globalAlpha = 0.65;
+              ctx.fillStyle = li < 2 ? c.indigo : (res.mse > threshold ? c.rose : c.emerald);
+              ctx.beginPath();
+              ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Knoten & Titel zeichnen
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+
+      layers.forEach((layer, li) => {
+        ctx.fillStyle = layer.isLatent ? c.amber : c.text;
+        ctx.font = '700 11px ' + fontSans;
+        ctx.textAlign = 'center';
+        ctx.fillText(layer.title, xs[li], 18);
+
+        coords[li].forEach((nd, ni) => {
+          const r = layer.isLatent ? 14 : 11.5;
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = c.card;
+          ctx.fill();
+
+          // Füllung proportional zur Aktivierung
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, Math.max(3, r * (0.3 + 0.7 * Math.min(1, Math.max(0, nd.val)))), 0, Math.PI * 2);
+          ctx.fillStyle = layer.color;
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1.0;
+
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, r, 0, Math.PI * 2);
+          ctx.strokeStyle = layer.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          if (li === 0 && layer.labels) {
+            ctx.fillStyle = c.muted;
+            ctx.font = '600 10.5px ' + fontSans;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(layer.labels[ni], nd.x - 16, nd.y);
+          } else if (li === layers.length - 1 && layer.labels) {
+            ctx.fillStyle = res.sqErrors[ni] > 0.04 ? c.rose : c.text;
+            ctx.font = '700 10.5px ' + fontMono;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(layer.labels[ni], nd.x + 16, nd.y);
+          }
+        });
+      });
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    // --- Zeichnen: Original vs. Rekonstruktion (Gruppiertes Balkendiagramm) ---
+    function drawBars() {
+      const canvas = document.getElementById('barsCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+      const res = forwardAutoencoder(currentInput, bottleneckDim);
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 38, r: 16, t: 28, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+
+      // Gitter
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const val = i * 0.25;
+        const gy = pad.t + ph * (1 - val);
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 10px ' + fontMono;
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(2), pad.l - 6, gy + 3);
+      }
+
+      // Legende oben
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = c.indigo;
+      ctx.fillRect(pad.l, 8, 10, 10);
+      ctx.fillStyle = c.text;
+      ctx.fillText('Original (x)', pad.l + 15, 17);
+
+      const reconCol = res.mse > threshold ? c.rose : c.emerald;
+      ctx.fillStyle = reconCol;
+      ctx.fillRect(pad.l + 102, 8, 10, 10);
+      ctx.fillStyle = c.text;
+      ctx.fillText('Rekonstruktion (x̂)', pad.l + 117, 17);
+
+      // Balkengruppen
+      const groupW = pw / FEATURES.length;
+      const barW = Math.min(24, groupW * 0.34);
+
+      FEATURES.forEach((f, i) => {
+        const cx = pad.l + (i + 0.5) * groupW;
+        const hOrig = res.input[i] * ph;
+        const hRec = res.recon[i] * ph;
+
+        // Original
+        ctx.fillStyle = c.indigo;
+        ctx.fillRect(cx - barW - 2, pad.t + ph - hOrig, barW, hOrig);
+
+        // Rekonstruktion
+        const errHigh = res.sqErrors[i] > 0.03;
+        ctx.fillStyle = errHigh ? c.rose : c.emerald;
+        ctx.fillRect(cx + 2, pad.t + ph - hRec, barW, hRec);
+
+        // Fehler-Differenz-Label über der Gruppe
+        const diff = Math.abs(res.input[i] - res.recon[i]);
+        const topBarY = pad.t + ph - Math.max(hOrig, hRec);
+        if (diff > 0.04) {
+          ctx.fillStyle = errHigh ? c.rose : c.amber;
+          ctx.font = '700 9.5px ' + fontMono;
+          ctx.textAlign = 'center';
+          ctx.fillText('Δ' + diff.toFixed(2), cx, Math.max(pad.t + 10, topBarY - 5));
+        }
+
+        // X-Achsen-Label
+        ctx.fillStyle = c.muted;
+        ctx.font = '700 10.5px ' + fontSans;
+        ctx.textAlign = 'center';
+        ctx.fillText(f.short, cx, h - 12);
+      });
+    }
+
+    // --- Zeichnen: Rekonstruktionsfehler-Verteilung ---
+    function drawDistribution() {
+      const canvas = document.getElementById('distCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const c = getThemeColors();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const maxMse = 0.22;
+      const bins = 22;
+      const normCounts = new Array(bins).fill(0);
+      const anomCounts = new Array(bins).fill(0);
+
+      SYNTH_NORMAL.forEach((v) => {
+        const m = forwardAutoencoder(v, bottleneckDim).mse;
+        const b = Math.min(bins - 1, Math.floor((m / maxMse) * bins));
+        normCounts[b]++;
+      });
+      SYNTH_ANOM.forEach((v) => {
+        const m = forwardAutoencoder(v, bottleneckDim).mse;
+        const b = Math.min(bins - 1, Math.floor((m / maxMse) * bins));
+        anomCounts[b]++;
+      });
+
+      const maxC = Math.max(1, ...normCounts, ...anomCounts);
+      const pad = { l: 28, r: 16, t: 26, b: 30 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const bw = pw / bins;
+
+      const fontMono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const fontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+
+      // Normal-Balken
+      for (let i = 0; i < bins; i++) {
+        const x = pad.l + i * bw;
+        if (normCounts[i] > 0) {
+          const bh = (normCounts[i] / maxC) * ph;
+          ctx.fillStyle = c.emerald;
+          ctx.globalAlpha = 0.55;
+          ctx.fillRect(x + 1, pad.t + ph - bh, bw - 2, bh);
+        }
+        if (anomCounts[i] > 0) {
+          const bh = (anomCounts[i] / maxC) * ph;
+          ctx.fillStyle = c.rose;
+          ctx.globalAlpha = 0.55;
+          ctx.fillRect(x + 1, pad.t + ph - bh, bw - 2, bh);
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      // X-Achse
+      ctx.strokeStyle = c.borderStrong;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t + ph);
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      for (let i = 0; i <= 4; i++) {
+        const mv = (i / 4) * maxMse;
+        const gx = pad.l + (i / 4) * pw;
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 9.5px ' + fontMono;
+        ctx.textAlign = 'center';
+        ctx.fillText(mv.toFixed(2), gx, h - 10);
+      }
+
+      // Schwellenwert-Linie τ
+      const tx = pad.l + Math.min(1, threshold / maxMse) * pw;
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tx, pad.t - 6);
+      ctx.lineTo(tx, pad.t + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = c.amber;
+      ctx.font = '800 10px ' + fontMono;
+      ctx.textAlign = tx > w * 0.72 ? 'right' : 'left';
+      ctx.fillText('τ=' + threshold.toFixed(3), tx + (tx > w * 0.72 ? -5 : 5), pad.t + 6);
+
+      // Aktuelle Eingabe markieren
+      const curMse = forwardAutoencoder(currentInput, bottleneckDim).mse;
+      const mx = pad.l + Math.min(1, curMse / maxMse) * pw;
+      const isAnom = curMse > threshold;
+      ctx.strokeStyle = isAnom ? c.rose : c.indigo;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(mx, pad.t + 12);
+      ctx.lineTo(mx, pad.t + ph);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(mx, pad.t + 12, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = isAnom ? c.rose : c.indigo;
+      ctx.fill();
+      ctx.strokeStyle = c.card;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = isAnom ? c.rose : c.indigo;
+      ctx.font = '700 10px ' + fontSans;
+      ctx.textAlign = mx > w * 0.68 ? 'right' : 'left';
+      ctx.fillText('Aktuell (' + curMse.toFixed(3) + ')', mx + (mx > w * 0.68 ? -8 : 8), pad.t + 16);
+    }
+
+    function drawAll() {
+      drawArchitecture();
+      drawBars();
+      drawDistribution();
+    }
+
+    // Sanfte Impuls-Animation in der Architektur
+    function animatePulse() {
+      pulsePhase = (pulsePhase + 0.006) % 1;
+      drawArchitecture();
+      requestAnimationFrame(animatePulse);
+    }
+
+    // ResizeObserver
+    const ro = new ResizeObserver(() => drawAll());
+    ro.observe(document.getElementById('archWrap'));
+    ro.observe(document.getElementById('barsWrap'));
+    ro.observe(document.getElementById('distWrap'));
+
+    // Start
+    initSyntheticPopulations();
+    buildFeatureSliders();
+    initTheme();
+    updateUI();
+    drawAll();
+    requestAnimationFrame(animatePulse);
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"bottleneckSlider":"Engpass-Größe (Bottleneck): Wie stark das Netz die Eingabedaten zusammenpressen muss. Sehr klein = starke Kompression, größere Fehler bei Details; zu groß = merkt sich auch Anomalien.","threshSlider":"Alarm-Schwelle: Ab diesem Rekonstruktionsfehler wird ein neuer Fall als Anomalie (z. B. Angriff oder Defekt) gemeldet."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

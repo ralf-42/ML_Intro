@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>k-Nearest Neighbors (k-NN) – Nachbarschaft &amp; Entscheidungsregionen</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --canvas-bg: #0b1220;
+      --grid-line: rgba(148, 163, 184, 0.14);
+      --axis-text: #94a3b8;
+      --classA-fill: #6366f1;
+      --classA-region: 99, 102, 241;
+      --classB-fill: #f43f5e;
+      --classB-region: 244, 63, 94;
+      --query-fill: #f59e0b;
+      --query-text: #0f172a;
+      --point-stroke: #0f172a;
+      --ring-color: #f8fafc;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --canvas-bg: #ffffff;
+      --grid-line: rgba(148, 163, 184, 0.24);
+      --axis-text: #475569;
+      --classA-fill: #4f46e5;
+      --classA-region: 79, 70, 229;
+      --classB-fill: #e11d48;
+      --classB-region: 225, 29, 72;
+      --query-fill: #f59e0b;
+      --query-text: #ffffff;
+      --point-stroke: #ffffff;
+      --ring-color: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn:active { transform: translateY(1px); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn.active-rose { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+    .btn.active-amber { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .btn-danger { color: var(--rose); border-color: var(--border); }
+    .btn-danger:hover { border-color: var(--rose); background: var(--rose-soft); }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 340px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+    .k-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .seg-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 12px;
+      margin-bottom: 5px;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .result-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .result-class {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .result-class.a { color: var(--indigo); }
+    .result-class.b { color: var(--rose); }
+
+    .vote-bar {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin: 8px 0;
+    }
+    .vote-a { background: var(--classA-fill); transition: width 0.2s; }
+    .vote-b { background: var(--classB-fill); transition: width 0.2s; }
+
+    .vote-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kpi {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .kpi-lbl { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 800; color: var(--indigo); margin-top: 2px; }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo);
+      color: var(--text-main);
+    }
+
+    .neighbor-list {
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .neighbor-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .info-text { font-size: 0.81rem; color: var(--text-muted); }
+    .info-text strong { color: var(--text-main); }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>k-Nearest Neighbors (k-NN)</h1>
+        <p>Lazy Learner: Wie die k nächsten Nachbarn, Distanzmetrik und Gewichtung die Entscheidungsgrenze formen</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn active" type="button" id="preset-ovl" onclick="loadPreset('overlapping')">Überlappend</button>
+        <button class="btn" type="button" id="preset-moons" onclick="loadPreset('moons')">Zwei Monde</button>
+        <button class="btn" type="button" id="preset-out" onclick="loadPreset('outlier')">Ausreißer</button>
+        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>k-Nearest Neighbors (Ähnliche Fälle fragen)</h4><p><strong>Wofür nutzt man das?</strong> Trifft Vorhersagen nach dem Prinzip „Sag mir, wer deine Nachbarn sind“ – genutzt etwa für einfache Empfehlungen, Bildvergleiche oder Mustererkennung.</p><p><strong>Wie funktioniert es?</strong> Für einen neuen Fall werden die k ähnlichsten bekannten Fälle herausgesucht; deren Mehrheitsmeinung bestimmt die Vorhersage.</p><p><strong>Worauf achten?</strong> Zu kleines k (z. B. k = 1) macht das Modell nervös bei Ausreißern, zu großes k verwischt feine Grenzen – und vorher unbedingt skalieren.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <!-- Left: 2D Decision Regions Canvas -->
+      <section class="card">
+        <div class="toolbar">
+          <div class="btn-row">
+            <button class="btn active" type="button" id="mode-a" onclick="setMode('A')">+ Klasse A</button>
+            <button class="btn" type="button" id="mode-b" onclick="setMode('B')">+ Klasse B</button>
+            <button class="btn" type="button" id="mode-q" onclick="setMode('Q')">Abfragepunkt ? setzen</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" type="button" onclick="undoLastPoint()">Letzten entfernen</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="knn-canvas"></canvas>
+        </div>
+
+        <div class="canvas-footer">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--classA-fill);"></span> Klasse A</span>
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--classB-fill);"></span> Klasse B</span>
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--query-fill);"></span> Abfragepunkt ? (ziehbar)</span>
+          </div>
+          <span>? per Drag-and-Drop verschieben · Klick fügt Trainingspunkt hinzu</span>
+        </div>
+      </section>
+
+      <!-- Right: Controls & Live Vote Breakdown -->
+      <aside class="side-stack">
+        <section class="card">
+          <div class="card-title">Hyperparameter</div>
+
+          <div class="slider-head">
+            <label for="slider-k">Anzahl Nachbarn k</label>
+            <span class="slider-val" id="val-k">k = 5</span>
+          </div>
+          <input id="slider-k" type="range" min="0" max="6" step="1" value="2">
+          <div class="k-ticks">
+            <span>1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>11</span><span>15</span>
+          </div>
+
+          <div class="seg-label">Distanzmetrik</div>
+          <div class="seg-group">
+            <button class="btn active" type="button" id="metric-l2" onclick="setMetric('euclidean')">Euklidisch (L2)</button>
+            <button class="btn" type="button" id="metric-l1" onclick="setMetric('manhattan')">Manhattan (L1)</button>
+          </div>
+
+          <div class="seg-label">Gewichtung der Stimmen</div>
+          <div class="seg-group">
+            <button class="btn active" type="button" id="weight-uni" onclick="setWeighting('uniform')">Gleichgewichtet</button>
+            <button class="btn" type="button" id="weight-dist" onclick="setWeighting('distance')">Distanzgewichtet</button>
+          </div>
+
+          <div class="hint-box" id="k-hint">
+            <strong>Mittleres k:</strong> Gute Balance zwischen lokalen Strukturen und Glättung von Ausreißern.
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Klassifikation von ?</div>
+          <div class="result-banner">
+            <div>
+              <div style="font-size:0.72rem; color: var(--text-muted); font-weight:700;">ERGEBNIS FÜR ?</div>
+              <div class="result-class a" id="res-class">Klasse A</div>
+            </div>
+            <div style="text-align:right; font-family: var(--font-mono); font-size:0.78rem; color: var(--text-muted);" id="res-coords">
+              (5.00, 5.00)
+            </div>
+          </div>
+
+          <div class="vote-meta">
+            <span style="color: var(--indigo);" id="votes-a">A: 0</span>
+            <span style="color: var(--rose);" id="votes-b">B: 0</span>
+          </div>
+          <div class="vote-bar">
+            <div class="vote-a" id="bar-a" style="width: 50%;"></div>
+            <div class="vote-b" id="bar-b" style="width: 50%;"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Radius rₖ</div>
+              <div class="kpi-val" id="kpi-radius">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Trainingspunkte</div>
+              <div class="kpi-val" id="kpi-count">–</div>
+            </div>
+          </div>
+
+          <div class="seg-label" style="margin-top:12px;">Die k nächsten Nachbarn</div>
+          <div class="neighbor-list" id="neighbor-list"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="info-grid">
+      <article class="card">
+        <div class="card-title">1. Lazy Learner ohne Trainingsphase</div>
+        <p class="info-text">
+          k-NN lernt keine Parameter im Voraus, sondern speichert alle Trainingspunkte. Erst bei einer neuen Anfrage <strong>?</strong> werden alle Abstände berechnet und die <strong>k nächsten Nachbarn</strong> stimmen über die Klasse ab.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-title">2. k = 1 vs. großes k (Bias-Varianz)</div>
+        <p class="info-text">
+          Bei <strong>k = 1</strong> entstehen zerklüftete Inseln um einzelne Ausreißer (<em>Overfitting / hohe Varianz</em>). Ein großes <strong>k</strong> glättet die Entscheidungsgrenze, kann aber feine Strukturen übersehen (<em>Underfitting / hoher Bias</em>).
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-title">3. Metrik &amp; Gewichtung</div>
+        <p class="info-text">
+          Die <strong>Euklidische Distanz (L2)</strong> bildet kreisförmige Nachbarschaften, die <strong>Manhattan-Distanz (L1)</strong> rautenförmige. Bei <strong>Distanzgewichtung (1/d)</strong> zählen nahe Nachbarn stärker als entfernte.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'knn_theme';
+    const K_VALUES = [1, 3, 5, 7, 9, 11, 15];
+    const GRID_W = 110;
+    const GRID_H = 82;
+
+    const state = {
+      points: [],
+      query: { x: 5.1, y: 5.0 },
+      k: 5,
+      metric: 'euclidean',
+      weighting: 'uniform',
+      mode: 'A', // 'A', 'B', 'Q'
+      draggingQuery: false,
+      activePreset: 'overlapping'
+    };
+
+    const canvas = document.getElementById('knn-canvas');
+    const ctx = canvas.getContext('2d');
+    const shell = document.getElementById('canvas-shell');
+
+    // Offscreen canvas for fast decision region rendering
+    const regionCanvas = document.createElement('canvas');
+    regionCanvas.width = GRID_W;
+    regionCanvas.height = GRID_H;
+    const regionCtx = regionCanvas.getContext('2d');
+    let regionsDirty = true;
+
+    function seededRng(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function buildPreset(name) {
+      const rand = seededRng(name === 'overlapping' ? 42 : name === 'moons' ? 108 : 77);
+      const pts = [];
+      const gauss = () => {
+        const u = Math.max(1e-6, rand());
+        const v = rand();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      };
+
+      if (name === 'overlapping') {
+        for (let i = 0; i < 20; i++) {
+          pts.push({
+            x: Math.max(0.6, Math.min(9.4, 3.7 + gauss() * 1.35)),
+            y: Math.max(0.6, Math.min(9.4, 5.6 + gauss() * 1.45)),
+            cls: 'A'
+          });
+        }
+        for (let i = 0; i < 20; i++) {
+          pts.push({
+            x: Math.max(0.6, Math.min(9.4, 6.4 + gauss() * 1.35)),
+            y: Math.max(0.6, Math.min(9.4, 4.4 + gauss() * 1.45)),
+            cls: 'B'
+          });
+        }
+      } else if (name === 'moons') {
+        for (let i = 0; i < 22; i++) {
+          const t = (i / 21) * Math.PI;
+          const x = 3.8 + Math.cos(t) * 2.4 + gauss() * 0.28;
+          const y = 4.6 + Math.sin(t) * 2.5 + gauss() * 0.28;
+          pts.push({ x: Math.max(0.5, Math.min(9.5, x)), y: Math.max(0.5, Math.min(9.5, y)), cls: 'A' });
+        }
+        for (let i = 0; i < 22; i++) {
+          const t = (i / 21) * Math.PI;
+          const x = 6.2 - Math.cos(t) * 2.4 + gauss() * 0.28;
+          const y = 5.4 - Math.sin(t) * 2.5 + gauss() * 0.28;
+          pts.push({ x: Math.max(0.5, Math.min(9.5, x)), y: Math.max(0.5, Math.min(9.5, y)), cls: 'B' });
+        }
+      } else if (name === 'outlier') {
+        for (let i = 0; i < 18; i++) {
+          pts.push({
+            x: Math.max(0.6, Math.min(9.4, 2.8 + gauss() * 0.95)),
+            y: Math.max(0.6, Math.min(9.4, 5.2 + gauss() * 1.7)),
+            cls: 'A'
+          });
+        }
+        for (let i = 0; i < 18; i++) {
+          pts.push({
+            x: Math.max(0.6, Math.min(9.4, 7.3 + gauss() * 0.95)),
+            y: Math.max(0.6, Math.min(9.4, 4.9 + gauss() * 1.7)),
+            cls: 'B'
+          });
+        }
+        // Deliberate outliers inside opposite territories
+        pts.push({ x: 2.9, y: 5.1, cls: 'B' });
+        pts.push({ x: 7.1, y: 5.4, cls: 'A' });
+        pts.push({ x: 6.4, y: 3.1, cls: 'A' });
+      }
+      return pts;
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const isLight = theme === 'light';
+      document.getElementById('theme-icon').textContent = isLight ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = isLight ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      regionsDirty = true;
+      draw();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (_) {}
+      applyTheme(saved);
+    }
+
+    function distance(ax, ay, bx, by) {
+      if (state.metric === 'manhattan') {
+        return Math.abs(ax - bx) + Math.abs(ay - by);
+      }
+      return Math.hypot(ax - bx, ay - by);
+    }
+
+    function classifyPoint(qx, qy) {
+      const n = state.points.length;
+      if (n === 0) return { pred: 'A', scoreA: 0, scoreB: 0, neighbors: [], radius: 0 };
+
+      const kEff = Math.min(state.k, n);
+      const dists = state.points.map((pt, idx) => ({
+        idx,
+        pt,
+        d: distance(qx, qy, pt.x, pt.y)
+      }));
+      dists.sort((a, b) => a.d - b.d);
+      const neighbors = dists.slice(0, kEff);
+
+      let scoreA = 0;
+      let scoreB = 0;
+      for (const nb of neighbors) {
+        const w = state.weighting === 'distance' ? 1 / (nb.d + 0.08) : 1;
+        nb.weight = w;
+        if (nb.pt.cls === 'A') scoreA += w;
+        else scoreB += w;
+      }
+
+      const pred = scoreA >= scoreB ? 'A' : 'B';
+      const radius = neighbors.length > 0 ? neighbors[neighbors.length - 1].d : 0;
+      return { pred, scoreA, scoreB, neighbors, radius };
+    }
+
+    function renderRegions() {
+      const img = regionCtx.createImageData(GRID_W, GRID_H);
+      const data = img.data;
+      const rgbA = cssVar('--classA-region').split(',').map(Number);
+      const rgbB = cssVar('--classB-region').split(',').map(Number);
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const baseAlpha = isDark ? 54 : 38;
+
+      for (let gy = 0; gy < GRID_H; gy++) {
+        const y = 10 - ((gy + 0.5) / GRID_H) * 10;
+        for (let gx = 0; gx < GRID_W; gx++) {
+          const x = ((gx + 0.5) / GRID_W) * 10;
+          const res = classifyPoint(x, y);
+          const total = res.scoreA + res.scoreB || 1;
+          const conf = Math.abs(res.scoreA - res.scoreB) / total; // 0..1
+          const rgb = res.pred === 'A' ? rgbA : rgbB;
+          const alpha = Math.round(baseAlpha * (0.45 + 0.55 * conf));
+          const off = (gy * GRID_W + gx) * 4;
+          data[off] = rgb[0];
+          data[off + 1] = rgb[1];
+          data[off + 2] = rgb[2];
+          data[off + 3] = alpha;
+        }
+      }
+      regionCtx.putImageData(img, 0, 0);
+      regionsDirty = false;
+    }
+
+    function updateUI(res) {
+      document.getElementById('val-k').textContent = `k = ${state.k}`;
+      const resClass = document.getElementById('res-class');
+      resClass.textContent = res.pred === 'A' ? 'Klasse A' : 'Klasse B';
+      resClass.className = 'result-class ' + (res.pred === 'A' ? 'a' : 'b');
+      document.getElementById('res-coords').textContent = `(${state.query.x.toFixed(2)}, ${state.query.y.toFixed(2)})`;
+
+      const total = res.scoreA + res.scoreB || 1;
+      const pctA = (res.scoreA / total) * 100;
+      const pctB = 100 - pctA;
+
+      if (state.weighting === 'uniform') {
+        document.getElementById('votes-a').textContent = `A: ${Math.round(res.scoreA)} (${pctA.toFixed(0)} %)`;
+        document.getElementById('votes-b').textContent = `B: ${Math.round(res.scoreB)} (${pctB.toFixed(0)} %)`;
+      } else {
+        document.getElementById('votes-a').textContent = `A: ${res.scoreA.toFixed(2)} (${pctA.toFixed(0)} %)`;
+        document.getElementById('votes-b').textContent = `B: ${res.scoreB.toFixed(2)} (${pctB.toFixed(0)} %)`;
+      }
+      document.getElementById('bar-a').style.width = `${pctA}%`;
+      document.getElementById('bar-b').style.width = `${pctB}%`;
+
+      document.getElementById('kpi-radius').textContent = res.radius.toFixed(2);
+      document.getElementById('kpi-count').textContent = String(state.points.length);
+
+      const hintEl = document.getElementById('k-hint');
+      if (state.k === 1) {
+        hintEl.innerHTML = '<strong>k = 1 (Hohe Varianz / Overfitting):</strong> Jeder einzelne Punkt — auch ein Ausreißer — erzeugt seine eigene Insel.';
+      } else if (state.k <= 7) {
+        hintEl.innerHTML = `<strong>k = ${state.k} (Gute Balance):</strong> Lokale Muster bleiben erhalten, einzelne Ausreißer werden überstimmt.`;
+      } else {
+        hintEl.innerHTML = `<strong>k = ${state.k} (Hoher Bias / Underfitting):</strong> Sehr glatte Grenze — feine lokale Grenzen werden zunehmend geglättet.`;
+      }
+
+      const listEl = document.getElementById('neighbor-list');
+      listEl.innerHTML = res.neighbors.map((nb, i) => {
+        const col = nb.pt.cls === 'A' ? 'var(--indigo)' : 'var(--rose)';
+        const wStr = state.weighting === 'distance' ? `w=${nb.weight.toFixed(2)}` : 'w=1';
+        return `<div class="neighbor-row">
+          <span style="color:var(--text-muted);">#${i + 1}</span>
+          <span style="color:${col}; font-weight:700;">Klasse ${nb.pt.cls}</span>
+          <span>d=${nb.d.toFixed(2)}</span>
+          <span style="color:var(--text-muted);">${wStr}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function getPlotMetrics(width, height) {
+      const pad = 16;
+      const plotW = Math.max(40, width - pad * 2);
+      const plotH = Math.max(40, height - pad * 2);
+      const xToPx = (x) => pad + (x / 10) * plotW;
+      const yToPx = (y) => pad + ((10 - y) / 10) * plotH;
+      const pxToX = (px) => ((px - pad) / plotW) * 10;
+      const pxToY = (py) => 10 - ((py - pad) / plotH) * 10;
+      return { pad, plotW, plotH, xToPx, yToPx, pxToX, pxToY };
+    }
+
+    function resizeCanvas() {
+      const rect = shell.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(200, Math.round(rect.width * dpr));
+      const h = Math.max(200, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      draw();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      if (width <= 0 || height <= 0) return;
+
+      if (regionsDirty) renderRegions();
+      const res = classifyPoint(state.query.x, state.query.y);
+      updateUI(res);
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bg = cssVar('--canvas-bg');
+      const gridColor = cssVar('--grid-line');
+      const colA = cssVar('--classA-fill');
+      const colB = cssVar('--classB-fill');
+      const qFill = cssVar('--query-fill');
+      const qText = cssVar('--query-text');
+      const ptStroke = cssVar('--point-stroke');
+      const ringCol = cssVar('--ring-color');
+      const fontSans = cssVar('--font-sans');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      const { pad, plotW, plotH, xToPx, yToPx } = getPlotMetrics(width, height);
+
+      // Draw precomputed decision regions
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, plotW, plotH);
+      ctx.clip();
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(regionCanvas, pad, pad, plotW, plotH);
+
+      // Subtle grid
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let v = 1; v < 10; v++) {
+        const px = xToPx(v);
+        const py = yToPx(v);
+        ctx.beginPath();
+        ctx.moveTo(px, pad);
+        ctx.lineTo(px, pad + plotH);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(pad, py);
+        ctx.lineTo(pad + plotW, py);
+        ctx.stroke();
+      }
+
+      const qx = xToPx(state.query.x);
+      const qy = yToPx(state.query.y);
+
+      // Draw neighborhood boundary (Circle for L2, Diamond for L1)
+      if (res.radius > 0) {
+        const scaleX = plotW / 10;
+        const scaleY = plotH / 10;
+        ctx.save();
+        ctx.strokeStyle = qFill;
+        ctx.fillStyle = qFill;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        if (state.metric === 'euclidean') {
+          ctx.ellipse(qx, qy, res.radius * scaleX, res.radius * scaleY, 0, 0, Math.PI * 2);
+        } else {
+          const rx = res.radius * scaleX;
+          const ry = res.radius * scaleY;
+          ctx.moveTo(qx, qy - ry);
+          ctx.lineTo(qx + rx, qy);
+          ctx.lineTo(qx, qy + ry);
+          ctx.lineTo(qx - rx, qy);
+          ctx.closePath();
+        }
+        ctx.globalAlpha = 0.08;
+        ctx.fill();
+        ctx.globalAlpha = 0.9;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw connecting lines to exact k nearest neighbors
+      const maxW = res.neighbors.reduce((m, nb) => Math.max(m, nb.weight || 1), 1);
+      for (const nb of res.neighbors) {
+        const nx = xToPx(nb.pt.x);
+        const ny = yToPx(nb.pt.y);
+        ctx.strokeStyle = nb.pt.cls === 'A' ? colA : colB;
+        ctx.lineWidth = state.weighting === 'distance' ? 1.5 + 2.5 * (nb.weight / maxW) : 2.2;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(qx, qy);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      const neighborSet = new Set(res.neighbors.map((nb) => nb.idx));
+
+      // Draw training points
+      for (let i = 0; i < state.points.length; i++) {
+        const pt = state.points[i];
+        const px = xToPx(pt.x);
+        const py = yToPx(pt.y);
+        const isNb = neighborSet.has(i);
+
+        if (isNb) {
+          ctx.strokeStyle = ringCol;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(px, py, 9.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = pt.cls === 'A' ? colA : colB;
+        ctx.strokeStyle = ptStroke;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px, py, isNb ? 6.5 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Draw query point '?'
+      ctx.fillStyle = qFill;
+      ctx.strokeStyle = ringCol;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(qx, qy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = qText;
+      ctx.font = `800 13px ${fontSans}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', qx, qy + 0.5);
+
+      ctx.restore(); // end clip
+
+      ctx.strokeStyle = cssVar('--border-strong');
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, pad, plotW, plotH);
+
+      ctx.restore();
+    }
+
+    function getCanvasPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: evt.clientX - rect.left, y: evt.clientY - rect.top, width: rect.width, height: rect.height };
+    }
+
+    canvas.addEventListener('pointerdown', (evt) => {
+      const pos = getCanvasPos(evt);
+      const { pad, plotW, plotH, xToPx, yToPx, pxToX, pxToY } = getPlotMetrics(pos.width, pos.height);
+      if (pos.x < pad || pos.x > pad + plotW || pos.y < pad || pos.y > pad + plotH) return;
+
+      const qx = xToPx(state.query.x);
+      const qy = yToPx(state.query.y);
+      const distToQ = Math.hypot(pos.x - qx, pos.y - qy);
+
+      if (distToQ <= 20 || state.mode === 'Q') {
+        state.draggingQuery = true;
+        canvas.setPointerCapture(evt.pointerId);
+        state.query.x = Math.max(0.15, Math.min(9.85, pxToX(pos.x)));
+        state.query.y = Math.max(0.15, Math.min(9.85, pxToY(pos.y)));
+        draw();
+        return;
+      }
+
+      const xVal = Math.max(0.2, Math.min(9.8, pxToX(pos.x)));
+      const yVal = Math.max(0.2, Math.min(9.8, pxToY(pos.y)));
+      state.points.push({ x: xVal, y: yVal, cls: state.mode });
+      regionsDirty = true;
+      draw();
+    });
+
+    canvas.addEventListener('pointermove', (evt) => {
+      const pos = getCanvasPos(evt);
+      const { xToPx, yToPx, pxToX, pxToY } = getPlotMetrics(pos.width, pos.height);
+      const distToQ = Math.hypot(pos.x - xToPx(state.query.x), pos.y - yToPx(state.query.y));
+      canvas.style.cursor = state.draggingQuery ? 'grabbing' : (distToQ <= 20 ? 'grab' : 'crosshair');
+
+      if (!state.draggingQuery) return;
+      state.query.x = Math.max(0.15, Math.min(9.85, pxToX(pos.x)));
+      state.query.y = Math.max(0.15, Math.min(9.85, pxToY(pos.y)));
+      draw();
+    });
+
+    canvas.addEventListener('pointerup', (evt) => {
+      if (state.draggingQuery) {
+        state.draggingQuery = false;
+        try { canvas.releasePointerCapture(evt.pointerId); } catch (_) {}
+      }
+    });
+
+    document.getElementById('slider-k').addEventListener('input', (evt) => {
+      state.k = K_VALUES[parseInt(evt.target.value, 10)];
+      regionsDirty = true;
+      draw();
+    });
+
+    function setMetric(m) {
+      state.metric = m;
+      document.getElementById('metric-l2').classList.toggle('active', m === 'euclidean');
+      document.getElementById('metric-l1').classList.toggle('active', m === 'manhattan');
+      regionsDirty = true;
+      draw();
+    }
+
+    function setWeighting(w) {
+      state.weighting = w;
+      document.getElementById('weight-uni').classList.toggle('active', w === 'uniform');
+      document.getElementById('weight-dist').classList.toggle('active', w === 'distance');
+      regionsDirty = true;
+      draw();
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      document.getElementById('mode-a').className = 'btn' + (m === 'A' ? ' active' : '');
+      document.getElementById('mode-b').className = 'btn' + (m === 'B' ? ' active-rose' : '');
+      document.getElementById('mode-q').className = 'btn' + (m === 'Q' ? ' active-amber' : '');
+    }
+
+    function undoLastPoint() {
+      if (state.points.length > 0) {
+        state.points.pop();
+        regionsDirty = true;
+        draw();
+      }
+    }
+
+    function loadPreset(name) {
+      state.activePreset = name;
+      state.points = buildPreset(name);
+      state.query = name === 'outlier' ? { x: 3.1, y: 5.0 } : { x: 5.0, y: 5.0 };
+      document.getElementById('preset-ovl').classList.toggle('active', name === 'overlapping');
+      document.getElementById('preset-moons').classList.toggle('active', name === 'moons');
+      document.getElementById('preset-out').classList.toggle('active', name === 'outlier');
+      regionsDirty = true;
+      draw();
+    }
+
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(shell);
+
+    initTheme();
+    loadPreset('overlapping');
+    resizeCanvas();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"slider-k":"Anzahl Nachbarn k: Wie viele nächstgelegene Trainingspunkte abstimmen dürfen. Kleines k (z. B. 1) reagiert nervös auf Ausreißer; großes k glättet die Grenze."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

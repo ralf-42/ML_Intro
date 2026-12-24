@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silhouette-Score &amp; Silhouette-Plot – Interaktive Visualisierung</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #818cf8;
+      --indigo-solid: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(52, 211, 153, 0.45);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-border: rgba(251, 191, 36, 0.45);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --rose-border: rgba(251, 113, 133, 0.45);
+      --canvas-bg: #0b1220;
+      --canvas-grid: rgba(148, 163, 184, 0.12);
+      --canvas-axis: rgba(148, 163, 184, 0.35);
+      --point-stroke: #080c14;
+      --centroid-cross: #ffffff;
+      --cluster-0: #6366f1;
+      --cluster-1: #10b981;
+      --cluster-2: #f59e0b;
+      --cluster-3: #f43f5e;
+      --cluster-4: #38bdf8;
+      --cluster-5: #c084fc;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-solid: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --emerald-border: rgba(4, 120, 87, 0.35);
+      --amber: #b45309;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(180, 83, 9, 0.35);
+      --rose: #be123c;
+      --rose-soft: rgba(225, 29, 72, 0.09);
+      --rose-border: rgba(190, 18, 60, 0.32);
+      --canvas-bg: #f8fafc;
+      --canvas-grid: rgba(15, 23, 42, 0.07);
+      --canvas-axis: rgba(15, 23, 42, 0.28);
+      --point-stroke: #ffffff;
+      --centroid-cross: #0f172a;
+      --cluster-0: #4f46e5;
+      --cluster-1: #059669;
+      --cluster-2: #d97706;
+      --cluster-3: #e11d48;
+      --cluster-4: #0284c7;
+      --cluster-5: #9333ea;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 760px) {
+      header { position: static; }
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { border-color: var(--indigo); }
+    .btn:active { transform: translateY(1px); }
+    .btn.active {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .controls-top {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1.35fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .controls-top { grid-template-columns: 1fr; }
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--indigo);
+      white-space: nowrap;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .badge-rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo-solid);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    /* k-comparison strip */
+    .k-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 520px) {
+      .k-compare-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .k-pill {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .k-pill:hover { border-color: var(--indigo); }
+    .k-pill.active {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .k-pill.best {
+      border-color: var(--emerald-border);
+    }
+    .k-pill.best.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .k-pill-k {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .k-pill-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin: 2px 0 4px;
+    }
+
+    .k-pill-bar-bg {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .k-pill-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--indigo-solid);
+      transition: width 0.2s;
+    }
+
+    .k-pill.best .k-pill-bar-fill {
+      background: var(--emerald);
+    }
+
+    .k-best-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--emerald);
+    }
+
+    /* Two coupled canvases */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .canvas-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .canvas-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrap { height: 320px; }
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-line-dashed {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed var(--rose);
+      display: inline-block;
+    }
+
+    /* Live point calculation */
+    .point-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.6fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .point-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .point-grid { grid-template-columns: 1fr; }
+    }
+
+    .metric-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .metric-box.cohesion { border-left: 3px solid var(--emerald); }
+    .metric-box.separation { border-left: 3px solid var(--amber); }
+    .metric-box.score { border-left: 3px solid var(--indigo); }
+
+    .metric-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 800;
+    }
+
+    .metric-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .formula-line {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .formula-interp {
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Info / guide cards */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+
+    .scale-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .scale-item {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .guide-list li strong {
+      color: var(--text-main);
+    }
+
+    .pin-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Silhouette-Score &amp; Silhouette-Plot</h1>
+        <p>Kohäsion a(i) vs. Separation b(i) — Clustering-Qualität und optimale Clusterzahl k erkennen</p>
+      </div>
+      <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Wie gut sind meine Cluster?</h4><p><strong>Wofür nutzt man das?</strong> Hilft bei der oft schwierigsten Frage im Clustering: Passen 2, 3, 4 oder 5 Gruppen am besten zu meinen Daten?</p><p><strong>Wie funktioniert es?</strong> Für jeden Punkt wird geprüft, ob er deutlich näher an seiner eigenen Gruppe liegt als an der nächsten Nachbargruppe. Je näher der Schnitt an +1 liegt, desto sauberer die Trennung.</p><p><strong>Worauf achten?</strong> Vergleiche den Wert für mehrere Gruppenanzahlen k – und prüfe zusätzlich, ob die Gruppen auch fachlich sinnvoll interpretierbar sind.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+        <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+      </button></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Controls & k-Comparison -->
+    <section class="card">
+      <div class="controls-top">
+        <div>
+          <div class="section-label">1. Datensatz-Preset</div>
+          <div class="btn-row" id="preset-buttons">
+            <button class="btn active" type="button" data-preset="clear3" onclick="selectPreset('clear3')">3 klare Cluster</button>
+            <button class="btn" type="button" data-preset="four4" onclick="selectPreset('four4')">4 Cluster</button>
+            <button class="btn" type="button" data-preset="overlap" onclick="selectPreset('overlap')">Stark überlappend</button>
+            <button class="btn" type="button" onclick="regenerateData()" title="Neue Zufallspunkte für das aktuelle Preset erzeugen">↻ Neu würfeln</button>
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="section-label">2. Anzahl Cluster (K-Means)</div>
+          <div class="slider-head">
+            <label for="k-slider">Clusterzahl k</label>
+            <span class="badge" id="k-badge">k = 3</span>
+          </div>
+          <input type="range" id="k-slider" min="2" max="6" step="1" value="3" oninput="setK(Number(this.value))">
+          <div class="slider-ticks">
+            <span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">3. Vergleich Ø Silhouette-Score s̄(k) für k = 2..6</div>
+          <div class="k-compare-grid" id="k-compare-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Coupled Canvases -->
+    <section class="canvas-grid">
+      <div class="card canvas-card">
+        <div class="canvas-head">
+          <div>
+            <div class="canvas-title">2D-Cluster-Plot (K-Means)</div>
+            <div class="canvas-sub">Hover für Vorschau, Klick zum Fixieren eines Punktes i</div>
+          </div>
+          <span class="badge" id="point-pin-badge">Punkt #1 aktiv</span>
+        </div>
+        <div class="canvas-wrap" id="scatter-wrap">
+          <canvas id="scatter-canvas" aria-label="2D-Cluster-Plot mit Kohäsions- und Separationslinien"></canvas>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-line" style="background: var(--emerald);"></span> a(i): Abstände im eigenen Cluster</span>
+          <span class="legend-item"><span class="legend-line" style="background: var(--amber);"></span> b(i): Abstände zum nächsten Nachbarcluster</span>
+          <span class="legend-item"><strong>✕</strong> Cluster-Zentroid</span>
+        </div>
+      </div>
+
+      <div class="card canvas-card">
+        <div class="canvas-head">
+          <div>
+            <div class="canvas-title">Silhouette-Diagramm</div>
+            <div class="canvas-sub">Sortierte Einzelwerte s(i) je Cluster — Klick auf Balken wählt Punkt</div>
+          </div>
+          <span class="badge badge-rose" id="mean-score-badge">Ø s̄ = 0,000</span>
+        </div>
+        <div class="canvas-wrap" id="sil-wrap">
+          <canvas id="sil-canvas" aria-label="Silhouette-Diagramm aller Cluster"></canvas>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-line-dashed"></span> Gesamt-Silhouette-Score s̄</span>
+          <span class="legend-item">Hervorgehobener Balken = aktuell gewählter Punkt i</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Point Formula & Breakdown -->
+    <section class="card">
+      <div class="canvas-head" style="margin-bottom: 10px;">
+        <div class="section-label" style="margin-bottom: 0;">Live-Rechnung für ausgewählten Punkt i</div>
+        <div class="pin-hint" id="point-meta-text">Punkt #1 · Eigener Cluster: C1 · Nächster Nachbarcluster: C2</div>
+      </div>
+      <div class="point-grid">
+        <div class="metric-box cohesion">
+          <div class="metric-label">Kohäsion a(i)</div>
+          <div class="metric-value" id="val-a" style="color: var(--emerald);">0,000</div>
+          <div class="metric-desc" id="desc-a">Mittlerer Abstand zu Punkten im eigenen Cluster</div>
+        </div>
+        <div class="metric-box separation">
+          <div class="metric-label">Separation b(i)</div>
+          <div class="metric-value" id="val-b" style="color: var(--amber);">0,000</div>
+          <div class="metric-desc" id="desc-b">Mittlerer Abstand zum nächsten Nachbarcluster</div>
+        </div>
+        <div class="metric-box score">
+          <div class="metric-label">Silhouette-Score s(i)</div>
+          <div class="metric-value" id="val-s">0,000</div>
+          <div class="metric-desc">Wertebereich: −1 (falsch) bis +1 (optimal)</div>
+        </div>
+        <div class="formula-box">
+          <div class="metric-label">Formel &amp; Einsetzung</div>
+          <div class="formula-line">s(i) = (b(i) − a(i)) / max(a(i), b(i))</div>
+          <div class="formula-line" id="formula-substituted">s(i) = (0,000 − 0,000) / max(0,000, 0,000) = 0,000</div>
+          <div class="formula-interp" id="formula-interp"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Didactic Guide -->
+    <section class="guide-grid">
+      <div class="card">
+        <div class="section-label">Interpretation des Silhouette-Scores s(i)</div>
+        <div class="scale-list">
+          <div class="scale-item">
+            <span class="badge badge-emerald">s(i) ≈ +1</span>
+            <span><strong>Klare Zuordnung:</strong> a(i) ist viel kleiner als b(i) — der Punkt liegt kompakt im eigenen Cluster und weit weg vom Nachbarcluster.</span>
+          </div>
+          <div class="scale-item">
+            <span class="badge badge-amber">s(i) ≈ 0</span>
+            <span><strong>Grenzbereich:</strong> a(i) ≈ b(i) — der Punkt liegt direkt zwischen zwei Clustern (z. B. bei überlappenden Gruppen).</span>
+          </div>
+          <div class="scale-item">
+            <span class="badge badge-rose">s(i) &lt; 0</span>
+            <span><strong>Fehlzuordnung:</strong> a(i) &gt; b(i) — der Punkt ist im Schnitt näher am Nachbarcluster als an seinem eigenen Cluster.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">So liest du den Silhouette-Plot für die Wahl von k</div>
+        <ul class="guide-list">
+          <li><strong>1. Hoher Gesamtdurchschnitt s̄:</strong> Je weiter die gestrichelte rote Linie rechts liegt, desto besser sind die Cluster insgesamt getrennt.</li>
+          <li><strong>2. Alle Cluster über s̄:</strong> Bei einem guten k ragen die „Messer“ aller Cluster deutlich über die rote Durchschnittslinie hinaus.</li>
+          <li><strong>3. Ausgewogene Breiten &amp; kaum negative Balken:</strong> Sehr dünne Cluster oder Balken links von 0 deuten auf ein zu großes oder unpassendes k hin.</li>
+          <li><strong>Praxis-Tipp:</strong> Vergleiche im Preset <em>„3 klare Cluster“</em> einmal k = 2, k = 3 und k = 4 — bei k = 4 wird ein echter Cluster künstlich zerschnitten!</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'silhouette_score_theme';
+    const state = {
+      preset: 'clear3',
+      seedOffset: 0,
+      k: 3,
+      points: [],
+      resultsByK: {},
+      selectedIdx: 0,
+      hoveredIdx: null,
+      pinnedIdx: 0,
+      barHitboxes: []
+    };
+
+    /* Theme handling */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const text = document.getElementById('theme-text');
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        text.textContent = 'Hell';
+      } else {
+        icon.textContent = '🌙';
+        text.textContent = 'Dunkel';
+      }
+      drawAll();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+      applyTheme(next);
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (e) {}
+      applyTheme(saved);
+    }
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        canvasBg: s.getPropertyValue('--canvas-bg').trim(),
+        grid: s.getPropertyValue('--canvas-grid').trim(),
+        axis: s.getPropertyValue('--canvas-axis').trim(),
+        textMain: s.getPropertyValue('--text-main').trim(),
+        textMuted: s.getPropertyValue('--text-muted').trim(),
+        emerald: s.getPropertyValue('--emerald').trim(),
+        amber: s.getPropertyValue('--amber').trim(),
+        rose: s.getPropertyValue('--rose').trim(),
+        indigo: s.getPropertyValue('--indigo').trim(),
+        pointStroke: s.getPropertyValue('--point-stroke').trim(),
+        centroidCross: s.getPropertyValue('--centroid-cross').trim(),
+        clusters: [
+          s.getPropertyValue('--cluster-0').trim(),
+          s.getPropertyValue('--cluster-1').trim(),
+          s.getPropertyValue('--cluster-2').trim(),
+          s.getPropertyValue('--cluster-3').trim(),
+          s.getPropertyValue('--cluster-4').trim(),
+          s.getPropertyValue('--cluster-5').trim()
+        ]
+      };
+    }
+
+    /* Deterministic PRNG (Mulberry32) + Box-Muller */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randNormal(rng) {
+      const u1 = Math.max(1e-9, rng());
+      const u2 = rng();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+
+    function generatePresetPoints(preset, seedOffset) {
+      const baseSeeds = { clear3: 104729, four4: 224737, overlap: 350377 };
+      const rng = mulberry32((baseSeeds[preset] || 104729) + seedOffset * 7919);
+      const specs = {
+        clear3: [
+          { cx: 0.24, cy: 0.72, sx: 0.055, sy: 0.055, n: 22 },
+          { cx: 0.76, cy: 0.70, sx: 0.060, sy: 0.055, n: 22 },
+          { cx: 0.50, cy: 0.24, sx: 0.060, sy: 0.055, n: 22 }
+        ],
+        four4: [
+          { cx: 0.24, cy: 0.76, sx: 0.052, sy: 0.052, n: 17 },
+          { cx: 0.76, cy: 0.76, sx: 0.052, sy: 0.052, n: 17 },
+          { cx: 0.26, cy: 0.24, sx: 0.052, sy: 0.052, n: 17 },
+          { cx: 0.75, cy: 0.25, sx: 0.052, sy: 0.052, n: 17 }
+        ],
+        overlap: [
+          { cx: 0.36, cy: 0.62, sx: 0.115, sy: 0.105, n: 22 },
+          { cx: 0.62, cy: 0.56, sx: 0.115, sy: 0.105, n: 22 },
+          { cx: 0.49, cy: 0.34, sx: 0.115, sy: 0.105, n: 22 }
+        ]
+      }[preset];
+
+      const pts = [];
+      for (let g = 0; g < specs.length; g++) {
+        const sp = specs[g];
+        for (let i = 0; i < sp.n; i++) {
+          const x = Math.min(0.94, Math.max(0.06, sp.cx + randNormal(rng) * sp.sx));
+          const y = Math.min(0.94, Math.max(0.06, sp.cy + randNormal(rng) * sp.sy));
+          pts.push({ x, y, id: pts.length });
+        }
+      }
+      return pts;
+    }
+
+    function dist(p1, p2) {
+      const dx = p1.x - p2.x;
+      const dy = p1.y - p2.y;
+      return Math.hypot(dx, dy);
+    }
+
+    /* Real K-Means with K-Means++ init and multiple restarts */
+    function runKMeans(points, k, seed) {
+      const n = points.length;
+      const rng = mulberry32(seed);
+      let bestResult = null;
+
+      for (let restart = 0; restart < 10; restart++) {
+        // K-Means++ initialization
+        const centroids = [];
+        const firstIdx = Math.floor(rng() * n);
+        centroids.push({ x: points[firstIdx].x, y: points[firstIdx].y });
+
+        while (centroids.length < k) {
+          const distSq = new Array(n);
+          let sumSq = 0;
+          for (let i = 0; i < n; i++) {
+            let minD2 = Infinity;
+            for (let c = 0; c < centroids.length; c++) {
+              const dx = points[i].x - centroids[c].x;
+              const dy = points[i].y - centroids[c].y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < minD2) minD2 = d2;
+            }
+            distSq[i] = minD2;
+            sumSq += minD2;
+          }
+          let r = rng() * sumSq;
+          let chosen = n - 1;
+          for (let i = 0; i < n; i++) {
+            r -= distSq[i];
+            if (r <= 0) { chosen = i; break; }
+          }
+          centroids.push({ x: points[chosen].x, y: points[chosen].y });
+        }
+
+        const labels = new Array(n).fill(0);
+        for (let iter = 0; iter < 40; iter++) {
+          let changed = false;
+          for (let i = 0; i < n; i++) {
+            let bestC = 0;
+            let bestD = Infinity;
+            for (let c = 0; c < k; c++) {
+              const dx = points[i].x - centroids[c].x;
+              const dy = points[i].y - centroids[c].y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < bestD) { bestD = d2; bestC = c; }
+            }
+            if (labels[i] !== bestC) {
+              labels[i] = bestC;
+              changed = true;
+            }
+          }
+
+          const sumsX = new Array(k).fill(0);
+          const sumsY = new Array(k).fill(0);
+          const counts = new Array(k).fill(0);
+          for (let i = 0; i < n; i++) {
+            const c = labels[i];
+            sumsX[c] += points[i].x;
+            sumsY[c] += points[i].y;
+            counts[c]++;
+          }
+          for (let c = 0; c < k; c++) {
+            if (counts[c] > 0) {
+              centroids[c].x = sumsX[c] / counts[c];
+              centroids[c].y = sumsY[c] / counts[c];
+            } else {
+              const pick = Math.floor(rng() * n);
+              centroids[c].x = points[pick].x;
+              centroids[c].y = points[pick].y;
+            }
+          }
+          if (!changed) break;
+        }
+
+        let inertia = 0;
+        for (let i = 0; i < n; i++) {
+          const c = labels[i];
+          const dx = points[i].x - centroids[c].x;
+          const dy = points[i].y - centroids[c].y;
+          inertia += dx * dx + dy * dy;
+        }
+
+        if (!bestResult || inertia < bestResult.inertia) {
+          bestResult = {
+            labels: labels.slice(),
+            centroids: centroids.map(c => ({ x: c.x, y: c.y })),
+            inertia
+          };
+        }
+      }
+
+      // Deterministic cluster ordering (by centroid x + y) so colors stay visually consistent
+      const order = bestResult.centroids
+        .map((c, idx) => ({ idx, key: c.x * 1.2 + (1 - c.y) }))
+        .sort((a, b) => a.key - b.key);
+      const remap = new Array(k);
+      order.forEach((o, newIdx) => { remap[o.idx] = newIdx; });
+
+      const sortedCentroids = order.map(o => bestResult.centroids[o.idx]);
+      const sortedLabels = bestResult.labels.map(l => remap[l]);
+
+      return computeSilhouette(points, sortedLabels, sortedCentroids, k);
+    }
+
+    function computeSilhouette(points, labels, centroids, k) {
+      const n = points.length;
+      const members = Array.from({ length: k }, () => []);
+      for (let i = 0; i < n; i++) members[labels[i]].push(i);
+
+      const pointStats = new Array(n);
+      let sumS = 0;
+
+      for (let i = 0; i < n; i++) {
+        const ownC = labels[i];
+        const ownMembers = members[ownC];
+
+        // Cohesion a(i)
+        let a = 0;
+        let isSingleton = false;
+        if (ownMembers.length <= 1) {
+          isSingleton = true;
+          a = 0;
+        } else {
+          let sumOwn = 0;
+          for (let j = 0; j < ownMembers.length; j++) {
+            const idx = ownMembers[j];
+            if (idx !== i) sumOwn += dist(points[i], points[idx]);
+          }
+          a = sumOwn / (ownMembers.length - 1);
+        }
+
+        // Separation b(i)
+        let b = Infinity;
+        let nearestC = ownC;
+        for (let c = 0; c < k; c++) {
+          if (c === ownC || members[c].length === 0) continue;
+          let sumOther = 0;
+          for (let j = 0; j < members[c].length; j++) {
+            sumOther += dist(points[i], points[members[c][j]]);
+          }
+          const avgOther = sumOther / members[c].length;
+          if (avgOther < b) {
+            b = avgOther;
+            nearestC = c;
+          }
+        }
+        if (!isFinite(b)) b = 0;
+
+        let s = 0;
+        if (!isSingleton && Math.max(a, b) > 0) {
+          s = (b - a) / Math.max(a, b);
+        }
+
+        pointStats[i] = { i, cluster: ownC, nearestCluster: nearestC, a, b, s, isSingleton };
+        sumS += s;
+      }
+
+      const meanS = sumS / n;
+      const clustersSorted = Array.from({ length: k }, (_, c) => {
+        return members[c]
+          .map(idx => pointStats[idx])
+          .sort((u, v) => v.s - u.s);
+      });
+
+      return { k, labels, centroids, members, pointStats, meanS, clustersSorted };
+    }
+
+    function recomputeAllK() {
+      state.resultsByK = {};
+      for (let k = 2; k <= 6; k++) {
+        state.resultsByK[k] = runKMeans(state.points, k, 9001 + k * 313 + state.seedOffset * 17);
+      }
+      // Pick an informative default point (close to a cluster boundary or median point)
+      const res = state.resultsByK[state.k];
+      const sortedByS = res.pointStats.slice().sort((a, b) => a.s - b.s);
+      const pick = sortedByS[Math.floor(sortedByS.length * 0.22)];
+      state.pinnedIdx = pick ? pick.i : 0;
+      state.selectedIdx = state.pinnedIdx;
+      state.hoveredIdx = null;
+      renderKComparison();
+      updatePointPanel();
+      drawAll();
+    }
+
+    function selectPreset(preset) {
+      state.preset = preset;
+      state.seedOffset = 0;
+      document.querySelectorAll('#preset-buttons [data-preset]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === preset);
+      });
+      if (preset === 'clear3') state.k = 3;
+      else if (preset === 'four4') state.k = 4;
+      else state.k = 3;
+      document.getElementById('k-slider').value = String(state.k);
+      document.getElementById('k-badge').textContent = 'k = ' + state.k;
+      state.points = generatePresetPoints(state.preset, state.seedOffset);
+      recomputeAllK();
+    }
+
+    function regenerateData() {
+      state.seedOffset++;
+      state.points = generatePresetPoints(state.preset, state.seedOffset);
+      recomputeAllK();
+    }
+
+    function setK(newK) {
+      state.k = newK;
+      document.getElementById('k-slider').value = String(newK);
+      document.getElementById('k-badge').textContent = 'k = ' + newK;
+      renderKComparison();
+      updatePointPanel();
+      drawAll();
+    }
+
+    function fmtDe(num, digits = 3) {
+      return num.toFixed(digits).replace('.', ',');
+    }
+
+    function renderKComparison() {
+      const container = document.getElementById('k-compare-grid');
+      let bestK = 2;
+      let bestScore = -Infinity;
+      for (let k = 2; k <= 6; k++) {
+        if (state.resultsByK[k].meanS > bestScore) {
+          bestScore = state.resultsByK[k].meanS;
+          bestK = k;
+        }
+      }
+
+      container.innerHTML = '';
+      for (let k = 2; k <= 6; k++) {
+        const score = state.resultsByK[k].meanS;
+        const pct = Math.max(4, Math.min(100, Math.round(Math.max(0, score) * 100)));
+        const isBest = k === bestK;
+        const isActive = k === state.k;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'k-pill' + (isActive ? ' active' : '') + (isBest ? ' best' : '');
+        btn.onclick = () => setK(k);
+        btn.innerHTML =
+          '<div class="k-pill-k">k = ' + k + '</div>' +
+          '<div class="k-pill-val">' + fmtDe(score, 3) + '</div>' +
+          '<div class="k-pill-bar-bg"><div class="k-pill-bar-fill" style="width:' + pct + '%"></div></div>' +
+          (isBest ? '<span class="k-best-tag">★ Bestes k</span>' : '<span class="k-best-tag" style="visibility:hidden">·</span>');
+        container.appendChild(btn);
+      }
+    }
+
+    function getActivePointIdx() {
+      return state.hoveredIdx !== null ? state.hoveredIdx : state.pinnedIdx;
+    }
+
+    function updatePointPanel() {
+      const res = state.resultsByK[state.k];
+      if (!res) return;
+      const idx = getActivePointIdx();
+      const st = res.pointStats[idx];
+
+      document.getElementById('mean-score-badge').textContent = 'Ø s̄ = ' + fmtDe(res.meanS, 3);
+      document.getElementById('point-pin-badge').textContent =
+        (state.hoveredIdx !== null ? 'Vorschau: ' : 'Fixiert: ') + 'Punkt #' + (idx + 1);
+
+      document.getElementById('point-meta-text').textContent =
+        'Punkt #' + (idx + 1) +
+        ' · Eigener Cluster: C' + (st.cluster + 1) +
+        ' (n=' + res.members[st.cluster].length + ')' +
+        ' · Nächster Nachbarcluster: C' + (st.nearestCluster + 1) +
+        ' (n=' + res.members[st.nearestCluster].length + ')';
+
+      document.getElementById('val-a').textContent = fmtDe(st.a, 3);
+      document.getElementById('val-b').textContent = fmtDe(st.b, 3);
+
+      const sEl = document.getElementById('val-s');
+      sEl.textContent = (st.s >= 0 ? '+' : '') + fmtDe(st.s, 3);
+      if (st.s >= 0.5) sEl.style.color = 'var(--emerald)';
+      else if (st.s >= 0) sEl.style.color = 'var(--amber)';
+      else sEl.style.color = 'var(--rose)';
+
+      const denom = Math.max(st.a, st.b);
+      if (st.isSingleton) {
+        document.getElementById('formula-substituted').textContent =
+          'Einzelpunkt-Cluster (n = 1) → per Definition s(i) = 0,000';
+      } else {
+        document.getElementById('formula-substituted').textContent =
+          's(i) = (' + fmtDe(st.b, 3) + ' − ' + fmtDe(st.a, 3) + ') / max(' +
+          fmtDe(st.a, 3) + ', ' + fmtDe(st.b, 3) + ') = ' +
+          (st.s >= 0 ? '+' : '') + fmtDe(st.s, 3) +
+          '  (Nenner: ' + fmtDe(denom, 3) + ')';
+      }
+
+      const interpEl = document.getElementById('formula-interp');
+      if (st.isSingleton) {
+        interpEl.style.color = 'var(--amber)';
+        interpEl.textContent = 'Einzelpunkt-Cluster: kein weiterer Punkt für Kohäsion a(i) vorhanden.';
+      } else if (st.s >= 0.55) {
+        interpEl.style.color = 'var(--emerald)';
+        interpEl.textContent = '✓ Sehr gut zugeordnet: deutlich kompakter im eigenen Cluster als zum Nachbarn.';
+      } else if (st.s >= 0.2) {
+        interpEl.style.color = 'var(--indigo)';
+        interpEl.textContent = 'Solide Zuordnung, aber spürbare Nähe zum Nachbarcluster C' + (st.nearestCluster + 1) + '.';
+      } else if (st.s >= 0) {
+        interpEl.style.color = 'var(--amber)';
+        interpEl.textContent = '⚠ Grenzbereich: a(i) und b(i) sind fast gleich groß — Punkt liegt zwischen C' + (st.cluster + 1) + ' und C' + (st.nearestCluster + 1) + '.';
+      } else {
+        interpEl.style.color = 'var(--rose)';
+        interpEl.textContent = '✗ Negativer Score: Punkt ist im Schnitt näher an Cluster C' + (st.nearestCluster + 1) + ' als an seinem eigenen Cluster!';
+      }
+    }
+
+    /* HiDPI Canvas Helper */
+    function setupHiDPI(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(10, Math.round(rect.width));
+      const h = Math.max(10, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function scatterPadding() {
+      return { left: 38, right: 20, top: 20, bottom: 34 };
+    }
+
+    function dataToScreen(x, y, w, h) {
+      const p = scatterPadding();
+      const pw = w - p.left - p.right;
+      const ph = h - p.top - p.bottom;
+      return {
+        sx: p.left + x * pw,
+        sy: p.top + (1 - y) * ph
+      };
+    }
+
+    function drawScatter() {
+      const canvas = document.getElementById('scatter-canvas');
+      const { ctx, w, h } = setupHiDPI(canvas);
+      const col = getThemeColors();
+      const res = state.resultsByK[state.k];
+      if (!res) return;
+
+      ctx.fillStyle = col.canvasBg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = scatterPadding();
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      // Grid
+      ctx.strokeStyle = col.grid;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gx = pad.left + (g / 4) * pw;
+        const gy = pad.top + (g / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + pw, gy); ctx.stroke();
+      }
+
+      // Axis labels
+      ctx.fillStyle = col.textMuted;
+      ctx.font = '11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      ctx.textAlign = 'center';
+      ctx.fillText('Merkmal x₁', pad.left + pw / 2, h - 10);
+      ctx.save();
+      ctx.translate(14, pad.top + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Merkmal x₂', 0, 0);
+      ctx.restore();
+
+      // Active point lines: a(i) green, b(i) amber
+      const activeIdx = getActivePointIdx();
+      const activeStat = res.pointStats[activeIdx];
+      const activePt = state.points[activeIdx];
+      const ap = dataToScreen(activePt.x, activePt.y, w, h);
+
+      // Lines to nearest neighboring cluster (b(i))
+      const neighborMembers = res.members[activeStat.nearestCluster];
+      if (activeStat.nearestCluster !== activeStat.cluster) {
+        ctx.save();
+        ctx.strokeStyle = col.amber;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        for (let j = 0; j < neighborMembers.length; j++) {
+          const other = state.points[neighborMembers[j]];
+          const op = dataToScreen(other.x, other.y, w, h);
+          ctx.beginPath();
+          ctx.moveTo(ap.sx, ap.sy);
+          ctx.lineTo(op.sx, op.sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Lines to own cluster (a(i))
+      const ownMembers = res.members[activeStat.cluster];
+      ctx.save();
+      ctx.strokeStyle = col.emerald;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 1.6;
+      for (let j = 0; j < ownMembers.length; j++) {
+        const idx = ownMembers[j];
+        if (idx === activeIdx) continue;
+        const other = state.points[idx];
+        const op = dataToScreen(other.x, other.y, w, h);
+        ctx.beginPath();
+        ctx.moveTo(ap.sx, ap.sy);
+        ctx.lineTo(op.sx, op.sy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Draw all points
+      for (let i = 0; i < state.points.length; i++) {
+        const pt = state.points[i];
+        const p = dataToScreen(pt.x, pt.y, w, h);
+        const cIdx = res.labels[i];
+        const isActive = i === activeIdx;
+
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, isActive ? 7.5 : 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = col.clusters[cIdx % col.clusters.length];
+        ctx.fill();
+        ctx.lineWidth = isActive ? 2.5 : 1.4;
+        ctx.strokeStyle = isActive ? col.textMain : col.pointStroke;
+        ctx.stroke();
+      }
+
+      // Highlight halo around active point
+      ctx.beginPath();
+      ctx.arc(ap.sx, ap.sy, 11.5, 0, Math.PI * 2);
+      ctx.strokeStyle = col.textMain;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 2]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw centroids
+      for (let c = 0; c < res.centroids.length; c++) {
+        const cp = dataToScreen(res.centroids[c].x, res.centroids[c].y, w, h);
+        ctx.save();
+        ctx.strokeStyle = col.centroidCross;
+        ctx.lineWidth = 2.4;
+        const r = 6;
+        ctx.beginPath();
+        ctx.moveTo(cp.sx - r, cp.sy - r); ctx.lineTo(cp.sx + r, cp.sy + r);
+        ctx.moveTo(cp.sx + r, cp.sy - r); ctx.lineTo(cp.sx - r, cp.sy + r);
+        ctx.stroke();
+
+        // Small cluster tag near centroid
+        ctx.font = 'bold 11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+        ctx.fillStyle = col.clusters[c % col.clusters.length];
+        ctx.textAlign = 'left';
+        ctx.fillText('C' + (c + 1), cp.sx + 9, cp.sy - 6);
+        ctx.restore();
+      }
+
+      // Label active point
+      ctx.save();
+      ctx.font = 'bold 11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const lbl = 'i=#' + (activeIdx + 1);
+      const tw = ctx.measureText(lbl).width + 10;
+      const lx = Math.min(w - tw - 6, Math.max(6, ap.sx + 12));
+      const ly = Math.max(22, ap.sy - 12);
+      ctx.fillStyle = col.canvasBg;
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(lx - 4, ly - 13, tw, 18);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = col.textMain;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx - 4, ly - 13, tw, 18);
+      ctx.fillStyle = col.textMain;
+      ctx.textAlign = 'left';
+      ctx.fillText(lbl, lx + 1, ly);
+      ctx.restore();
+    }
+
+    function drawSilhouette() {
+      const canvas = document.getElementById('sil-canvas');
+      const { ctx, w, h } = setupHiDPI(canvas);
+      const col = getThemeColors();
+      const res = state.resultsByK[state.k];
+      if (!res) return;
+
+      ctx.fillStyle = col.canvasBg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { left: 46, right: 20, top: 28, bottom: 38 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      let minVal = -0.2;
+      for (let i = 0; i < res.pointStats.length; i++) {
+        if (res.pointStats[i].s < minVal) minVal = Math.floor(res.pointStats[i].s * 10) / 10 - 0.05;
+      }
+      minVal = Math.max(-1, minVal);
+      const maxVal = 1.0;
+
+      const xScale = val => pad.left + ((val - minVal) / (maxVal - minVal)) * pw;
+
+      // Vertical grid & x ticks
+      const ticks = [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0].filter(t => t >= minVal - 0.001);
+      ctx.font = '11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      ctx.textAlign = 'center';
+      ticks.forEach(t => {
+        const tx = xScale(t);
+        ctx.strokeStyle = t === 0 ? col.axis : col.grid;
+        ctx.lineWidth = t === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(tx, pad.top);
+        ctx.lineTo(tx, pad.top + ph);
+        ctx.stroke();
+        ctx.fillStyle = col.textMuted;
+        ctx.fillText(t.toFixed(1).replace('.', ','), tx, pad.top + ph + 16);
+      });
+
+      ctx.fillStyle = col.textMuted;
+      ctx.fillText('Silhouette-Koeffizient s(i)', pad.left + pw / 2, h - 7);
+
+      // Compute bar heights & cluster gaps
+      const totalPts = state.points.length;
+      const gapPerCluster = 10;
+      const totalGap = (state.k - 1) * gapPerCluster;
+      const barH = Math.max(2, (ph - totalGap) / totalPts);
+      const zeroX = xScale(0);
+      const activeIdx = getActivePointIdx();
+
+      state.barHitboxes = [];
+      let curY = pad.top;
+
+      for (let c = 0; c < state.k; c++) {
+        const clusterBars = res.clustersSorted[c];
+        const clusterStartY = curY;
+        const cColor = col.clusters[c % col.clusters.length];
+
+        for (let j = 0; j < clusterBars.length; j++) {
+          const st = clusterBars[j];
+          const xEnd = xScale(st.s);
+          const bx = Math.min(zeroX, xEnd);
+          const bw = Math.max(1.5, Math.abs(xEnd - zeroX));
+          const isActive = st.i === activeIdx;
+
+          ctx.fillStyle = cColor;
+          ctx.globalAlpha = isActive ? 1.0 : 0.78;
+          ctx.fillRect(bx, curY, bw, Math.max(1.5, barH - 0.8));
+          ctx.globalAlpha = 1.0;
+
+          if (isActive) {
+            ctx.strokeStyle = col.textMain;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx - 0.5, curY - 0.5, bw + 1, Math.max(2.5, barH));
+          }
+
+          state.barHitboxes.push({
+            idx: st.i,
+            y1: curY,
+            y2: curY + barH
+          });
+
+          curY += barH;
+        }
+
+        // Cluster label on the left
+        const midY = (clusterStartY + curY) / 2;
+        ctx.fillStyle = cColor;
+        ctx.font = 'bold 11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+        ctx.textAlign = 'right';
+        ctx.fillText('C' + (c + 1), pad.left - 8, midY + 4);
+
+        curY += gapPerCluster;
+      }
+
+      // Dashed red line for mean Silhouette score
+      const meanX = xScale(res.meanS);
+      ctx.save();
+      ctx.strokeStyle = col.rose;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(meanX, pad.top - 4);
+      ctx.lineTo(meanX, pad.top + ph + 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Label for mean line
+      ctx.fillStyle = col.rose;
+      ctx.font = 'bold 11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+      const meanLbl = 'Ø s̄ = ' + fmtDe(res.meanS, 3);
+      const clampedX = Math.min(w - 48, Math.max(pad.left + 44, meanX));
+      ctx.textAlign = 'center';
+      ctx.fillText(meanLbl, clampedX, pad.top - 9);
+      ctx.restore();
+    }
+
+    function drawAll() {
+      drawScatter();
+      drawSilhouette();
+    }
+
+    /* Pointer interaction for 2D Scatter */
+    function findNearestPoint(canvas, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      let bestIdx = null;
+      let bestDist = 26;
+      for (let i = 0; i < state.points.length; i++) {
+        const p = dataToScreen(state.points[i].x, state.points[i].y, rect.width, rect.height);
+        const d = Math.hypot(p.sx - mx, p.sy - my);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    function findBarAtY(canvas, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const my = clientY - rect.top;
+      for (let i = 0; i < state.barHitboxes.length; i++) {
+        const hb = state.barHitboxes[i];
+        if (my >= hb.y1 && my <= hb.y2) return hb.idx;
+      }
+      return null;
+    }
+
+    function bindCanvasEvents() {
+      const scatter = document.getElementById('scatter-canvas');
+      scatter.addEventListener('mousemove', e => {
+        const hit = findNearestPoint(scatter, e.clientX, e.clientY);
+        if (hit !== state.hoveredIdx) {
+          state.hoveredIdx = hit;
+          updatePointPanel();
+          drawAll();
+        }
+      });
+      scatter.addEventListener('mouseleave', () => {
+        if (state.hoveredIdx !== null) {
+          state.hoveredIdx = null;
+          updatePointPanel();
+          drawAll();
+        }
+      });
+      scatter.addEventListener('click', e => {
+        const hit = findNearestPoint(scatter, e.clientX, e.clientY);
+        if (hit !== null) {
+          state.pinnedIdx = hit;
+          updatePointPanel();
+          drawAll();
+        }
+      });
+
+      const sil = document.getElementById('sil-canvas');
+      sil.addEventListener('mousemove', e => {
+        const hit = findBarAtY(sil, e.clientY);
+        if (hit !== state.hoveredIdx) {
+          state.hoveredIdx = hit;
+          updatePointPanel();
+          drawAll();
+        }
+      });
+      sil.addEventListener('mouseleave', () => {
+        if (state.hoveredIdx !== null) {
+          state.hoveredIdx = null;
+          updatePointPanel();
+          drawAll();
+        }
+      });
+      sil.addEventListener('click', e => {
+        const hit = findBarAtY(sil, e.clientY);
+        if (hit !== null) {
+          state.pinnedIdx = hit;
+          updatePointPanel();
+          drawAll();
+        }
+      });
+    }
+
+    /* ResizeObserver for HiDPI responsiveness */
+    function initResizeObserver() {
+      const ro = new ResizeObserver(() => {
+        drawAll();
+      });
+      ro.observe(document.getElementById('scatter-wrap'));
+      ro.observe(document.getElementById('sil-wrap'));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      bindCanvasEvents();
+      initResizeObserver();
+      selectPreset('clear3');
+    });
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"k-slider":"Anzahl Cluster k: Probiere verschiedene Gruppenanzahlen aus und vergleiche, bei welchem k der mittlere Silhouette-Score am höchsten ist."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>

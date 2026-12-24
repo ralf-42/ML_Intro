@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logistische Regression – Sigmoid, Entscheidungsgrenze &amp; Log-Loss</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --canvas-bg: #0b1220;
+      --grid-line: rgba(148, 163, 184, 0.15);
+      --axis-line: #cbd5e1;
+      --axis-text: #94a3b8;
+      --class0-fill: #f43f5e;
+      --class1-fill: #10b981;
+      --point-stroke: #0f172a;
+      --sigmoid-line: #818cf8;
+      --linear-line: #f59e0b;
+      --threshold-line: #94a3b8;
+      --region0-fill: rgba(244, 63, 94, 0.07);
+      --region1-fill: rgba(16, 185, 129, 0.07);
+      --invalid-fill: rgba(245, 158, 11, 0.09);
+      --hover-line: rgba(148, 163, 184, 0.6);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --canvas-bg: #ffffff;
+      --grid-line: rgba(148, 163, 184, 0.28);
+      --axis-line: #334155;
+      --axis-text: #475569;
+      --class0-fill: #e11d48;
+      --class1-fill: #059669;
+      --point-stroke: #ffffff;
+      --sigmoid-line: #4f46e5;
+      --linear-line: #d97706;
+      --threshold-line: #64748b;
+      --region0-fill: rgba(225, 29, 72, 0.055);
+      --region1-fill: rgba(5, 150, 105, 0.055);
+      --invalid-fill: rgba(217, 119, 6, 0.075);
+      --hover-line: rgba(71, 85, 105, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn:active { transform: translateY(1px); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-danger { color: var(--rose); border-color: var(--border); }
+    .btn-danger:hover { border-color: var(--rose); background: var(--rose-soft); }
+
+    main {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 330px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .swatch-line {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-dashed {
+      width: 18px;
+      height: 0;
+      border-top: 2.5px dashed var(--linear-line);
+      display: inline-block;
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-row input { accent-color: var(--amber); cursor: pointer; width: 15px; height: 15px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .kpi-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--indigo);
+    }
+    .kpi-val.emerald { color: var(--emerald); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.rose { color: var(--rose); }
+
+    .inspector-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .inspector-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .pill.c0 { border-color: var(--rose); color: var(--rose); background: var(--rose-soft); }
+    .pill.c1 { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      color: var(--indigo);
+      overflow-x: auto;
+    }
+    .info-text {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+    .info-text strong { color: var(--text-main); }
+
+    .callout {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--text-main);
+    }
+  
+    /* === Einheitlicher Verfahren-Info-Tooltip === */
+    .viz-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .viz-info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .viz-info-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viz-info-btn:hover,
+    .viz-info-wrap.open .viz-info-btn {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .viz-info-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 28px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      z-index: 1000;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+    }
+    html[data-theme="light"] .viz-info-popover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    }
+    .viz-info-wrap.open .viz-info-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (hover: hover) {
+      .viz-info-wrap:hover .viz-info-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .viz-info-popover h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin: 0 0 7px 0;
+      color: #818cf8;
+    }
+    html[data-theme="light"] .viz-info-popover h4 {
+      color: #4f46e5;
+    }
+    .viz-info-popover p {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .viz-info-popover p:last-child { margin-bottom: 0; }
+    html[data-theme="light"] .viz-info-popover p {
+      color: #334155;
+    }
+    .viz-info-popover strong {
+      color: #f8fafc;
+    }
+    html[data-theme="light"] .viz-info-popover strong {
+      color: #0f172a;
+    }
+
+  
+    /* === Einheitliche Parameter-Tooltips === */
+    .viz-param-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      background: rgba(99, 102, 241, 0.16);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      cursor: help;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-theme="light"] .viz-param-help {
+      background: rgba(79, 70, 229, 0.10);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.32);
+    }
+    .viz-param-help:hover,
+    .viz-param-help:focus {
+      outline: none;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    #viz-param-float {
+      position: fixed;
+      max-width: min(300px, calc(100vw - 24px));
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
+    }
+    html[data-theme="light"] #viz-param-float {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+    #viz-param-float.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Logistische Regression</h1>
+        <p>Von der linearen Kombination z = w·x + b über die Sigmoid-Funktion zur Klassenwahrscheinlichkeit</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn active" type="button" id="preset-sep" onclick="loadPreset('separable')">Gut trennbar</button>
+        <button class="btn" type="button" id="preset-ovl" onclick="loadPreset('overlapping')">Überlappend</button>
+        <button class="btn" type="button" id="preset-out" onclick="loadPreset('outlier')">Mit Ausreißer</button>
+        <span class="viz-header-actions"><span class="viz-info-wrap" id="viz-info-wrap"><button class="viz-info-btn" id="viz-info-btn" type="button" aria-expanded="false" aria-controls="viz-info-popover" aria-label="Kurze Erläuterung zum Verfahren">ℹ️ Info</button><div class="viz-info-popover" id="viz-info-popover" role="tooltip"><h4>Logistische Regression (Ja/Nein-Wahrscheinlichkeit)</h4><p><strong>Wofür nutzt man das?</strong> Schätzt die Wahrscheinlichkeit für eine Ja/Nein-Entscheidung – z. B. ob ein Kunde kündigt, eine E-Mail Spam ist oder ein Kredit zurückgezahlt wird.</p><p><strong>Wie funktioniert es?</strong> Statt einer unbegrenzten Geraden nutzt das Verfahren eine S-Kurve, die immer saubere Wahrscheinlichkeiten zwischen 0 % und 100 % liefert.</p><p><strong>Worauf achten?</strong> Schnell, robust und gut erklärbar – in der Praxis oft der beste erste Maßstab (Baseline), bevor man komplexere Modelle baut.</p></div></span><button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <!-- Left: Interactive Plot -->
+      <section class="card">
+        <div class="toolbar" style="margin-bottom: 10px;">
+          <div class="card-title" style="margin-bottom: 0;">1D-Klassifikation &amp; Sigmoid-Kurve</div>
+          <div class="btn-row">
+            <button class="btn btn-emerald" type="button" onclick="fitGradientDescent()">Optimales Modell (Gradient Descent) fitten</button>
+            <button class="btn btn-danger" type="button" onclick="clearPoints()">Leeren</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="plot-canvas"></canvas>
+        </div>
+
+        <div class="canvas-footer">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--class0-fill);"></span> Klasse 0 (y = 0)</span>
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--class1-fill);"></span> Klasse 1 (y = 1)</span>
+            <span class="legend-item"><span class="swatch-line" style="background: var(--sigmoid-line);"></span> Sigmoid P(y=1|x)</span>
+            <span class="legend-item"><span class="swatch-dashed"></span> Lineare Regression (OLS)</span>
+          </div>
+          <span>Klick oben/unten: Punkt (1/0) hinzufügen · Klick auf Punkt: entfernen</span>
+        </div>
+
+        <div class="callout" id="ols-callout">
+          <strong>Vergleich mit linearer Regression:</strong> Die gestrichelte OLS-Gerade verlässt den gültigen Wahrscheinlichkeitsbereich [0, 1] und reagiert empfindlich auf Ausreißer (siehe Preset „Mit Ausreißer“).
+        </div>
+      </section>
+
+      <!-- Right: Controls & Live Metrics -->
+      <aside class="side-stack">
+        <section class="card">
+          <div class="card-title">Modellparameter &amp; Schwelle</div>
+          <div class="slider-group">
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-w">Steigung w (Gewicht)</label>
+                <span class="slider-val" id="val-w">1.50</span>
+              </div>
+              <input id="slider-w" type="range" min="-4" max="4" step="0.05" value="1.5">
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-b">Bias b (Verschiebung)</label>
+                <span class="slider-val" id="val-b">-7.50</span>
+              </div>
+              <input id="slider-b" type="range" min="-25" max="25" step="0.1" value="-7.5">
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-theta">Entscheidungsschwelle θ</label>
+                <span class="slider-val" id="val-theta">0.50</span>
+              </div>
+              <input id="slider-theta" type="range" min="0.10" max="0.90" step="0.05" value="0.50">
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span>Lineare Regression (OLS) einblenden</span>
+            <input type="checkbox" id="toggle-ols" checked>
+          </label>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Live-Metriken</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Log-Loss (BCE)</div>
+              <div class="kpi-val" id="kpi-logloss">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Accuracy</div>
+              <div class="kpi-val emerald" id="kpi-acc">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Grenze x*</div>
+              <div class="kpi-val amber" id="kpi-boundary">–</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Fehler / Punkte</div>
+              <div class="kpi-val rose" id="kpi-errors">–</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Hover-Inspektion (x ↦ z ↦ P)</div>
+          <div class="inspector-box" id="inspector-box">
+            <div class="inspector-flow">
+              <span class="pill" id="insp-x">x = 5.00</span>
+              <span>↦</span>
+              <span class="pill" id="insp-z">z = 0.00</span>
+              <span>↦</span>
+              <span class="pill" id="insp-p">P(y=1) = 0.500</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="color: var(--text-muted);" id="insp-ols">OLS ŷ = –</span>
+              <span class="pill c1" id="insp-cls">Vorhersage: Klasse 1</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Didactic explanation cards -->
+    <section class="info-grid">
+      <article class="card">
+        <div class="card-title">1. Warum nicht linear?</div>
+        <p class="info-text">
+          Eine lineare Regression sagt unbegrenzte Werte <strong>ŷ &lt; 0</strong> oder <strong>ŷ &gt; 1</strong> voraus — diese lassen sich nicht als Wahrscheinlichkeiten interpretieren. Zudem zieht ein einzelner extremer Ausreißer (z.&nbsp;B. bei <em>x = 11.4</em>) die OLS-Gerade stark nach rechts und verschiebt die 0,5-Grenze.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-title">2. Sigmoid &amp; Entscheidungsgrenze</div>
+        <div class="formula-box">σ(z) = 1 / (1 + e<sup>−(w·x + b)</sup>)</div>
+        <p class="info-text">
+          Die Sigmoid-Funktion presst jeden Logit-Wert <em>z</em> in das offene Intervall <strong>(0, 1)</strong>. Die Grenze, ab der Klasse 1 vorhergesagt wird, liegt exakt bei <strong>x* = (logit(θ) − b) / w</strong> mit logit(θ) = ln(θ / (1 − θ)).
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-title">3. Log-Loss (Binary Cross-Entropy)</div>
+        <div class="formula-box">L = −(1/N) Σ [ yᵢ·ln(pᵢ) + (1−yᵢ)·ln(1−pᵢ) ]</div>
+        <p class="info-text">
+          Statt MSE optimiert die logistische Regression den <strong>Log-Loss</strong>: Er bestraft <em>sichere Fehlklassifikationen</em> exponentiell stark und ist konvex — Gradient Descent findet daher zuverlässig das globale Minimum.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = 'logistische_regression_theme';
+    const X_MIN = 0;
+    const X_MAX = 12;
+    const Y_MIN = -0.32;
+    const Y_MAX = 1.32;
+
+    const PRESETS = {
+      separable: [
+        { x: 1.0, y: 0 }, { x: 1.6, y: 0 }, { x: 2.3, y: 0 }, { x: 2.9, y: 0 },
+        { x: 3.5, y: 0 }, { x: 4.1, y: 0 },
+        { x: 6.0, y: 1 }, { x: 6.7, y: 1 }, { x: 7.4, y: 1 }, { x: 8.1, y: 1 },
+        { x: 8.8, y: 1 }, { x: 9.6, y: 1 }
+      ],
+      overlapping: [
+        { x: 1.1, y: 0 }, { x: 2.0, y: 0 }, { x: 2.8, y: 0 }, { x: 3.6, y: 0 },
+        { x: 4.4, y: 0 }, { x: 5.1, y: 0 }, { x: 5.9, y: 0 },
+        { x: 4.6, y: 1 }, { x: 5.4, y: 1 }, { x: 6.2, y: 1 }, { x: 7.0, y: 1 },
+        { x: 7.9, y: 1 }, { x: 8.9, y: 1 }, { x: 9.8, y: 1 }
+      ],
+      outlier: [
+        { x: 1.0, y: 0 }, { x: 1.6, y: 0 }, { x: 2.2, y: 0 }, { x: 2.7, y: 0 },
+        { x: 3.2, y: 0 }, { x: 3.7, y: 0 },
+        { x: 4.6, y: 1 }, { x: 5.1, y: 1 }, { x: 5.6, y: 1 }, { x: 6.1, y: 1 },
+        { x: 6.6, y: 1 }, { x: 11.4, y: 1 }
+      ]
+    };
+
+    const state = {
+      points: [],
+      w: 1.5,
+      b: -7.5,
+      theta: 0.5,
+      showOls: true,
+      hoverX: null,
+      activePreset: 'separable',
+      animFrame: null
+    };
+
+    const canvas = document.getElementById('plot-canvas');
+    const ctx = canvas.getContext('2d');
+    const shell = document.getElementById('canvas-shell');
+
+    const sliderW = document.getElementById('slider-w');
+    const sliderB = document.getElementById('slider-b');
+    const sliderTheta = document.getElementById('slider-theta');
+    const toggleOls = document.getElementById('toggle-ols');
+
+    function sigmoid(z) {
+      if (z >= 0) {
+        const ez = Math.exp(-z);
+        return 1 / (1 + ez);
+      } else {
+        const ez = Math.exp(z);
+        return ez / (1 + ez);
+      }
+    }
+
+    function logit(p) {
+      return Math.log(p / (1 - p));
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const isLight = theme === 'light';
+      document.getElementById('theme-icon').textContent = isLight ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = isLight ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      draw();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') saved = stored;
+      } catch (_) {}
+      applyTheme(saved);
+    }
+
+    function computeOls(points) {
+      if (points.length < 2) return null;
+      let sumX = 0, sumY = 0;
+      for (const p of points) { sumX += p.x; sumY += p.y; }
+      const meanX = sumX / points.length;
+      const meanY = sumY / points.length;
+      let num = 0, den = 0;
+      for (const p of points) {
+        const dx = p.x - meanX;
+        num += dx * (p.y - meanY);
+        den += dx * dx;
+      }
+      if (den < 1e-9) return null;
+      const m = num / den;
+      const c = meanY - m * meanX;
+      return { m, c };
+    }
+
+    function computeMetrics() {
+      const pts = state.points;
+      const n = pts.length;
+      let logLoss = 0;
+      let correct = 0;
+      const eps = 1e-12;
+      for (const pt of pts) {
+        const p = Math.min(1 - eps, Math.max(eps, sigmoid(state.w * pt.x + state.b)));
+        logLoss += -(pt.y * Math.log(p) + (1 - pt.y) * Math.log(1 - p));
+        const pred = p >= state.theta ? 1 : 0;
+        if (pred === pt.y) correct++;
+      }
+      const bce = n > 0 ? logLoss / n : null;
+      const acc = n > 0 ? (correct / n) * 100 : null;
+      const xStar = Math.abs(state.w) > 1e-6 ? (logit(state.theta) - state.b) / state.w : null;
+      return { bce, acc, errors: n - correct, n, xStar };
+    }
+
+    function solveGradientDescent(points) {
+      if (points.length < 2) return { w: state.w, b: state.b };
+      // Center x around 6 for fast, stable convergence
+      const xCenter = 6;
+      let w = 0.5;
+      let bC = 0.0;
+      const n = points.length;
+      const reg = 0.002; // gentle L2 prevents divergence on separable data
+      let lr = 0.25;
+      let mW = 0, mB = 0;
+      const beta = 0.9;
+
+      for (let iter = 0; iter < 1800; iter++) {
+        let gW = reg * w;
+        let gB = 0;
+        for (let i = 0; i < n; i++) {
+          const xc = points[i].x - xCenter;
+          const p = sigmoid(w * xc + bC);
+          const diff = p - points[i].y;
+          gW += (diff * xc) / n;
+          gB += diff / n;
+        }
+        mW = beta * mW + (1 - beta) * gW;
+        mB = beta * mB + (1 - beta) * gB;
+        w -= lr * mW;
+        bC -= lr * mB;
+        if (iter === 600) lr = 0.12;
+        if (iter === 1200) lr = 0.05;
+      }
+
+      const finalW = Math.max(-4, Math.min(4, w));
+      const finalB = Math.max(-25, Math.min(25, bC - finalW * xCenter));
+      return { w: finalW, b: finalB };
+    }
+
+    function fitGradientDescent() {
+      if (state.points.length < 2) return;
+      if (state.animFrame) cancelAnimationFrame(state.animFrame);
+      const target = solveGradientDescent(state.points);
+      const startW = state.w;
+      const startB = state.b;
+      const duration = 380;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        state.w = startW + (target.w - startW) * ease;
+        state.b = startB + (target.b - startB) * ease;
+        syncSliders();
+        updateUI();
+        draw();
+        if (t < 1) {
+          state.animFrame = requestAnimationFrame(step);
+        } else {
+          state.animFrame = null;
+        }
+      }
+      state.animFrame = requestAnimationFrame(step);
+    }
+
+    function syncSliders() {
+      sliderW.value = state.w.toFixed(2);
+      sliderB.value = state.b.toFixed(1);
+      sliderTheta.value = state.theta.toFixed(2);
+      document.getElementById('val-w').textContent = state.w.toFixed(2);
+      document.getElementById('val-b').textContent = state.b.toFixed(2);
+      document.getElementById('val-theta').textContent = state.theta.toFixed(2);
+    }
+
+    function updateInspector() {
+      const m = computeMetrics();
+      const x = state.hoverX !== null ? state.hoverX : (m.xStar !== null && m.xStar >= X_MIN && m.xStar <= X_MAX ? m.xStar : 6.0);
+      const z = state.w * x + state.b;
+      const p = sigmoid(z);
+      const pred = p >= state.theta ? 1 : 0;
+
+      document.getElementById('insp-x').textContent = `x = ${x.toFixed(2)}`;
+      document.getElementById('insp-z').textContent = `z = ${z.toFixed(2)}`;
+      document.getElementById('insp-p').textContent = `P(y=1) = ${p.toFixed(3)}`;
+
+      const clsEl = document.getElementById('insp-cls');
+      clsEl.textContent = `Vorhersage: Klasse ${pred}`;
+      clsEl.className = 'pill ' + (pred === 1 ? 'c1' : 'c0');
+
+      const ols = computeOls(state.points);
+      const olsEl = document.getElementById('insp-ols');
+      if (state.showOls && ols) {
+        const yOls = ols.m * x + ols.c;
+        const outOfRange = yOls < 0 || yOls > 1;
+        olsEl.textContent = `OLS ŷ = ${yOls.toFixed(2)}${outOfRange ? ' (ungültig!)' : ''}`;
+      } else {
+        olsEl.textContent = 'OLS ausgeblendet';
+      }
+    }
+
+    function updateUI() {
+      const m = computeMetrics();
+      document.getElementById('kpi-logloss').textContent = m.bce !== null ? m.bce.toFixed(3) : '–';
+      document.getElementById('kpi-acc').textContent = m.acc !== null ? `${m.acc.toFixed(1)} %` : '–';
+      document.getElementById('kpi-boundary').textContent = m.xStar !== null ? m.xStar.toFixed(2) : '∞';
+      document.getElementById('kpi-errors').textContent = `${m.errors} / ${m.n}`;
+      updateInspector();
+    }
+
+    function getPlotMetrics(width, height) {
+      const pad = { left: 52, right: 22, top: 22, bottom: 40 };
+      const plotW = Math.max(40, width - pad.left - pad.right);
+      const plotH = Math.max(40, height - pad.top - pad.bottom);
+      const xToPx = (x) => pad.left + ((x - X_MIN) / (X_MAX - X_MIN)) * plotW;
+      const yToPx = (y) => pad.top + ((Y_MAX - y) / (Y_MAX - Y_MIN)) * plotH;
+      const pxToX = (px) => X_MIN + ((px - pad.left) / plotW) * (X_MAX - X_MIN);
+      const pxToY = (py) => Y_MAX - ((py - pad.top) / plotH) * (Y_MAX - Y_MIN);
+      return { pad, plotW, plotH, xToPx, yToPx, pxToX, pxToY };
+    }
+
+    function resizeCanvas() {
+      const rect = shell.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(200, Math.round(rect.width * dpr));
+      const h = Math.max(200, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      draw();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      if (width <= 0 || height <= 0) return;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bg = cssVar('--canvas-bg');
+      const gridColor = cssVar('--grid-line');
+      const axisColor = cssVar('--axis-line');
+      const axisText = cssVar('--axis-text');
+      const c0Color = cssVar('--class0-fill');
+      const c1Color = cssVar('--class1-fill');
+      const ptStroke = cssVar('--point-stroke');
+      const sigColor = cssVar('--sigmoid-line');
+      const olsColor = cssVar('--linear-line');
+      const thrColor = cssVar('--threshold-line');
+      const reg0 = cssVar('--region0-fill');
+      const reg1 = cssVar('--region1-fill');
+      const invalidFill = cssVar('--invalid-fill');
+      const amber = cssVar('--amber');
+      const hoverLine = cssVar('--hover-line');
+      const fontMono = cssVar('--font-mono');
+      const fontSans = cssVar('--font-sans');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      const { pad, plotW, plotH, xToPx, yToPx } = getPlotMetrics(width, height);
+      const m = computeMetrics();
+
+      // Clip inside plot area for regions and curves
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, plotW, plotH);
+      ctx.clip();
+
+      // Predicted class background tint (between y=0 and y=1)
+      const yTop1 = yToPx(1);
+      const yBot0 = yToPx(0);
+      if (m.xStar !== null) {
+        const bx = xToPx(m.xStar);
+        const leftIsClass1 = state.w < 0;
+        ctx.fillStyle = leftIsClass1 ? reg1 : reg0;
+        ctx.fillRect(pad.left, yTop1, Math.max(0, Math.min(plotW, bx - pad.left)), yBot0 - yTop1);
+        ctx.fillStyle = leftIsClass1 ? reg0 : reg1;
+        const rx = Math.max(pad.left, Math.min(pad.left + plotW, bx));
+        ctx.fillRect(rx, yTop1, Math.max(0, pad.left + plotW - rx), yBot0 - yTop1);
+      }
+
+      // Invalid probability bands (y > 1 and y < 0)
+      if (state.showOls) {
+        ctx.fillStyle = invalidFill;
+        ctx.fillRect(pad.left, pad.top, plotW, yTop1 - pad.top);
+        ctx.fillRect(pad.left, yBot0, plotW, pad.top + plotH - yBot0);
+        ctx.fillStyle = olsColor;
+        ctx.font = `600 10.5px ${fontSans}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('ungültig: P > 1', pad.left + plotW - 8, yTop1 - 7);
+        ctx.fillText('ungültig: P < 0', pad.left + plotW - 8, yBot0 + 14);
+      }
+
+      // Grid lines
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= X_MAX; x += 2) {
+        const px = xToPx(x);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+      }
+      for (const y of [-0.25, 0, 0.25, 0.5, 0.75, 1.0, 1.25]) {
+        const py = yToPx(y);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+      }
+
+      // Baseline y = 0 and y = 1 emphasis
+      ctx.strokeStyle = axisColor;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.2;
+      for (const y of [0, 1]) {
+        const py = yToPx(y);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Threshold line y = theta
+      const yThr = yToPx(state.theta);
+      ctx.save();
+      ctx.strokeStyle = thrColor;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, yThr);
+      ctx.lineTo(pad.left + plotW, yThr);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = axisText;
+      ctx.font = `700 11px ${fontMono}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`θ = ${state.theta.toFixed(2)}`, pad.left + 8, yThr - 6);
+
+      // Decision boundary x*
+      if (m.xStar !== null && m.xStar >= X_MIN && m.xStar <= X_MAX) {
+        const bx = xToPx(m.xStar);
+        ctx.save();
+        ctx.strokeStyle = sigColor;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(bx, pad.top);
+        ctx.lineTo(bx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Intersection dot at (x*, theta)
+        ctx.fillStyle = sigColor;
+        ctx.beginPath();
+        ctx.arc(bx, yThr, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = sigColor;
+        ctx.font = `700 11px ${fontMono}`;
+        ctx.textAlign = bx > pad.left + plotW - 90 ? 'right' : 'left';
+        ctx.fillText(`x* = ${m.xStar.toFixed(2)}`, bx + (bx > pad.left + plotW - 90 ? -8 : 8), pad.top + 16);
+      }
+
+      // Linear regression (OLS) comparison line
+      const ols = computeOls(state.points);
+      if (state.showOls && ols) {
+        ctx.save();
+        ctx.strokeStyle = olsColor;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(xToPx(X_MIN), yToPx(ols.m * X_MIN + ols.c));
+        ctx.lineTo(xToPx(X_MAX), yToPx(ols.m * X_MAX + ols.c));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Subtle vertical error stems from each point to sigmoid curve
+      for (const pt of state.points) {
+        const p = sigmoid(state.w * pt.x + state.b);
+        const px = xToPx(pt.x);
+        const pyPt = yToPx(pt.y);
+        const pyPred = yToPx(p);
+        const misclassified = (p >= state.theta ? 1 : 0) !== pt.y;
+        ctx.strokeStyle = misclassified ? amber : (pt.y === 1 ? c1Color : c0Color);
+        ctx.globalAlpha = misclassified ? 0.65 : 0.25;
+        ctx.lineWidth = misclassified ? 2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, pyPt);
+        ctx.lineTo(px, pyPred);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Sigmoid curve
+      ctx.strokeStyle = sigColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const samples = 240;
+      for (let i = 0; i <= samples; i++) {
+        const x = X_MIN + (i / samples) * (X_MAX - X_MIN);
+        const y = sigmoid(state.w * x + state.b);
+        const px = xToPx(x);
+        const py = yToPx(y);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Hover crosshair
+      if (state.hoverX !== null && state.hoverX >= X_MIN && state.hoverX <= X_MAX) {
+        const hx = xToPx(state.hoverX);
+        const hp = sigmoid(state.w * state.hoverX + state.b);
+        const hy = yToPx(hp);
+
+        ctx.save();
+        ctx.strokeStyle = hoverLine;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = sigColor;
+        ctx.strokeStyle = ptStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Data points
+      for (const pt of state.points) {
+        const px = xToPx(pt.x);
+        const py = yToPx(pt.y);
+        const p = sigmoid(state.w * pt.x + state.b);
+        const misclassified = (p >= state.theta ? 1 : 0) !== pt.y;
+
+        if (misclassified) {
+          ctx.strokeStyle = amber;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 10.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = pt.y === 1 ? c1Color : c0Color;
+        ctx.strokeStyle = ptStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore(); // end clip
+
+      // Plot border & axes ticks
+      ctx.strokeStyle = axisColor;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      ctx.fillStyle = axisText;
+      ctx.font = `600 11px ${fontMono}`;
+      ctx.textAlign = 'center';
+      for (let x = 0; x <= X_MAX; x += 2) {
+        ctx.fillText(String(x), xToPx(x), pad.top + plotH + 17);
+      }
+      ctx.font = `700 11.5px ${fontSans}`;
+      ctx.fillText('Merkmal x', pad.left + plotW / 2, pad.top + plotH + 33);
+
+      ctx.font = `600 11px ${fontMono}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (const y of [-0.25, 0, 0.25, 0.5, 0.75, 1.0, 1.25]) {
+        ctx.fillText(y.toFixed(2), pad.left - 8, yToPx(y));
+      }
+
+      ctx.restore();
+    }
+
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: evt.clientX - rect.left, y: evt.clientY - rect.top, width: rect.width, height: rect.height };
+    }
+
+    canvas.addEventListener('pointermove', (evt) => {
+      const pos = getCanvasCoords(evt);
+      const { pad, plotW, pxToX } = getPlotMetrics(pos.width, pos.height);
+      if (pos.x >= pad.left && pos.x <= pad.left + plotW) {
+        state.hoverX = Math.max(X_MIN, Math.min(X_MAX, pxToX(pos.x)));
+      } else {
+        state.hoverX = null;
+      }
+      updateInspector();
+      draw();
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      state.hoverX = null;
+      updateInspector();
+      draw();
+    });
+
+    canvas.addEventListener('pointerdown', (evt) => {
+      const pos = getCanvasCoords(evt);
+      const { pad, plotW, plotH, xToPx, yToPx, pxToX, pxToY } = getPlotMetrics(pos.width, pos.height);
+      if (pos.x < pad.left || pos.x > pad.left + plotW || pos.y < pad.top || pos.y > pad.top + plotH) return;
+
+      // Check if clicking an existing point to remove it
+      let removeIdx = -1;
+      let bestDist = 14;
+      for (let i = 0; i < state.points.length; i++) {
+        const px = xToPx(state.points[i].x);
+        const py = yToPx(state.points[i].y);
+        const d = Math.hypot(pos.x - px, pos.y - py);
+        if (d < bestDist) {
+          bestDist = d;
+          removeIdx = i;
+        }
+      }
+
+      if (removeIdx !== -1) {
+        state.points.splice(removeIdx, 1);
+      } else {
+        const xVal = Math.max(X_MIN + 0.1, Math.min(X_MAX - 0.1, pxToX(pos.x)));
+        const yVal = pxToY(pos.y) >= 0.5 ? 1 : 0;
+        state.points.push({ x: Number(xVal.toFixed(2)), y: yVal });
+      }
+      updateUI();
+      draw();
+    });
+
+    sliderW.addEventListener('input', () => {
+      state.w = parseFloat(sliderW.value);
+      syncSliders();
+      updateUI();
+      draw();
+    });
+
+    sliderB.addEventListener('input', () => {
+      state.b = parseFloat(sliderB.value);
+      syncSliders();
+      updateUI();
+      draw();
+    });
+
+    sliderTheta.addEventListener('input', () => {
+      state.theta = parseFloat(sliderTheta.value);
+      syncSliders();
+      updateUI();
+      draw();
+    });
+
+    toggleOls.addEventListener('change', () => {
+      state.showOls = toggleOls.checked;
+      updateInspector();
+      draw();
+    });
+
+    function loadPreset(name) {
+      state.activePreset = name;
+      state.points = PRESETS[name].map((p) => ({ ...p }));
+      document.getElementById('preset-sep').classList.toggle('active', name === 'separable');
+      document.getElementById('preset-ovl').classList.toggle('active', name === 'overlapping');
+      document.getElementById('preset-out').classList.toggle('active', name === 'outlier');
+
+      const opt = solveGradientDescent(state.points);
+      state.w = opt.w;
+      state.b = opt.b;
+      state.theta = 0.5;
+      syncSliders();
+      updateUI();
+      draw();
+    }
+
+    function clearPoints() {
+      state.points = [];
+      updateUI();
+      draw();
+    }
+
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(shell);
+
+    initTheme();
+    loadPreset('separable');
+    resizeCanvas();
+  </script>
+
+  <script id="viz-info-script">
+    (function () {
+      const wrap = document.getElementById('viz-info-wrap');
+      const btn = document.getElementById('viz-info-btn');
+      if (!wrap || !btn) return;
+      const setOpen = (open) => {
+        wrap.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+      });
+    })();
+  </script>
+
+  <script id="viz-param-tips-script">
+    (function () {
+      const TIPS = {"slider-w":"Steilheit w: Bestimmt, wie scharf die S-Kurve zwischen Klasse 0 und Klasse 1 umschaltet.","slider-b":"Verschiebung b: Verschiebt die S-Kurve nach links oder rechts und damit die Lage der Entscheidungsgrenze.","slider-theta":"Entscheidungsschwelle θ: Ab welcher Wahrscheinlichkeit das Modell „Ja“ (Klasse 1) vorhersagt (Standard: 50 %)."};
+      let floatEl = document.getElementById('viz-param-float');
+      if (!floatEl) {
+        floatEl = document.createElement('div');
+        floatEl.id = 'viz-param-float';
+        floatEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(floatEl);
+      }
+      let activeBadge = null;
+
+      function positionFloat(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        floatEl.style.left = '0px';
+        floatEl.style.top = '0px';
+        floatEl.classList.add('visible');
+        const fw = floatEl.offsetWidth;
+        const fh = floatEl.offsetHeight;
+        let left = rect.left + rect.width / 2 - fw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - fw - 12, left));
+        let top = rect.top - fh - 8;
+        if (top < 12) top = rect.bottom + 8;
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+      }
+
+      function showTip(anchor, text) {
+        floatEl.textContent = text;
+        activeBadge = anchor;
+        positionFloat(anchor);
+      }
+
+      function hideTip() {
+        floatEl.classList.remove('visible');
+        activeBadge = null;
+      }
+
+      function findLabelTarget(input) {
+        const byFor = document.querySelector('label[for="' + input.id + '"]');
+        if (byFor) return byFor;
+        let cur = input.parentElement;
+        for (let depth = 0; depth < 3 && cur; depth++) {
+          const head = cur.querySelector('.slider-head, .control-label, .slider-label, .param-label, label');
+          if (head && !head.contains(input)) {
+            const firstSpan = head.querySelector('span:first-child');
+            return firstSpan || head;
+          }
+          if (cur.classList && cur.classList.contains('slider-inline')) {
+            const sp = cur.querySelector('span:first-child');
+            if (sp) return sp;
+          }
+          const prev = input.previousElementSibling;
+          if (prev && (prev.tagName === 'LABEL' || prev.tagName === 'SPAN')) return prev;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      Object.keys(TIPS).forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const text = TIPS[id];
+        input.setAttribute('title', text);
+        const target = findLabelTarget(input);
+        if (!target || target.querySelector('.viz-param-help[data-for="' + id + '"]')) return;
+        const badge = document.createElement('span');
+        badge.className = 'viz-param-help';
+        badge.setAttribute('tabindex', '0');
+        badge.setAttribute('data-for', id);
+        badge.setAttribute('aria-label', text);
+        badge.textContent = '?';
+        badge.addEventListener('mouseenter', function () { showTip(badge, text); });
+        badge.addEventListener('mouseleave', hideTip);
+        badge.addEventListener('focus', function () { showTip(badge, text); });
+        badge.addEventListener('blur', hideTip);
+        badge.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeBadge === badge) hideTip();
+          else showTip(badge, text);
+        });
+        target.appendChild(badge);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (activeBadge && !activeBadge.contains(e.target)) hideTip();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeBadge) hideTip();
+      });
+      window.addEventListener('scroll', hideTip, true);
+    })();
+  </script>
+</body>
+</html>
