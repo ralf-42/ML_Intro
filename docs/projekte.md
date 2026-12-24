@@ -1,12 +1,12 @@
 ---
 layout: default
-title: Projekte
+title: Praxisprojekte
 nav_order: 5
 description: Praktische ML-Projekte und Anwendungen
 has_toc: true
 ---
 
-# Projekte
+# Praxisprojekte
 
 Welche Art von Antwort soll das Modell liefern? Bei **Titanic** sagt es eine von zwei Klassen vorher. Bei **MPG** schätzt es einen Zahlenwert. Für beide Projekte genügt eines der unten verlinkten Notebooks. Die Übungen öffnen sich in Google Colab.
 

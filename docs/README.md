@@ -37,9 +37,9 @@ docs/
 ├── assets/js/               # JavaScript (callouts.js)
 ├── concepts/                # Konzepte (leer, für zukünftige Inhalte)
 ├── deployment/              # Deployment-Guides (leer)
-├── frameworks/              # Framework-Guides (leer)
+├── frameworks.md            # Frameworks und Werkzeuge
 ├── legal/                   # Impressum, Datenschutz, Haftungsausschluss
-├── projekte/                # Projektbeispiele (leer)
+├── projekte.md              # Praxisprojekte Titanic und MPG
 ├── regulatorisches/         # Ethik & Recht (leer)
 ├── ressourcen/              # Ressourcen & Tools (leer)
 ├── index.md                 # Startseite
