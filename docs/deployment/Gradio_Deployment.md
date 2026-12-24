@@ -7,12 +7,14 @@ description: Bereitstellung von ML-Modellen mit Gradio für interaktive Web-Inte
 has_toc: true
 ---
 
-# Deployment
+# Demo erstellen mit Gradio
 {: .no_toc }
 
 > **ML-Modelle produktiv bereitstellen: Von der Entwicklung zur Anwendung mit Gradio.**
 
 ---
+
+[Deployment](../deployment.html) · **Demo erstellen** → [Anwendung vorbereiten](aus-entwicklung-ins-deployment.html) → [Container bauen](Docker_Deployment.html)
 
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -585,6 +587,6 @@ flowchart LR
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

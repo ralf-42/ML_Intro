@@ -8,6 +8,12 @@ description: Kursüberblick, Zielgruppe und Vorbereitung für den ML_Intro-Kurs
 
 # Orientierung
 
-Vor dem ersten Notebook stellt sich eine einfache Frage: Passt der Kurs zu den eigenen Vorkenntnissen und Zielen? Die folgende Seite ordnet Zielgruppe, Kursstruktur und Vorbereitung ein, bevor es an die eigentlichen Module geht.
+Der [Kursüberblick](orientierung/kursueberblick.html) beschreibt den gesamten Ablauf. Wählen Sie den Abschnitt, der zu Ihrer aktuellen Frage passt.
 
-- **[Kursüberblick](orientierung/kursueberblick.html)** – Zielgruppe, Kursstruktur, Modulübersicht und Vorbereitung im Überblick.
+| Ihre Frage | Direkter Einstieg |
+|---|---|
+| Welche Vorkenntnisse brauche ich? | [Zielgruppe](orientierung/kursueberblick.html#zielgruppe) |
+| Was muss vor dem ersten Notebook eingerichtet sein? | [Vorbereitung](orientierung/kursueberblick.html#vorbereitung) |
+| Wo finde ich die Fachseite und die Übung zu meinem Modul? | [Modulübersicht](orientierung/kursueberblick.html#modulübersicht) |
+
+Wer direkt mit einem Datensatz arbeiten möchte, kann bei den [Praxisprojekten Titanic und MPG](projekte.html) zwischen Klassifikation und Regression wählen.

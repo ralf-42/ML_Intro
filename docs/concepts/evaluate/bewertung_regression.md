@@ -1,17 +1,18 @@
 ---
 layout: default
-title: Regression
-parent: Evaluate
+title: Regression bewerten
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 3
 description: "Bewertungsmetriken für Regressionsmodelle: Bestimmtheitsmaß R², Mean Absolute Error und Residuenanalyse"
 has_toc: true
 ---
 
-# Evaluation Regression
+# Regression bewerten
 {: .no_toc }
 
-> **Regressionsmodelle bewerten die Qualität ihrer Vorhersagen durch verschiedene Metriken.**<br>Das Bestimmtheitsmaß R², der Mean Absolute Error und die Residuenanalyse bilden das Fundament einer soliden Modellbewertung.
+> **Wie weit liegen die Vorhersagen von den beobachteten Werten entfernt?**<br>
+> Der mittlere absolute Fehler (MAE), das Bestimmtheitsmaß R² und die Analyse der Residuen zeigen unterschiedliche Aspekte der Modellgüte.
 
 ---
 
@@ -445,6 +446,6 @@ flowchart LR
 
 ---
 
-**Version:** 1.1<br>
-**Stand:** April 2026<br>
+**Version:** 1.2<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

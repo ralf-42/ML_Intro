@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Klassifizierung
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 2
 description: Metriken und Methoden zur Bewertung von Klassifikationsmodellen – von der Confusion Matrix bis zur ROC-Kurve

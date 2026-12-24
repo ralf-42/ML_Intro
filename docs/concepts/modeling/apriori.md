@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Apriori
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 9
+nav_order: 7
 description: Der Apriori-Algorithmus für Assoziationsanalyse – Entdeckung von Zusammenhängen in Transaktionsdaten mit Support, Confidence und Lift
 has_toc: true
 ---

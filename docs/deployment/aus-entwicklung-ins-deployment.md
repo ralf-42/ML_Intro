@@ -15,6 +15,8 @@ has_toc: true
 
 ---
 
+[Deployment](../deployment.html) · [Demo erstellen](Gradio_Deployment.html) → **Anwendung vorbereiten** → [Container bauen](Docker_Deployment.html)
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -385,6 +387,6 @@ Vor dem Go-Live sollten diese Punkte geprüft werden:
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Februar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

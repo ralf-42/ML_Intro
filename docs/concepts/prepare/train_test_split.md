@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Train-Test-Split
-parent: Prepare
+parent: Daten vorbereiten
 grand_parent: Konzepte
 nav_order: 1
 description: Train-Test-Split - Aufteilung von Daten in Trainings- und Testsets für Machine Learning

@@ -1,9 +1,9 @@
 ---
 layout: default
 title: K-Means & DBSCAN
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 6
+nav_order: 5
 description: "Clustering-Algorithmen zur Entdeckung von Strukturen in Daten: K-Means für partitionsbasiertes und DBSCAN für dichtebasiertes Clustering"
 has_toc: true
 ---

@@ -1,9 +1,9 @@
 ---
 layout: default
 title: XGBoost
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 5
+nav_order: 13
 description: XGBoost (Extreme Gradient Boosting) ist eine optimierte Boosting-Implementierung für hohe Geschwindigkeit und Vorhersagequalität
 has_toc: true
 ---

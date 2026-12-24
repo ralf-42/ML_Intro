@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Neuronale Netze
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 10
+nav_order: 9
 description: "Grundlagen künstlicher neuronaler Netze: Architektur, Aktivierungsfunktionen, Training und Loss Functions"
 has_toc: true
 ---

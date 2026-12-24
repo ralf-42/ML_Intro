@@ -47,7 +47,7 @@ Gestaltung beginnt dort, wo aus einem Modell eine Anwendung wird. Dann zählen R
 | [Deployment](deployment.html) | Modelle als Webanwendung oder im Container bereitstellen |
 | [Praxisprojekte](projekte.html) | Eine Projektfrage entwickeln und die Ergebnisse beurteilen |
 | [Regulatorisches](regulatorisches.html) | Digitale Souveränität, EU AI Act und ethische Fragen |
-| [Frameworks](frameworks.html) | Bibliotheken für Datenanalyse, Modellierung und Visualisierung |
+| [Bibliotheken und Werkzeuge](frameworks.html) | Bibliotheken für Datenanalyse, Modellierung und Visualisierung |
 | [Ressourcen](ressourcen.html) | Interaktive Visualisierung und weiterführende Links |
 | [Rechtliches](legal/) | Lizenzen, Impressum und Datenschutzhinweise |
 
@@ -57,6 +57,6 @@ Gestaltung beginnt dort, wo aus einem Modell eine Anwendung wird. Dann zählen R
 
 ---
 
-**Version:** 1.2<br>
+**Version:** 1.3<br>
 **Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

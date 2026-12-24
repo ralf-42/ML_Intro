@@ -1,15 +1,15 @@
 ---
 layout: default
-title: Modeling
+title: Modelle auswählen
 parent: Konzepte
 nav_order: 3
 has_children: true
 description: Machine Learning Modelle und Algorithmen
 ---
 
-# Modeling
+# Modelle auswählen
 
-Überblick über Machine Learning Modelle und ihre Anwendungsfälle.
+Die Modellierung (**Modeling**) beginnt mit der Frage, was das Modell leisten soll. Für eine Vorhersage mit bekannten Zielwerten eignen sich überwachte Verfahren. Wer zunächst Gruppen oder auffällige Fälle sucht, kann ohne Zielwerte beginnen.
 
 ---
 
@@ -27,29 +27,23 @@ Einstiegspunkt für die systematische Auswahl des passenden Algorithmus.
 
 **[Modell-Steckbriefe](modeling/modell-steckbriefe.html)** – *Welches Modell eignet sich für welchen Anwendungsfall?* Kompakte Übersicht aller wichtigen ML-Algorithmen mit Vor- und Nachteilen.
 
-## Supervised Learning
+## Überwachtes Lernen (Supervised Learning)
 
-Modelle, die aus gelabelten Daten lernen, um Vorhersagen zu treffen.
+**[Entscheidungsbaum](modeling/decision_tree.html)** – Welche Folge von Fragen führt zu einer Klasse oder einem Zahlenwert?
 
-**[Entscheidungsbaum](modeling/decision_tree.html)** – *Wie trifft ein Entscheidungsbaum Vorhersagen?* Hierarchische Regelstruktur für Klassifikation und Regression.
+**[Regressionsmodelle](modeling/regression.html)** – Die lineare Regression schätzt einen Zahlenwert wie die Kraftstoffeffizienz. Die logistische Regression schätzt eine Klassenwahrscheinlichkeit.
 
-**[Random Forest](modeling/random-forest.html)** – *Wie verbessert Bagging die Vorhersagequalität?* Ensemble aus multiplen Entscheidungsbäumen mit Feature-Randomisierung.
+## Unüberwachtes Lernen (Unsupervised Learning)
 
-**[Regression](modeling/regression.html)** – *Wann ist lineare oder logistische Regression die richtige Wahl?* Lineare und logistische Regression für stetige und binäre Vorhersagen.
+**[K-Means & DBSCAN](modeling/kmeans-dbscan.html)** – Wie lassen sich ähnliche Beobachtungen gruppieren? Vergleichen Sie die Gruppierung nach Abständen mit der Gruppierung nach Dichte.
 
-**[XGBoost](modeling/xgboost.html)** – *Was macht Gradient Boosting schneller und präziser als andere Ensembles?* Extreme Gradient Boosting für höchste Performance bei tabellarischen Daten.
+**[Isolation Forest](modeling/isolation-forest.html)** – Welche Beobachtungen lassen sich mit wenigen zufälligen Trennungen isolieren?
 
-## Unsupervised Learning
+**[Apriori](modeling/apriori.html)** – Welche Produkte werden häufig zusammen gekauft? Aus Transaktionen entstehen Regeln für gemeinsam auftretende Merkmale.
 
-Modelle, die Strukturen in ungelabelten Daten entdecken.
+## Dimensionsreduktion
 
-**[K-Means & DBSCAN](modeling/kmeans-dbscan.html)** – *Wie werden Datenpunkte ohne Labels sinnvoll gruppiert?* Partitions- und dichtebasiertes Clustering im Vergleich.
-
-**[Isolation Forest](modeling/isolation-forest.html)** – *Wie werden Anomalien ohne Labels erkannt?* Baum-Ensemble zur unüberwachten Ausreißer- und Anomalieerkennung.
-
-**[PCA und LDA](modeling/pca-lda.html)** – *Wie werden hochdimensionale Daten reduziert ohne wesentliche Information zu verlieren?* Dimensionsreduktion und Visualisierung mit PCA und LDA.
-
-**[Apriori](modeling/apriori.html)** – *Wie werden häufige Muster in Transaktionsdaten gefunden?* Association Rules und Warenkorbanalyse mit dem Apriori-Algorithmus.
+**[PCA und LDA](modeling/pca-lda.html)** – Welche Information soll bei weniger Dimensionen erhalten bleiben? Die Hauptkomponentenanalyse (PCA) sucht ohne Klassenlabels die Richtungen mit der größten Varianz. Die lineare Diskriminanzanalyse (LDA) nutzt bekannte Klassenlabels, um die Klassen möglichst gut voneinander zu trennen.
 
 ## Deep Learning
 
@@ -61,11 +55,13 @@ Neuronale Netze für komplexe Muster in Bildern, Text und Sequenzen.
 
 ## Ensemble-Methoden
 
-Kombination mehrerer Modelle für bessere Vorhersagen.
+**[Ensemble-Methoden](modeling/ensemble.html)** – Wann hilft die Kombination mehrerer Modelle? Der Überblick vergleicht Bagging, Boosting und Stacking.
 
-**[Ensemble-Methoden](modeling/ensemble.html)** – *Wie werden mehrere Modelle zu einem besseren kombiniert?* Übersicht über Bagging, Boosting und Stacking-Konzepte.
+**[Random Forest](modeling/random-forest.html)** – Wie entsteht aus vielen unterschiedlich trainierten Entscheidungsbäumen eine gemeinsame Vorhersage?
 
-**[Stacking](modeling/stacking.html)** – *Wie lernt ein Meta-Modell aus den Vorhersagen anderer Modelle?* Kombination heterogener Modelle durch Meta-Learning.
+**[XGBoost](modeling/xgboost.html)** – Wie verbessert jeder zusätzliche Baum die bisherige Schätzung beim Gradient Boosting?
+
+**[Stacking](modeling/stacking.html)** – Wie lernt ein weiteres Modell aus den Vorhersagen verschiedener Basismodelle?
 
 ## Automatisierung
 

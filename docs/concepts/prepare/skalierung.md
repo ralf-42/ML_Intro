@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Skalierung
-parent: Prepare
+parent: Daten vorbereiten
 grand_parent: Konzepte
 nav_order: 5
 description: Feature-Skalierung durch Normalisierung und Standardisierung für Machine Learning

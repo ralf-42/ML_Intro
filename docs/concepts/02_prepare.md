@@ -1,13 +1,15 @@
 ---
 layout: default
-title: Prepare
+title: Daten vorbereiten
 parent: Konzepte
 nav_order: 2
 has_children: true
 description: Datenaufbereitung für Machine Learning
 ---
 
-# Prepare
+# Daten vorbereiten
+
+In der Phase **Prepare** wird aus den Rohdaten eine Eingabe für das Modell. Welche Schritte nötig sind, hängt von den Merkmalen und vom gewählten Verfahren ab.
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }

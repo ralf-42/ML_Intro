@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Stacking
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 13
+nav_order: 14
 description: Stacking kombiniert heterogene Modelle durch Voting oder Meta-Learning zu einem leistungsfähigeren Ensemble
 has_toc: true
 ---

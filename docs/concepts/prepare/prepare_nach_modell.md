@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Prepare nach Modell
-parent: Prepare
+parent: Daten vorbereiten
 grand_parent: Konzepte
 nav_order: 2
 description: Vorverarbeitungsschritte für die im Kurs eingesetzten ML-Algorithmen

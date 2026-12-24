@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Clustering
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 4
 description: Der Silhouette-Koeffizient als Qualitätsmaß für Clustering-Ergebnisse – Berechnung, Interpretation und praktische Anwendung mit scikit-learn

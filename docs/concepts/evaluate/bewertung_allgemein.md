@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Allgemein
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 1
 description: Modellbewertung – Qualität von Vorhersagen messen und interpretieren

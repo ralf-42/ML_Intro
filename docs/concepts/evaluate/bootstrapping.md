@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Bootstrapping
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 7
 description: Bootstrapping - Resampling-Methode zur Quantifizierung von Unsicherheit

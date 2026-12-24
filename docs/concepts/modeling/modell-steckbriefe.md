@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Modell-Steckbriefe
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 1
+nav_order: 2
 description: Kompakte Übersicht aller wichtigen ML-Algorithmen mit Einsatzbereichen, Eigenschaften und Bewertungsmetriken
 has_toc: true
 ---
@@ -529,12 +529,12 @@ flowchart TD
 | [Modellauswahl](./modellauswahl.html) | Wie wird die Auswahl eines Verfahrens systematisch begründet? |
 | [Prepare nach Modell](../prepare/prepare_nach_modell.html) | Welche Vorverarbeitungsschritte braucht das gewählte Verfahren? |
 | [Isolation Forest](./isolation-forest.html) | Wie funktioniert ein konkretes Verfahren zur unüberwachten Anomalieerkennung? |
-| [Regression](./regression.html) | Welche Verfahren eignen sich speziell für numerische Zielgrößen? |
+| [Regressionsmodelle](./regression.html) | Welche Verfahren eignen sich speziell für numerische Zielgrößen? |
 | [Decision Tree](./decision_tree.html) | Wie funktioniert ein einzelnes, häufig genutztes Basismodell im Detail? |
 | [XGBoost](./xgboost.html) | Wie sieht ein leistungsstarkes Boosting-Verfahren im Vergleich aus? |
 
 ---
 
-**Version:** 1.0<br>
-**Stand:** Januar 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

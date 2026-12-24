@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Regularisierung
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
-nav_order: 10
+nav_order: 9
 description: Regularisierung - Kontrolle der Modellkomplexität durch Strafterme
 has_toc: true
 ---
@@ -713,11 +713,11 @@ Regularisierung ist ein unverzichtbares Werkzeug im Machine Learning. Die richti
 |---|---|
 | [Overfitting](./overfitting.html) | Woran zeigt sich Überanpassung überhaupt? |
 | [Hyperparameter Tuning](./hyperparameter_tuning.html) | Wie werden Regularisierungsstärken systematisch gewählt? |
-| [Regression](../modeling/regression.html) | Wie sieht Regularisierung im Kontext linearer Modelle aus? |
+| [Regressionsmodelle](../modeling/regression.html) | Wie sieht Regularisierung im Kontext linearer Modelle aus? |
 | [Neuronale Netze](../modeling/neuronale-netze.html) | Welche Regularisierungsformen sind bei Deep-Learning-Modellen relevant? |
 
 ---
 
-**Version:** 1.2<br>
+**Version:** 1.3<br>
 **Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

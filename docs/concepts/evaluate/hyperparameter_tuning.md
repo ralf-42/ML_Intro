@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Hyperparameter-Tuning
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
-nav_order: 8
+nav_order: 10
 description: Systematische Optimierung von Hyperparametern zur Verbesserung der Modellleistung
 has_toc: true
 ---

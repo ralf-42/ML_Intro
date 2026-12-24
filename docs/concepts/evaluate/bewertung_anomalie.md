@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Anomalie
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 5
 description: "Bewertung von Anomalien: Anomaly Scores, decision_function, Thresholds und Metriken mit und ohne Labels"

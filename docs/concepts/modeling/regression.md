@@ -1,18 +1,18 @@
 ---
 layout: default
-title: Regression
-parent: Modeling
+title: Regressionsmodelle
+parent: Modelle auswählen
 grand_parent: Konzepte
 nav_order: 4
 description: "Grundlagen der Regression im Machine Learning: Lineare und logistische Regression, Loss-Funktionen und Optimierungsverfahren"
 has_toc: true
 ---
 
-# Regression
+# Regressionsmodelle
 {: .no_toc }
 
-> **Regressionsmodelle sagen stetige, numerische Werte voraus**<br>
-> Lineare und logistische Regression, Loss-Funktionen und Gradient Descent
+> **Zahlenwerte schätzen oder Klassen unterscheiden?**<br>
+> Die lineare Regression liefert einen Zahlenwert, die logistische Regression eine Klassenwahrscheinlichkeit.
 
 ---
 
@@ -439,6 +439,6 @@ flowchart TB
 
 ---
 
-**Version:** 1.2<br>
+**Version:** 1.3<br>
 **Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

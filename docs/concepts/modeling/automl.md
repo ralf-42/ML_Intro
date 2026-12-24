@@ -1,9 +1,9 @@
 ---
 layout: default
 title: AutoML
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 14
+nav_order: 15
 description: Automatisiertes Machine Learning (AutoML) - Workflow-Automatisierung von Datenvorbereitung bis Modellauswahl
 has_toc: true
 ---

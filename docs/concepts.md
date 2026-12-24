@@ -26,25 +26,25 @@ Hier beginnt der Kurs fachlich. Die Dokumente klären, was Machine Learning von 
 
 Viele Qualitätsprobleme entstehen vor dem ersten Modelltraining. Dieser Block behandelt deshalb die Schritte, die in Projekten oft unterschätzt werden: fehlende Werte, Ausreißer, Skalierung, Kodierung und die saubere Trennung von Trainings- und Testdaten.
 
-- **[Prepare](concepts/02_prepare.html)** – *Wie werden Rohdaten modellfähig gemacht?* Datenaufbereitung, Transformation und typische Fehlerquellen.
+- **[Daten vorbereiten](concepts/02_prepare.html)** – *Wie werden Rohdaten modellfähig gemacht?* Datenaufbereitung, Transformation und typische Fehlerquellen.
 
 ## Modelle auswählen
 
 Die Modellsektion dient nicht als Katalog aller Verfahren, sondern als Entscheidungshilfe. Relevant ist, welches Modell zu welchem Datentyp, welcher Fragestellung und welchem Qualitätsanspruch passt.
 
-- **[Modeling](concepts/03_modeling.html)** – *Welches Modell passt zur Aufgabe?* Klassische Verfahren, Ensembles, Deep Learning und AutoML im Vergleich.
+- **[Modelle auswählen](concepts/03_modeling.html)** – *Welches Modell passt zur Aufgabe?* Klassische Verfahren, Ensembles, Deep Learning und AutoML im Vergleich.
 
-## Qualität bewerten
+## Modelle bewerten
 
 Ein Modell ist erst dann brauchbar, wenn seine Qualität sauber eingeordnet wurde. Hier geht es um Metriken, Cross-Validation, Overfitting, Bootstrapping und die Unterschiede zwischen Klassifikation, Regression, Clustering und Anomalieerkennung.
 
-- **[Evaluate](concepts/04_evaluate.html)** – *Wie wird Modellqualität belastbar gemessen?* Bewertungslogik und typische Fehlinterpretationen.
+- **[Modelle bewerten](concepts/04_evaluate.html)** – *Wie wird Modellqualität belastbar gemessen?* Bewertungslogik und typische Fehlinterpretationen.
 
-## Erklärbarkeit
+## Vorhersagen erklären (XAI)
 
 Erklärbarkeit wird relevant, sobald Modelle begründet, geprüft oder gegenüber Fachbereichen erläutert werden müssen. Die XAI-Seiten zeigen, was Verfahren wie SHAP oder LIME leisten und wo ihre Grenzen liegen.
 
-- **[XAI](concepts/08_xai.html)** – *Wie wird ein Modell nachvollziehbar gemacht?* Methoden der erklärbaren KI im ML-Kontext.
+- **[Vorhersagen erklären (XAI)](concepts/08_xai.html)** – *Wie wird ein Modell nachvollziehbar gemacht?* Methoden der erklärbaren KI im ML-Kontext.
 
 ## Weiterführend
 

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Cross-Validation
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
 nav_order: 6
 description: Cross-Validation - Kreuzvalidierung zur robusten Bewertung von ML-Modellen

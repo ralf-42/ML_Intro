@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Isolation Forest
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 7
+nav_order: 6
 description: "Isolation Forest zur unüberwachten Anomalieerkennung: Grundprinzip, Isolation Trees, Hyperparameter, Bewertung und Best Practices"
 has_toc: true
 ---

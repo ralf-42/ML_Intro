@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Random Forest
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 3
+nav_order: 12
 description: Random Forest kombiniert multiple Entscheidungsbäume zu einem robusten Ensemble-Modell für Klassifikation und Regression
 has_toc: true
 ---

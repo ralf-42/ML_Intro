@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Entscheidungsbaum
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 2
+nav_order: 3
 description: Entscheidungsbaum - Hierarchische Regelstruktur für Klassifikation und Regression
 has_toc: true
 ---

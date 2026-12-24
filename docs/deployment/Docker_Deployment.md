@@ -15,6 +15,8 @@ has_toc: true
 
 ---
 
+[Deployment](../deployment.html) · [Demo erstellen](Gradio_Deployment.html) → [Anwendung vorbereiten](aus-entwicklung-ins-deployment.html) → **Container bauen**
+
 # Inhaltsverzeichnis
 {: .no_toc .text-delta }
 
@@ -202,6 +204,6 @@ Dieses Dokument erklärt die allgemeinen Docker-Konzepte. Die konkreten Befehle 
 ---
 
 
-**Version:** 1.0<br>
-**Stand:** August 2026<br>
+**Version:** 1.1<br>
+**Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

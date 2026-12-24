@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Erklärbare KI (XAI)
-parent: XAI
+parent: Vorhersagen erklären (XAI)
 grand_parent: Konzepte
 nav_order: 1
 description: "Explainable AI: lokale und globale Erklärungen, SHAP, LIME, ALE, Counterfactuals, Fairness, Stabilität und Grenzen"

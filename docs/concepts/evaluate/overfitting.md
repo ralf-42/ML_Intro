@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Overfitting
-parent: Evaluate
+parent: Modelle bewerten
 grand_parent: Konzepte
-nav_order: 9
+nav_order: 8
 description: Overfitting - Wenn Modelle Trainingsdaten auswendig lernen
 has_toc: true
 ---

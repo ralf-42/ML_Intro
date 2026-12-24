@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Kodierung
-parent: Prepare
+parent: Daten vorbereiten
 grand_parent: Konzepte
 nav_order: 4
 description: Kodierung kategorialer Daten - OrdinalEncoder, OneHotEncoder und TargetEncoder für Machine Learning

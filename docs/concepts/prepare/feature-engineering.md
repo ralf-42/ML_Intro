@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Feature Engineering
-parent: Prepare
+parent: Daten vorbereiten
 grand_parent: Konzepte
 nav_order: 7
 description: Systematische Techniken zur Erstellung, Auswahl und Transformation von Features für optimale Modellperformance

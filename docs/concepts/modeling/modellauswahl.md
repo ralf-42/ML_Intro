@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Modellauswahl
-parent: Modeling
+parent: Modelle auswählen
 grand_parent: Konzepte
-nav_order: 0
+nav_order: 1
 description: Systematische Kriterien und Strategien zur Auswahl des optimalen Machine-Learning-Modells für verschiedene Problemstellungen
 has_toc: true
 ---
@@ -248,13 +248,13 @@ flowchart TD
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Regression](./regression.html) | Modellauswahl ist strategische Entscheidung über die Algorithmusklasse; Aufgabentyp (Regression/Klassifikation) bestimmt Richtung |
+| [Regressionsmodelle](./regression.html) | Modellauswahl ist strategische Entscheidung über die Algorithmusklasse; Aufgabentyp (Regression/Klassifikation) bestimmt Richtung |
 | [Isolation Forest](./isolation-forest.html) | Isolation Forest ist eine konkrete Wahl für unueberwachte Anomalieerkennung ohne gelabelte Zielvariable |
 | [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | Modellauswahl waehlt den Algorithmus; Hyperparameter-Tuning optimiert dessen Einstellungen danach |
 | [Overfitting](../evaluate/overfitting.html) | Modellauswahl beruecksichtigt Komplexitaets-Trade-offs; Overfitting ist ein haeufiges Ergebnis zu komplexer Modelle |
 
 ---
 
-**Version:** 1.1<br>
+**Version:** 1.2<br>
 **Stand:** Dezember 2026<br>
 **Kurs:** Machine Learning. Verstehen. Anwenden. Gestalten.

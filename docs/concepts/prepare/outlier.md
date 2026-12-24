@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Outlier
-parent: Prepare
+parent: Daten vorbereiten
 grand_parent: Konzepte
 nav_order: 6
 description: Outlier - Ausreißer erkennen und behandeln mit Z-Score, IQR und Isolation Forest
