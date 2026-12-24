@@ -1,309 +1,630 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>Missing Values Demonstration</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f3f4f6;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fehlende Werte (Missing Values) – ML Grundlagen</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+    }
 
-        .title {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
 
-        .alert {
-            background-color: #dbeafe;
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
 
-        .button-group {
-            margin-bottom: 20px;
-        }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
 
-        .button {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            margin-right: 10px;
-            cursor: pointer;
-            background-color: #e5e7eb;
-        }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
 
-        .button.active {
-            background-color: #3b82f6;
-            color: white;
-        }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-        .chart-container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
 
-        .table-container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
+    .strategy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+    .strategy-note {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .strategy-note strong { color: var(--text-main); }
+    .strategy-note.warn { border-left-color: var(--rose); background: var(--rose-soft); color: var(--text-main); }
 
-        th, td {
-            padding: 8px 16px;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-        }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr; } }
 
-        th {
-            background-color: #f9fafb;
-        }
-    </style>
+    .kpi-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .kpi-value { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .kpi-box.danger { border-color: var(--rose); background: var(--rose-soft); }
+    .kpi-box.danger .kpi-value { color: var(--rose); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+    .svg-wrap { width: 100%; overflow: hidden; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+    td.num { font-family: var(--font-mono); }
+
+    .cell-null {
+      color: var(--rose);
+      font-weight: 700;
+      background: var(--rose-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+      display: inline-block;
+      font-size: 0.78rem;
+    }
+    .cell-imputed {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 6px;
+      padding: 2px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .imp-tag {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    .delta-pos { color: var(--amber); font-weight: 700; }
+    .delta-neg { color: var(--rose); font-weight: 700; }
+    .delta-zero { color: var(--text-muted); }
+
+    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 0.78rem; color: var(--text-muted); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="title">Missing Values Demonstration</h1>
-        
-        <div class="alert">
-            <div class="alert-title">Info</div>
-            <p>Diese Demo zeigt verschiedene Strategien zum Umgang mit fehlenden Werten in Datensätzen.</p>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🧩 Fehlende Werte (Missing Values)</h1>
+        <p>Auswirkungen von Imputation und Zeilenlöschung auf Datenmenge, Mittelwert &amp; Standardabweichung</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten"><span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span></button>
+      </div>
+    </div>
+  </header>
 
-        <div class="button-group">
-            <button class="button active" onclick="applyStrategy('none')">Originaldaten</button>
-            <button class="button" onclick="applyStrategy('mean')">Mittelwert-Imputation</button>
-            <button class="button" onclick="applyStrategy('remove')">Zeilen entfernen</button>
+  <main>
+    <section class="card">
+      <div class="strategy-bar">
+        <div class="btn-row" id="strategy-btns">
+          <button class="btn active" type="button" data-strategy="none" onclick="applyStrategy('none')">Originaldaten</button>
+          <button class="btn" type="button" data-strategy="mean" onclick="applyStrategy('mean')">Mittelwert-Imputation</button>
+          <button class="btn" type="button" data-strategy="median" onclick="applyStrategy('median')">Median-Imputation</button>
+          <button class="btn" type="button" data-strategy="remove" onclick="applyStrategy('remove')">Zeilen entfernen</button>
         </div>
+        <span style="font-size:0.78rem; color:var(--text-muted);">Vergleiche live Balkendiagramm, Tabelle und Verteilungs-Kennzahlen</span>
+      </div>
+      <div id="strategy-note" class="strategy-note"></div>
+    </section>
 
-        <div class="chart-container">
-            <h2>Fehlende Werte pro Spalte</h2>
-            <div id="barChart"></div>
-        </div>
+    <section class="kpi-grid">
+      <div class="kpi-box" id="kpi-rows-box">
+        <div class="kpi-label">Verbleibende Zeilen</div>
+        <div class="kpi-value" id="kpi-rows">10 / 10</div>
+        <div class="kpi-sub" id="kpi-rows-sub">0 % Datenverlust</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Fehlende Zellen (NULL)</div>
+        <div class="kpi-value" id="kpi-missing" style="color:var(--rose);">0</div>
+        <div class="kpi-sub" id="kpi-missing-sub">von 30 Feature-Zellen</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Imputierte Zellen</div>
+        <div class="kpi-value" id="kpi-imputed" style="color:var(--amber);">0</div>
+        <div class="kpi-sub" id="kpi-imputed-sub">Keine Ersetzung aktiv</div>
+      </div>
+    </section>
 
-        <div class="table-container">
-            <h2>Datentabelle</h2>
-            <table id="dataTable">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Alter</th>
-                        <th>Einkommen</th>
-                        <th>Berufserfahrung</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+    <div class="two-col">
+      <section class="card">
+        <div class="card-title">Datenstatus pro Spalte (Live)</div>
+        <div class="svg-wrap" id="chart-wrap"></div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:var(--emerald);"></span>Vorhanden (Original)</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--amber);"></span>Imputiert</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--rose);"></span>Fehlend (NULL)</div>
         </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Mittelwert (μ) &amp; Standardabweichung (σ): Vorher vs. Nachher</div>
+        <div class="table-wrap">
+          <table id="statsTable">
+            <thead>
+              <tr>
+                <th>Spalte</th>
+                <th>μ Vorher</th>
+                <th>μ Nachher</th>
+                <th>σ Vorher</th>
+                <th>σ Nachher</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.77rem; color:var(--text-muted); margin-top:10px;">
+          Beachte: Bei <strong>Mittelwert-/Median-Imputation</strong> sinkt die Standardabweichung σ (künstliche Varianzreduktion). Bei <strong>Zeilen entfernen</strong> verzerren die wenigen übrigen Zeilen μ und σ stark.
+        </p>
+      </section>
     </div>
 
-    <script>
-        // Initialdaten
-        const initialData = [
-            { id: 1, alter: 25, einkommen: 45000, berufserfahrung: null },
-            { id: 2, alter: 32, einkommen: null, berufserfahrung: 8 },
-            { id: 3, alter: null, einkommen: 55000, berufserfahrung: null },
-            { id: 4, alter: 45, einkommen: null, berufserfahrung: 20 },
-            { id: 5, alter: 28, einkommen: 48000, berufserfahrung: 4 },
-            { id: 6, alter: null, einkommen: 62000, berufserfahrung: null },
-            { id: 7, alter: 38, einkommen: null, berufserfahrung: 15 },
-            { id: 8, alter: 29, einkommen: null, berufserfahrung: null },
-            { id: 9, alter: null, einkommen: null, berufserfahrung: 6 },
-            { id: 10, alter: 42, einkommen: 68000, berufserfahrung: 18 }
+    <section class="card">
+      <div class="card-title">Datentabelle (<span id="table-row-count">10</span> Zeilen)</div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Alter (Jahre)</th>
+              <th>Einkommen (€)</th>
+              <th>Berufserfahrung (Jahre)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const INITIAL_DATA = [
+      { id: 1, alter: 25, einkommen: 45000, berufserfahrung: null },
+      { id: 2, alter: 32, einkommen: null, berufserfahrung: 8 },
+      { id: 3, alter: null, einkommen: 55000, berufserfahrung: null },
+      { id: 4, alter: 45, einkommen: null, berufserfahrung: 20 },
+      { id: 5, alter: 28, einkommen: 48000, berufserfahrung: 4 },
+      { id: 6, alter: null, einkommen: 62000, berufserfahrung: null },
+      { id: 7, alter: 38, einkommen: null, berufserfahrung: 15 },
+      { id: 8, alter: 29, einkommen: null, berufserfahrung: null },
+      { id: 9, alter: null, einkommen: null, berufserfahrung: 6 },
+      { id: 10, alter: 42, einkommen: 68000, berufserfahrung: 18 }
+    ];
+
+    const COLUMNS = [
+      { key: 'alter', label: 'Alter', decimals: 1, unit: '' },
+      { key: 'einkommen', label: 'Einkommen', decimals: 0, unit: ' €' },
+      { key: 'berufserfahrung', label: 'Erfahrung', decimals: 1, unit: '' }
+    ];
+
+    const STRATEGY_NOTES = {
+      none: {
+        warn: false,
+        html: '<strong>Originaldaten:</strong> 12 von 30 Feature-Zellen sind <code>NULL</code> (40 %). Viele ML-Algorithmen (z. B. Lineare Regression, SVM, Neuronale Netze) können fehlende Werte nicht direkt verarbeiten.'
+      },
+      mean: {
+        warn: false,
+        html: '<strong>Mittelwert-Imputation:</strong> Fehlende Werte werden durch den Spalten-Mittelwert ersetzt. Der Mittelwert μ bleibt erhalten, aber die <strong>Standardabweichung σ schrumpft deutlich</strong> (Varianzreduktion), da viele künstliche Werte exakt auf dem Durchschnitt liegen.'
+      },
+      median: {
+        warn: false,
+        html: '<strong>Median-Imputation:</strong> Fehlende Werte werden durch den Spalten-Median ersetzt. Robuster gegen Ausreißer und schiefe Verteilungen als der Mittelwert – verringert aber ebenfalls die Streuung σ.'
+      },
+      remove: {
+        warn: true,
+        html: '<strong>Zeilen entfernen (Listwise Deletion):</strong> Nur Zeilen ohne einziges <code>NULL</code> bleiben erhalten – hier <strong>2 von 10 Zeilen (80 % Datenverlust!)</strong>. Die verbleibende Stichprobe ist viel zu klein und verzerrt Mittelwert &amp; Streuung.'
+      }
+    };
+
+    let currentStrategy = 'none';
+    let currentData = [];
+
+    function getValidValues(data, key) {
+      return data.map(r => r[key]).filter(v => v !== null && v !== undefined);
+    }
+
+    function calcMean(vals) {
+      if (vals.length === 0) return null;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function calcMedian(vals) {
+      if (vals.length === 0) return null;
+      const s = [...vals].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid];
+    }
+
+    function calcStd(vals) {
+      if (vals.length < 2) return null;
+      const m = calcMean(vals);
+      const variance = vals.reduce((acc, v) => acc + (v - m) ** 2, 0) / vals.length;
+      return Math.sqrt(variance);
+    }
+
+    function formatNum(val, decimals) {
+      if (val === null || Number.isNaN(val)) return '–';
+      return val.toLocaleString('de-DE', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function buildDataset(strategy) {
+      const means = {};
+      const medians = {};
+      COLUMNS.forEach(c => {
+        const vals = getValidValues(INITIAL_DATA, c.key);
+        means[c.key] = calcMean(vals);
+        medians[c.key] = calcMedian(vals);
+      });
+
+      if (strategy === 'mean' || strategy === 'median') {
+        const lookup = strategy === 'mean' ? means : medians;
+        const label = strategy === 'mean' ? 'Mittelwert' : 'Median';
+        return INITIAL_DATA.map(row => {
+          const out = { id: row.id, _imputed: {} };
+          COLUMNS.forEach(c => {
+            if (row[c.key] === null) {
+              out[c.key] = lookup[c.key];
+              out._imputed[c.key] = label;
+            } else {
+              out[c.key] = row[c.key];
+            }
+          });
+          return out;
+        });
+      }
+
+      if (strategy === 'remove') {
+        return INITIAL_DATA
+          .filter(row => COLUMNS.every(c => row[c.key] !== null))
+          .map(row => ({ ...row, _imputed: {} }));
+      }
+
+      return INITIAL_DATA.map(row => ({ ...row, _imputed: {} }));
+    }
+
+    function renderKPIs() {
+      const totalRows = INITIAL_DATA.length;
+      const keptRows = currentData.length;
+      const lossPct = Math.round(((totalRows - keptRows) / totalRows) * 100);
+
+      const rowsBox = document.getElementById('kpi-rows-box');
+      rowsBox.classList.toggle('danger', lossPct > 0);
+      document.getElementById('kpi-rows').textContent = `${keptRows} / ${totalRows}`;
+      document.getElementById('kpi-rows-sub').textContent = lossPct > 0
+        ? `${lossPct} % Datenverlust!`
+        : '0 % Datenverlust';
+
+      let missingCount = 0;
+      let imputedCount = 0;
+      currentData.forEach(row => {
+        COLUMNS.forEach(c => {
+          if (row[c.key] === null) missingCount++;
+          else if (row._imputed && row._imputed[c.key]) imputedCount++;
+        });
+      });
+
+      const totalCells = keptRows * COLUMNS.length;
+      document.getElementById('kpi-missing').textContent = String(missingCount);
+      document.getElementById('kpi-missing-sub').textContent = `von ${totalCells} aktiven Zellen`;
+      document.getElementById('kpi-imputed').textContent = String(imputedCount);
+      document.getElementById('kpi-imputed-sub').textContent = imputedCount > 0
+        ? `Ersetzt durch ${currentStrategy === 'mean' ? 'Mittelwert' : 'Median'}`
+        : 'Keine Ersetzung aktiv';
+    }
+
+    function renderChart() {
+      const s = getComputedStyle(document.documentElement);
+      const colEmerald = s.getPropertyValue('--emerald').trim();
+      const colAmber = s.getPropertyValue('--amber').trim();
+      const colRose = s.getPropertyValue('--rose').trim();
+      const colBorder = s.getPropertyValue('--border').trim();
+      const colMuted = s.getPropertyValue('--text-muted').trim();
+      const colMain = s.getPropertyValue('--text-main').trim();
+      const colSubtle = s.getPropertyValue('--bg-subtle').trim();
+
+      const W = 560, H = 260;
+      const pad = { top: 20, right: 20, bottom: 42, left: 48 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const totalRows = currentData.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balkendiagramm fehlender und imputierter Werte pro Spalte">`;
+      svg += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" rx="8" fill="${colSubtle}" stroke="${colBorder}"/>`;
+
+      // Horizontale Gitterlinien (0% bis 100%)
+      for (let p = 0; p <= 100; p += 25) {
+        const y = pad.top + plotH - (p / 100) * plotH;
+        svg += `<line x1="${pad.left}" y1="${y}" x2="${pad.left + plotW}" y2="${y}" stroke="${colBorder}" stroke-dasharray="${p === 0 ? '' : '3 3'}"/>`;
+        svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-family="ui-monospace, monospace" fill="${colMuted}">${p}%</text>`;
+      }
+
+      const groupW = plotW / COLUMNS.length;
+      const barW = Math.min(72, groupW * 0.46);
+
+      COLUMNS.forEach((col, i) => {
+        const cx = pad.left + i * groupW + groupW / 2;
+        const bx = cx - barW / 2;
+
+        let orig = 0, imp = 0, miss = 0;
+        currentData.forEach(r => {
+          if (r[col.key] === null) miss++;
+          else if (r._imputed && r._imputed[col.key]) imp++;
+          else orig++;
+        });
+
+        const denom = Math.max(1, totalRows);
+        const origPct = (orig / denom) * 100;
+        const impPct = (imp / denom) * 100;
+        const missPct = (miss / denom) * 100;
+
+        // Gestapelte Balken: unten Original, Mitte Imputiert, oben Fehlend
+        let curY = pad.top + plotH;
+
+        const segments = [
+          { pct: origPct, count: orig, color: colEmerald, label: 'Original' },
+          { pct: impPct, count: imp, color: colAmber, label: 'Imputiert' },
+          { pct: missPct, count: miss, color: colRose, label: 'Fehlend' }
         ];
 
-        let currentData = [...initialData];
+        segments.forEach(seg => {
+          if (seg.pct <= 0) return;
+          const h = (seg.pct / 100) * plotH;
+          curY -= h;
+          svg += `<rect x="${bx}" y="${curY}" width="${barW}" height="${h}" fill="${seg.color}" rx="2"><title>${col.label} – ${seg.label}: ${seg.count} von ${totalRows} (${Math.round(seg.pct)}%)</title></rect>`;
+          if (h >= 20) {
+            svg += `<text x="${cx}" y="${curY + h / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" font-family="ui-monospace, monospace" fill="#ffffff">${Math.round(seg.pct)}%</text>`;
+          }
+        });
 
-        // Berechnung des Mittelwerts für eine Spalte
-        function calculateMean(column) {
-            const validValues = initialData
-                .map(row => row[column])
-                .filter(value => value !== null);
-            return validValues.reduce((a, b) => a + b, 0) / validValues.length;
-        }
+        // Spaltenname & Zeilenanzahl
+        svg += `<text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="${colMain}">${col.label}</text>`;
+        svg += `<text x="${cx}" y="${pad.top + plotH + 33}" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="${colMuted}">n = ${totalRows}</text>`;
+      });
 
-        // Berechnung der fehlenden Werte Statistiken
-        function calculateMissingStats() {
-            const total = initialData.length;
-            const result = [];
-            
-            ['alter', 'einkommen', 'berufserfahrung'].forEach(column => {
-                const missingCount = initialData.filter(row => row[column] === null).length;
-                const missingPercentage = (missingCount / total) * 100;
-                
-                result.push({
-                    name: column,
-                    kategorie: 'Fehlend',
-                    wert: missingPercentage
-                });
-                
-                result.push({
-                    name: column,
-                    kategorie: 'Vorhanden',
-                    wert: 100 - missingPercentage
-                });
-            });
-            
-            return result;
-        }
+      svg += '</svg>';
+      document.getElementById('chart-wrap').innerHTML = svg;
+    }
 
-        // Aktualisierung des Balkendiagramms
-        function updateBarChart() {
-            const margin = { top: 30, right: 80, bottom: 40, left: 60 };
-            const width = 700 - margin.left - margin.right;
-            const height = 300 - margin.top - margin.bottom;
+    function renderStatsTable() {
+      const tbody = document.querySelector('#statsTable tbody');
+      tbody.innerHTML = COLUMNS.map(col => {
+        const origVals = getValidValues(INITIAL_DATA, col.key);
+        const currVals = getValidValues(currentData, col.key);
 
-            d3.select("#barChart").selectAll("*").remove();
+        const mu0 = calcMean(origVals);
+        const mu1 = calcMean(currVals);
+        const sd0 = calcStd(origVals);
+        const sd1 = calcStd(currVals);
 
-            const svg = d3.select("#barChart")
-                .append("svg")
-                .attr("width", width + margin.left + margin.right)
-                .attr("height", height + margin.top + margin.bottom)
-                .append("g")
-                .attr("transform", `translate(${margin.left},${margin.top})`);
+        const muDiff = (mu0 !== null && mu1 !== null) ? mu1 - mu0 : 0;
+        const sdDiff = (sd0 !== null && sd1 !== null) ? sd1 - sd0 : 0;
 
-            const data = calculateMissingStats();
+        const muClass = Math.abs(muDiff) < 0.05 ? 'delta-zero' : 'delta-pos';
+        const sdClass = Math.abs(sdDiff) < 0.05 ? 'delta-zero' : (sdDiff < 0 ? 'delta-neg' : 'delta-pos');
 
-            const x0 = d3.scaleBand()
-                .domain([...new Set(data.map(d => d.name))])
-                .rangeRound([0, width])
-                .paddingInner(0.1);
+        const sdBadge = Math.abs(sdDiff) >= 0.05 && sd0
+          ? ` <span class="${sdClass}" style="font-size:0.74rem;">(${sdDiff > 0 ? '+' : ''}${Math.round((sdDiff / sd0) * 100)}%)</span>`
+          : '';
 
-            const x1 = d3.scaleBand()
-                .domain(['Fehlend', 'Vorhanden'])
-                .rangeRound([0, x0.bandwidth()])
-                .padding(0.05);
+        return `
+          <tr>
+            <td><strong>${col.label}</strong></td>
+            <td class="num">${formatNum(mu0, col.decimals)}</td>
+            <td class="num"><span class="${muClass}">${formatNum(mu1, col.decimals)}</span></td>
+            <td class="num">${formatNum(sd0, col.decimals)}</td>
+            <td class="num">${formatNum(sd1, col.decimals)}${sdBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-            const y = d3.scaleLinear()
-                .domain([0, 100])
-                .range([height, 0]);
+    function renderDataTable() {
+      document.getElementById('table-row-count').textContent = currentData.length;
+      const tbody = document.querySelector('#dataTable tbody');
+      tbody.innerHTML = currentData.map(row => {
+        const cells = COLUMNS.map(col => {
+          const val = row[col.key];
+          if (val === null) {
+            return `<td class="num"><span class="cell-null" title="Fehlender Wert">NULL</span></td>`;
+          }
+          const impLabel = row._imputed && row._imputed[col.key];
+          if (impLabel) {
+            const formatted = formatNum(val, col.decimals) + col.unit;
+            return `<td class="num"><span class="cell-imputed" title="Imputiert: ${impLabel} (${formatted})">${formatted}<span class="imp-tag">${impLabel}</span></span></td>`;
+          }
+          return `<td class="num">${formatNum(val, col.decimals)}${col.unit}</td>`;
+        }).join('');
+        return `<tr><td class="num">#${row.id}</td>${cells}</tr>`;
+      }).join('');
+    }
 
-            const color = d3.scaleOrdinal()
-                .domain(['Fehlend', 'Vorhanden'])
-                .range(['#ef4444', '#22c55e']);
+    function renderNote() {
+      const note = STRATEGY_NOTES[currentStrategy];
+      const el = document.getElementById('strategy-note');
+      el.className = 'strategy-note' + (note.warn ? ' warn' : '');
+      el.innerHTML = note.html;
+    }
 
-            svg.append("g")
-                .attr("transform", `translate(0,${height})`)
-                .call(d3.axisBottom(x0));
+    function applyStrategy(strategy) {
+      currentStrategy = strategy;
+      document.querySelectorAll('#strategy-btns .btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.strategy === strategy);
+      });
+      currentData = buildDataset(strategy);
+      renderNote();
+      renderKPIs();
+      renderChart();
+      renderStatsTable();
+      renderDataTable();
+    }
 
-            svg.append("g")
-                .call(d3.axisLeft(y)
-                    .ticks(10)
-                    .tickFormat(d => d + "%"));
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('missing_values_theme', theme); } catch (_) {}
+      renderChart();
+    }
 
-            svg.append("text")
-                .attr("transform", "rotate(-90)")
-                .attr("y", 0 - margin.left)
-                .attr("x", 0 - (height / 2))
-                .attr("dy", "1em")
-                .style("text-anchor", "middle")
-                .text("Anteil der Werte (%)");
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
 
-            const groups = svg.selectAll(".group")
-                .data([...new Set(data.map(d => d.name))])
-                .enter().append("g")
-                .attr("class", "group")
-                .attr("transform", d => `translate(${x0(d)},0)`);
-
-            groups.selectAll("rect")
-                .data(name => data.filter(d => d.name === name))
-                .enter().append("rect")
-                .attr("x", d => x1(d.kategorie))
-                .attr("y", d => y(d.wert))
-                .attr("width", x1.bandwidth())
-                .attr("height", d => height - y(d.wert))
-                .attr("fill", d => color(d.kategorie));
-
-            const legend = svg.append("g")
-                .attr("font-family", "sans-serif")
-                .attr("font-size", 10)
-                .attr("text-anchor", "start")
-                .selectAll("g")
-                .data(['Fehlend', 'Vorhanden'])
-                .enter().append("g")
-                .attr("transform", (d, i) => `translate(${width + 10},${i * 20})`);
-
-            legend.append("rect")
-                .attr("x", 0)
-                .attr("width", 19)
-                .attr("height", 19)
-                .attr("fill", color);
-
-            legend.append("text")
-                .attr("x", 24)
-                .attr("y", 9.5)
-                .attr("dy", "0.32em")
-                .text(d => d);
-        }
-
-        // Aktualisierung der Datentabelle
-        function updateTable() {
-            const tbody = document.querySelector('#dataTable tbody');
-            tbody.innerHTML = '';
-            
-            currentData.forEach(row => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${row.id}</td>
-                    <td>${row.alter?.toFixed(1) || 'NULL'}</td>
-                    <td>${row.einkommen?.toFixed(1) || 'NULL'}</td>
-                    <td>${row.berufserfahrung?.toFixed(1) || 'NULL'}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // Anwendung der ausgewählten Strategie
-        function applyStrategy(strategy) {
-            document.querySelectorAll('.button').forEach(btn => btn.classList.remove('active'));
-            document.querySelector(`button[onclick="applyStrategy('${strategy}')"]`).classList.add('active');
-
-            if (strategy === 'mean') {
-                const meanAge = calculateMean('alter');
-                const meanIncome = calculateMean('einkommen');
-                const meanExp = calculateMean('berufserfahrung');
-
-                currentData = initialData.map(row => ({
-                    ...row,
-                    alter: row.alter === null ? meanAge : row.alter,
-                    einkommen: row.einkommen === null ? meanIncome : row.einkommen,
-                    berufserfahrung: row.berufserfahrung === null ? meanExp : row.berufserfahrung
-                }));
-            } else if (strategy === 'remove') {
-                currentData = initialData.filter(row => 
-                    row.alter !== null && 
-                    row.einkommen !== null && 
-                    row.berufserfahrung !== null
-                );
-            } else {
-                currentData = [...initialData];
-            }
-
-            updateTable();
-            updateBarChart();
-        }
-
-        // Initiale Anzeige
-        updateTable();
-        updateBarChart();
-    </script>
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('missing_values_theme') || 'light'; } catch (_) {}
+      currentData = buildDataset('none');
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      applyStrategy('none');
+    })();
+  </script>
 </body>
 </html>

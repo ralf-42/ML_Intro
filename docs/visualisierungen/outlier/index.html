@@ -1,809 +1,832 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Outlier verstehen – Machine Learning Grundlagen</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-primary: #0f1419;
-            --bg-secondary: #1a2028;
-            --bg-card: #232b36;
-            --text-primary: #e8edf4;
-            --text-secondary: #8899aa;
-            --accent-blue: #4ecdc4;
-            --accent-orange: #ff6b6b;
-            --accent-purple: #a78bfa;
-            --grid-color: rgba(78, 205, 196, 0.08);
-            --line-normal: #4ecdc4;
-            --line-with-outlier: #ff6b6b;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outlier &amp; Hebelwirkung (Leverage) – ML Grundlagen</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --canvas-bg: #0b1120;
+      --canvas-grid: rgba(148, 163, 184, 0.14);
+      --canvas-axis: #475569;
+      --canvas-text: #94a3b8;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --canvas-bg: #f8fafc;
+      --canvas-grid: rgba(100, 116, 139, 0.16);
+      --canvas-axis: #94a3b8;
+      --canvas-text: #475569;
+    }
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
 
-        header {
-            text-align: center;
-            margin-bottom: 2rem;
-            animation: fadeInDown 0.8s ease-out;
-        }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
 
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-danger { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
 
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.02em;
-        }
+    main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-        }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .main-grid { grid-template-columns: 1fr; } }
 
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 1.5rem;
-            animation: fadeIn 1s ease-out 0.3s both;
-        }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 320px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    #scatter-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
 
-        .chart-section {
-            background: var(--bg-card);
-            border-radius: 20px;
-            padding: 1.5rem;
-            position: relative;
-            overflow: hidden;
-        }
+    .tooltip {
+      position: absolute;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .tooltip.visible { opacity: 1; }
 
-        .chart-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-        }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .leg-line { width: 20px; height: 3px; border-radius: 2px; }
+    .leg-res { width: 18px; border-top: 2px dashed var(--amber); }
 
-        .chart-container {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16/10;
-            background: var(--bg-secondary);
-            border-radius: 12px;
-            overflow: hidden;
-            cursor: crosshair;
-        }
+    .hint {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
 
-        #scatter-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
 
-        .chart-legend {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 1rem;
-            flex-wrap: wrap;
-        }
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      padding: 7px 10px;
+      border: none;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .mode-btn.active[data-mode="normal"] { background: var(--emerald); color: #ffffff; }
+    .mode-btn.active[data-mode="outlier"] { background: var(--rose); color: #ffffff; }
 
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
+    .action-stack { display: flex; flex-direction: column; gap: 7px; }
+    .action-stack .btn { width: 100%; text-align: center; padding: 8px 12px; }
 
-        .legend-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
+    .metrics-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .metrics-table th, .metrics-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .metrics-table th:first-child, .metrics-table td:first-child { text-align: left; }
+    .metrics-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .metrics-table td.mono { font-family: var(--font-mono); font-weight: 700; }
+    .col-clean { color: var(--emerald); }
+    .col-all { color: var(--rose); }
 
-        .legend-dot.normal { background: var(--accent-blue); }
-        .legend-dot.outlier { background: var(--accent-orange); }
-        .legend-line {
-            width: 24px;
-            height: 3px;
-            border-radius: 2px;
-        }
-        .legend-line.normal { background: var(--accent-blue); }
-        .legend-line.with-outlier { background: var(--accent-orange); opacity: 0.6; }
+    .impact-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .impact-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .impact-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .impact-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--amber), var(--rose));
+      transition: width 0.2s ease;
+    }
+    .impact-detail {
+      margin-top: 8px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .impact-detail strong { color: var(--text-main); }
 
-        .controls-section {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.25rem;
-        }
-
-        .card-title {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-            font-weight: 500;
-        }
-
-        .stat-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-        }
-
-        .stat-item {
-            background: var(--bg-secondary);
-            padding: 0.75rem;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .stat-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.25rem;
-            font-weight: 500;
-            color: var(--accent-blue);
-        }
-
-        .stat-value.warning {
-            color: var(--accent-orange);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-top: 0.25rem;
-        }
-
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .btn {
-            padding: 0.85rem 1rem;
-            border: none;
-            border-radius: 10px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-blue) 0%, #3db8b0 100%);
-            color: var(--bg-primary);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
-        }
-
-        .btn-secondary {
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255,255,255,0.05);
-            border-color: var(--accent-blue);
-        }
-
-        .btn-danger {
-            background: rgba(255, 107, 107, 0.15);
-            color: var(--accent-orange);
-            border: 1px solid rgba(255, 107, 107, 0.3);
-        }
-
-        .btn-danger:hover {
-            background: rgba(255, 107, 107, 0.25);
-        }
-
-        .mode-toggle {
-            display: flex;
-            background: var(--bg-secondary);
-            border-radius: 10px;
-            padding: 4px;
-            margin-bottom: 0.5rem;
-        }
-
-        .mode-btn {
-            flex: 1;
-            padding: 0.6rem;
-            border: none;
-            border-radius: 8px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: transparent;
-            color: var(--text-secondary);
-        }
-
-        .mode-btn.active {
-            background: var(--accent-blue);
-            color: var(--bg-primary);
-            font-weight: 500;
-        }
-
-        .info-box {
-            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1) 0%, rgba(167, 139, 250, 0.1) 100%);
-            border: 1px solid rgba(78, 205, 196, 0.2);
-            border-radius: 12px;
-            padding: 1rem;
-            font-size: 0.9rem;
-            line-height: 1.6;
-        }
-
-        .info-box strong {
-            color: var(--accent-blue);
-        }
-
-        .tooltip {
-            position: absolute;
-            background: var(--bg-card);
-            color: var(--text-primary);
-            padding: 0.5rem 0.75rem;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-family: 'JetBrains Mono', monospace;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.15s ease;
-            z-index: 100;
-            border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-
-        .tooltip.visible {
-            opacity: 1;
-        }
-
-        .impact-meter {
-            margin-top: 1rem;
-        }
-
-        .impact-bar-bg {
-            height: 8px;
-            background: var(--bg-secondary);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .impact-bar {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-orange));
-            border-radius: 4px;
-            transition: width 0.3s ease;
-        }
-
-        .impact-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-top: 0.35rem;
-        }
-
-        @media (max-width: 900px) {
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            h1 {
-                font-size: 1.8rem;
-            }
-            
-            .controls-section {
-                order: 2;
-            }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .hint-text {
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            margin-top: 0.75rem;
-            opacity: 0.8;
-        }
-    </style>
+    .info-box {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .info-box strong { color: var(--text-main); }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🎯 Outlier im Machine Learning</h1>
-            <p class="subtitle">Interaktiv verstehen, wie Ausreißer Modelle beeinflussen</p>
-        </header>
-
-        <div class="main-grid">
-            <div class="chart-section">
-                <div class="chart-container" id="chart-container">
-                    <canvas id="scatter-canvas"></canvas>
-                    <div class="tooltip" id="tooltip"></div>
-                </div>
-                <div class="chart-legend">
-                    <div class="legend-item">
-                        <div class="legend-dot normal"></div>
-                        <span>Normale Datenpunkte</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-dot outlier"></div>
-                        <span>Outlier</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-line normal"></div>
-                        <span>Regression (ohne Outlier)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-line with-outlier"></div>
-                        <span>Regression (mit Outlier)</span>
-                    </div>
-                </div>
-                <p class="hint-text">💡 Klicke auf das Diagramm, um Datenpunkte hinzuzufügen</p>
-            </div>
-
-            <div class="controls-section">
-                <div class="card">
-                    <div class="card-title">Modus wählen</div>
-                    <div class="mode-toggle">
-                        <button class="mode-btn active" data-mode="normal">Normal</button>
-                        <button class="mode-btn" data-mode="outlier">Outlier</button>
-                    </div>
-                    <div class="btn-group">
-                        <button class="btn btn-primary" id="btn-demo">
-                            ✨ Demo-Daten laden
-                        </button>
-                        <button class="btn btn-secondary" id="btn-random-outlier">
-                            🎲 Zufälligen Outlier
-                        </button>
-                        <button class="btn btn-danger" id="btn-clear">
-                            🗑️ Alles löschen
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">Statistik</div>
-                    <div class="stat-grid">
-                        <div class="stat-item">
-                            <div class="stat-value" id="stat-total">0</div>
-                            <div class="stat-label">Datenpunkte</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value warning" id="stat-outliers">0</div>
-                            <div class="stat-label">Outlier</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value" id="stat-r2-clean">–</div>
-                            <div class="stat-label">R² (ohne)</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value warning" id="stat-r2-all">–</div>
-                            <div class="stat-label">R² (mit)</div>
-                        </div>
-                    </div>
-                    <div class="impact-meter">
-                        <div class="impact-bar-bg">
-                            <div class="impact-bar" id="impact-bar" style="width: 0%"></div>
-                        </div>
-                        <div class="impact-label">
-                            <span>Kein Einfluss</span>
-                            <span>Starker Einfluss</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card info-box">
-                    <strong>Was sind Outlier?</strong><br>
-                    Ausreißer sind Datenpunkte, die stark vom allgemeinen Muster abweichen. 
-                    Sie können Modelle verfälschen – beobachte, wie sich die Regressionslinie 
-                    verschiebt, wenn du Outlier hinzufügst!
-                </div>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🎯 Outlier &amp; Hebelwirkung (Leverage)</h1>
+        <p>Wie einzelne Ausreißer eine lineare Regression kippen – interaktiv mit Drag &amp; Drop</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="btn-demo">✨ Demo-Daten</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten"><span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span></button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        // Canvas Setup
-        const canvas = document.getElementById('scatter-canvas');
-        const ctx = canvas.getContext('2d');
-        const container = document.getElementById('chart-container');
-        const tooltip = document.getElementById('tooltip');
+  <main>
+    <div class="main-grid">
+      <section class="card">
+        <div class="chart-wrap" id="chart-container">
+          <canvas id="scatter-canvas"></canvas>
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="leg-dot" style="background:var(--emerald);"></span>Normale Punkte (<span id="stat-normal">0</span>)</div>
+          <div class="legend-item"><span class="leg-dot" style="background:var(--rose);"></span>Outlier (<span id="stat-outliers">0</span>)</div>
+          <div class="legend-item"><span class="leg-line" style="background:var(--emerald);"></span>Regression ohne Outlier</div>
+          <div class="legend-item"><span class="leg-line" style="background:var(--rose);"></span>Regression mit Outlier</div>
+          <div class="legend-item"><span class="leg-res"></span>Residuum zum Trend</div>
+        </div>
+        <p class="hint">💡 <strong>Interaktion:</strong> Klicke ins Feld zum Hinzufügen. <strong>Ziehe jeden Punkt</strong> (Maus oder Touch), um den Hebelarm (Leverage) am linken/rechten Rand live zu erleben. <strong>Rechtsklick oder Doppelklick</strong> auf einen Punkt löscht ihn.</p>
+      </section>
 
-        // Data
-        let points = [];
-        let currentMode = 'normal';
+      <aside class="sidebar">
+        <section class="card">
+          <div class="card-title">Klick-Modus &amp; Aktionen</div>
+          <div class="mode-toggle">
+            <button class="mode-btn active" type="button" data-mode="normal">Normaler Punkt</button>
+            <button class="mode-btn" type="button" data-mode="outlier">Outlier</button>
+          </div>
+          <div class="action-stack">
+            <button class="btn" type="button" id="btn-leverage-outlier">📐 High-Leverage-Outlier setzen</button>
+            <button class="btn" type="button" id="btn-random-outlier">🎲 Zufälligen Outlier setzen</button>
+            <button class="btn btn-danger" type="button" id="btn-clear">🗑️ Alles löschen</button>
+          </div>
+        </section>
 
-        // Colors
-        const colors = {
-            normal: '#4ecdc4',
-            outlier: '#ff6b6b',
-            lineNormal: '#4ecdc4',
-            lineOutlier: 'rgba(255, 107, 107, 0.6)',
-            grid: 'rgba(78, 205, 196, 0.08)',
-            axis: 'rgba(136, 153, 170, 0.3)'
-        };
+        <section class="card">
+          <div class="card-title">Regressions-Vergleich (y = m·x + b)</div>
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Kennzahl</th>
+                <th class="col-clean">Ohne Outlier</th>
+                <th class="col-all">Mit Outlier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Steigung <strong>m</strong></td>
+                <td class="mono col-clean" id="m-clean">–</td>
+                <td class="mono col-all" id="m-all">–</td>
+              </tr>
+              <tr>
+                <td>Achsenabschnitt <strong>b</strong></td>
+                <td class="mono col-clean" id="b-clean">–</td>
+                <td class="mono col-all" id="b-all">–</td>
+              </tr>
+              <tr>
+                <td>Bestimmtheitsmaß <strong>R²</strong></td>
+                <td class="mono col-clean" id="r2-clean">–</td>
+                <td class="mono col-all" id="r2-all">–</td>
+              </tr>
+              <tr>
+                <td>Fehler <strong>MSE</strong></td>
+                <td class="mono col-clean" id="mse-clean">–</td>
+                <td class="mono col-all" id="mse-all">–</td>
+              </tr>
+            </tbody>
+          </table>
 
-        // Resize canvas
-        function resizeCanvas() {
-            const rect = container.getBoundingClientRect();
-            canvas.width = rect.width * window.devicePixelRatio;
-            canvas.height = rect.height * window.devicePixelRatio;
-            canvas.style.width = rect.width + 'px';
-            canvas.style.height = rect.height + 'px';
-            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-            draw();
+          <div class="impact-box">
+            <div class="impact-head">
+              <span>Kipp-Einfluss auf das Modell</span>
+              <span id="impact-pct">0 %</span>
+            </div>
+            <div class="impact-track">
+              <div class="impact-fill" id="impact-bar" style="width:0%;"></div>
+            </div>
+            <div class="impact-detail" id="impact-detail">Füge einen Outlier hinzu oder ziehe ihn an den Rand, um den Einfluss zu sehen.</div>
+          </div>
+        </section>
+
+        <div class="info-box">
+          <strong>Warum kippt die Gerade am Rand stärker?</strong><br>
+          Die Kleinste-Quadrate-Methode (OLS) minimiert <em>quadrierte</em> Residuen. Ein Ausreißer weit entfernt vom X-Mittelwert besitzt eine hohe <strong>Hebelwirkung (Leverage)</strong> und zieht die Regressionsgerade wie einen Hebel zu sich.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('scatter-canvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('chart-container');
+    const tooltip = document.getElementById('tooltip');
+
+    const PAD = { left: 48, right: 22, top: 20, bottom: 38 };
+
+    let points = [];
+    let currentMode = 'normal';
+    let dragIndex = -1;
+    let hoverIndex = -1;
+    let didDrag = false;
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        bg: s.getPropertyValue('--canvas-bg').trim(),
+        grid: s.getPropertyValue('--canvas-grid').trim(),
+        axis: s.getPropertyValue('--canvas-axis').trim(),
+        text: s.getPropertyValue('--canvas-text').trim(),
+        textMain: s.getPropertyValue('--text-main').trim(),
+        normal: s.getPropertyValue('--emerald').trim(),
+        outlier: s.getPropertyValue('--rose').trim(),
+        residual: s.getPropertyValue('--amber').trim()
+      };
+    }
+
+    function getPlotBox() {
+      const rect = container.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      const plotW = Math.max(80, width - PAD.left - PAD.right);
+      const plotH = Math.max(80, height - PAD.top - PAD.bottom);
+      return { width, height, plotW, plotH };
+    }
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function toCanvas(x, y) {
+      const { height, plotW, plotH } = getPlotBox();
+      return {
+        cx: PAD.left + (x / 100) * plotW,
+        cy: height - PAD.bottom - (y / 100) * plotH
+      };
+    }
+
+    function toData(cx, cy) {
+      const { height, plotW, plotH } = getPlotBox();
+      return {
+        x: ((cx - PAD.left) / plotW) * 100,
+        y: ((height - PAD.bottom - cy) / plotH) * 100
+      };
+    }
+
+    function linearRegression(pts) {
+      if (pts.length < 2) return null;
+      const n = pts.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+      for (const p of pts) {
+        sumX += p.x;
+        sumY += p.y;
+        sumXY += p.x * p.y;
+        sumX2 += p.x * p.x;
+      }
+      const denominator = n * sumX2 - sumX * sumX;
+      if (Math.abs(denominator) < 1e-10) return null;
+
+      const slope = (n * sumXY - sumX * sumY) / denominator;
+      const intercept = (sumY - slope * sumX) / n;
+
+      const yMean = sumY / n;
+      let ssTot = 0, ssRes = 0;
+      for (const p of pts) {
+        const pred = slope * p.x + intercept;
+        ssTot += (p.y - yMean) ** 2;
+        ssRes += (p.y - pred) ** 2;
+      }
+      const r2 = ssTot === 0 ? 1 : 1 - ssRes / ssTot;
+      const mse = ssRes / n;
+      return { slope, intercept, r2, mse, xMean: sumX / n };
+    }
+
+    function drawRegressionLine(reg, color, width, dashed) {
+      const { plotW, plotH } = getPlotBox();
+      const start = toCanvas(0, reg.intercept);
+      const end = toCanvas(100, reg.slope * 100 + reg.intercept);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD.left, PAD.top, plotW, plotH);
+      ctx.clip();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dashed ? [7, 5] : []);
+      ctx.beginPath();
+      ctx.moveTo(start.cx, start.cy);
+      ctx.lineTo(end.cx, end.cy);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const c = getThemeColors();
+      const { width, height, plotW, plotH } = getPlotBox();
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, width, height);
+
+      // Gitter & numerische Ticks (0, 20, 40, 60, 80, 100)
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const val = i * 20;
+        const x = PAD.left + (val / 100) * plotW;
+        const y = height - PAD.bottom - (val / 100) * plotH;
+
+        ctx.beginPath();
+        ctx.moveTo(x, PAD.top);
+        ctx.lineTo(x, height - PAD.bottom);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(PAD.left, y);
+        ctx.lineTo(PAD.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(val), x, height - PAD.bottom + 16);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(String(val), PAD.left - 8, y + 4);
+      }
+
+      // Achsen
+      ctx.strokeStyle = c.axis;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(PAD.left, PAD.top);
+      ctx.lineTo(PAD.left, height - PAD.bottom);
+      ctx.lineTo(PAD.left + plotW, height - PAD.bottom);
+      ctx.stroke();
+
+      // Achsenbeschriftungen
+      ctx.fillStyle = c.text;
+      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Feature X', PAD.left + plotW / 2, height - 6);
+
+      ctx.save();
+      ctx.translate(14, PAD.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Target Y', 0, 0);
+      ctx.restore();
+
+      const normalPoints = points.filter(p => !p.isOutlier);
+      const regClean = linearRegression(normalPoints);
+      const hasOutliers = points.some(p => p.isOutlier);
+      const regAll = linearRegression(points);
+
+      // Residuen-Linien für Outlier (Abstand zur sauberen Trendgeraden)
+      if (regClean && hasOutliers) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD.left, PAD.top, plotW, plotH);
+        ctx.clip();
+        ctx.strokeStyle = c.residual;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 4]);
+        for (const p of points) {
+          if (!p.isOutlier) continue;
+          const predY = regClean.slope * p.x + regClean.intercept;
+          const pPos = toCanvas(p.x, p.y);
+          const tPos = toCanvas(p.x, predY);
+          ctx.beginPath();
+          ctx.moveTo(pPos.cx, pPos.cy);
+          ctx.lineTo(tPos.cx, tPos.cy);
+          ctx.stroke();
         }
+        ctx.restore();
+      }
 
-        // Linear Regression
-        function linearRegression(pts) {
-            if (pts.length < 2) return null;
-            
-            const n = pts.length;
-            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
-            
-            for (const p of pts) {
-                sumX += p.x;
-                sumY += p.y;
-                sumXY += p.x * p.y;
-                sumX2 += p.x * p.x;
-                sumY2 += p.y * p.y;
-            }
-            
-            const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
-            const intercept = (sumY - slope * sumX) / n;
-            
-            // R² calculation
-            const yMean = sumY / n;
-            let ssTot = 0, ssRes = 0;
-            for (const p of pts) {
-                ssTot += (p.y - yMean) ** 2;
-                ssRes += (p.y - (slope * p.x + intercept)) ** 2;
-            }
-            const r2 = ssTot === 0 ? 1 : 1 - ssRes / ssTot;
-            
-            return { slope, intercept, r2 };
+      // Regressionsgeraden (sauber geclippt)
+      if (regClean) {
+        drawRegressionLine(regClean, c.normal, 2.8, false);
+      }
+      if (regAll && hasOutliers) {
+        drawRegressionLine(regAll, c.outlier, 2.8, false);
+      }
+
+      // Punkte zeichnen
+      points.forEach((p, idx) => {
+        const { cx, cy } = toCanvas(p.x, p.y);
+        const active = idx === dragIndex || idx === hoverIndex;
+        const r = p.isOutlier ? (active ? 10 : 8.5) : (active ? 8 : 6.5);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = p.isOutlier ? c.outlier : c.normal;
+        ctx.fill();
+
+        if (p.isOutlier || active) {
+          ctx.strokeStyle = active ? c.textMain : c.bg;
+          ctx.lineWidth = 2;
+          ctx.stroke();
         }
+      });
 
-        // Coordinate conversion
-        function toCanvas(x, y) {
-            const rect = container.getBoundingClientRect();
-            const padding = 40;
-            return {
-                cx: padding + (x / 100) * (rect.width - 2 * padding),
-                cy: rect.height - padding - (y / 100) * (rect.height - 2 * padding)
-            };
+      updateStats(regClean, regAll, normalPoints.length, points.length - normalPoints.length);
+    }
+
+    function updateStats(regClean, regAll, nNormal, nOutliers) {
+      document.getElementById('stat-normal').textContent = nNormal;
+      document.getElementById('stat-outliers').textContent = nOutliers;
+
+      document.getElementById('m-clean').textContent = regClean ? regClean.slope.toFixed(3) : '–';
+      document.getElementById('b-clean').textContent = regClean ? regClean.intercept.toFixed(1) : '–';
+      document.getElementById('r2-clean').textContent = regClean ? regClean.r2.toFixed(3) : '–';
+      document.getElementById('mse-clean').textContent = regClean ? regClean.mse.toFixed(1) : '–';
+
+      const showAll = regAll && nOutliers > 0;
+      document.getElementById('m-all').textContent = showAll ? regAll.slope.toFixed(3) : (regClean ? regClean.slope.toFixed(3) : '–');
+      document.getElementById('b-all').textContent = showAll ? regAll.intercept.toFixed(1) : (regClean ? regClean.intercept.toFixed(1) : '–');
+      document.getElementById('r2-all').textContent = showAll ? regAll.r2.toFixed(3) : (regClean ? regClean.r2.toFixed(3) : '–');
+      document.getElementById('mse-all').textContent = showAll ? regAll.mse.toFixed(1) : (regClean ? regClean.mse.toFixed(1) : '–');
+
+      const bar = document.getElementById('impact-bar');
+      const pctEl = document.getElementById('impact-pct');
+      const detailEl = document.getElementById('impact-detail');
+
+      if (regClean && regAll && nOutliers > 0) {
+        const slopeDelta = regAll.slope - regClean.slope;
+        const r2Drop = Math.max(0, regClean.r2 - regAll.r2);
+        const mseFactor = regClean.mse > 0.01 ? (regAll.mse / regClean.mse) : 1;
+
+        const impactScore = Math.min(100, Math.round((Math.abs(slopeDelta) * 85) + (r2Drop * 120)));
+        bar.style.width = impactScore + '%';
+        pctEl.textContent = impactScore + ' %';
+
+        const outliers = points.filter(p => p.isOutlier);
+        const maxDistX = Math.max(...outliers.map(p => Math.abs(p.x - regClean.xMean)));
+        const leverageTag = maxDistX > 28
+          ? '<strong>Hohe Hebelwirkung (High Leverage)</strong> durch großen X-Abstand vom Zentrum!'
+          : 'Geringerer Hebelarm (nahe am X-Zentrum) – ziehe den Outlier an den Rand!';
+
+        detailEl.innerHTML =
+          `Steigung Δm: <strong>${slopeDelta >= 0 ? '+' : ''}${slopeDelta.toFixed(3)}</strong> · ` +
+          `MSE-Faktor: <strong>${mseFactor.toFixed(1)}×</strong><br>${leverageTag}`;
+      } else {
+        bar.style.width = '0%';
+        pctEl.textContent = '0 %';
+        detailEl.textContent = 'Füge einen Outlier hinzu oder ziehe ihn an den Rand, um den Einfluss zu sehen.';
+      }
+    }
+
+    function findPointAt(cx, cy) {
+      let best = -1;
+      let bestDist = 14;
+      for (let i = points.length - 1; i >= 0; i--) {
+        const pos = toCanvas(points[i].x, points[i].y);
+        const d = Math.hypot(cx - pos.cx, cy - pos.cy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
         }
+      }
+      return best;
+    }
 
-        function toData(cx, cy) {
-            const rect = container.getBoundingClientRect();
-            const padding = 40;
-            return {
-                x: ((cx - padding) / (rect.width - 2 * padding)) * 100,
-                y: ((rect.height - padding - cy) / (rect.height - 2 * padding)) * 100
-            };
+    function getPointerPos(e) {
+      const rect = container.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function updateTooltip(idx, px, py) {
+      if (idx === -1) {
+        tooltip.classList.remove('visible');
+        return;
+      }
+      const p = points[idx];
+      const regClean = linearRegression(points.filter(pt => !pt.isOutlier));
+      let extra = '';
+      if (regClean) {
+        const res = p.y - (regClean.slope * p.x + regClean.intercept);
+        extra = ` · Res: ${res >= 0 ? '+' : ''}${res.toFixed(1)}`;
+      }
+      tooltip.textContent = `${p.isOutlier ? 'Outlier' : 'Punkt'} (${p.x.toFixed(1)}, ${p.y.toFixed(1)})${extra}`;
+      const rect = container.getBoundingClientRect();
+      const left = Math.min(rect.width - 200, Math.max(8, px + 14));
+      const top = Math.max(8, py - 32);
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+      tooltip.classList.add('visible');
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) return;
+      const pos = getPointerPos(e);
+      const idx = findPointAt(pos.x, pos.y);
+      didDrag = false;
+      if (idx !== -1) {
+        dragIndex = idx;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        updateTooltip(idx, pos.x, pos.y);
+      } else {
+        const data = toData(pos.x, pos.y);
+        if (data.x >= 0 && data.x <= 100 && data.y >= 0 && data.y <= 100) {
+          points.push({ x: data.x, y: data.y, isOutlier: currentMode === 'outlier' });
+          draw();
         }
+      }
+    });
 
-        // Draw
-        function draw() {
-            const rect = container.getBoundingClientRect();
-            ctx.clearRect(0, 0, rect.width, rect.height);
-
-            const padding = 40;
-            const w = rect.width - 2 * padding;
-            const h = rect.height - 2 * padding;
-
-            // Grid
-            ctx.strokeStyle = colors.grid;
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= 10; i++) {
-                const x = padding + (i / 10) * w;
-                const y = padding + (i / 10) * h;
-                
-                ctx.beginPath();
-                ctx.moveTo(x, padding);
-                ctx.lineTo(x, rect.height - padding);
-                ctx.stroke();
-                
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(rect.width - padding, y);
-                ctx.stroke();
-            }
-
-            // Axes
-            ctx.strokeStyle = colors.axis;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(padding, rect.height - padding);
-            ctx.lineTo(rect.width - padding, rect.height - padding);
-            ctx.moveTo(padding, padding);
-            ctx.lineTo(padding, rect.height - padding);
-            ctx.stroke();
-
-            // Axis labels
-            ctx.fillStyle = 'rgba(136, 153, 170, 0.6)';
-            ctx.font = '12px "DM Sans"';
-            ctx.textAlign = 'center';
-            ctx.fillText('Feature X', rect.width / 2, rect.height - 10);
-            
-            ctx.save();
-            ctx.translate(15, rect.height / 2);
-            ctx.rotate(-Math.PI / 2);
-            ctx.fillText('Target Y', 0, 0);
-            ctx.restore();
-
-            // Regression lines
-            const normalPoints = points.filter(p => !p.isOutlier);
-            const allPoints = points;
-
-            if (normalPoints.length >= 2) {
-                const regNormal = linearRegression(normalPoints);
-                if (regNormal) {
-                    drawRegressionLine(regNormal, colors.lineNormal, 3, rect);
-                }
-            }
-
-            if (allPoints.length >= 2 && allPoints.some(p => p.isOutlier)) {
-                const regAll = linearRegression(allPoints);
-                if (regAll) {
-                    drawRegressionLine(regAll, colors.lineOutlier, 3, rect);
-                }
-            }
-
-            // Points
-            for (const point of points) {
-                const { cx, cy } = toCanvas(point.x, point.y);
-                
-                // Glow effect
-                const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, 20);
-                const color = point.isOutlier ? colors.outlier : colors.normal;
-                gradient.addColorStop(0, color + '40');
-                gradient.addColorStop(1, 'transparent');
-                ctx.fillStyle = gradient;
-                ctx.beginPath();
-                ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Point
-                ctx.fillStyle = color;
-                ctx.beginPath();
-                ctx.arc(cx, cy, point.isOutlier ? 10 : 8, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Border for outliers
-                if (point.isOutlier) {
-                    ctx.strokeStyle = '#fff';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                }
-            }
-
-            updateStats();
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(e);
+      if (dragIndex !== -1) {
+        didDrag = true;
+        const data = toData(pos.x, pos.y);
+        points[dragIndex].x = Math.max(0, Math.min(100, data.x));
+        points[dragIndex].y = Math.max(0, Math.min(100, data.y));
+        updateTooltip(dragIndex, pos.x, pos.y);
+        draw();
+      } else {
+        const idx = findPointAt(pos.x, pos.y);
+        if (idx !== hoverIndex) {
+          hoverIndex = idx;
+          canvas.style.cursor = idx !== -1 ? 'grab' : 'crosshair';
+          draw();
         }
+        updateTooltip(idx, pos.x, pos.y);
+      }
+    });
 
-        function drawRegressionLine(reg, color, width, rect) {
-            const padding = 40;
-            const start = toCanvas(0, reg.intercept);
-            const end = toCanvas(100, reg.slope * 100 + reg.intercept);
-            
-            ctx.strokeStyle = color;
-            ctx.lineWidth = width;
-            ctx.setLineDash([]);
-            
-            ctx.beginPath();
-            ctx.moveTo(Math.max(padding, start.cx), Math.min(rect.height - padding, Math.max(padding, start.cy)));
-            ctx.lineTo(Math.min(rect.width - padding, end.cx), Math.min(rect.height - padding, Math.max(padding, end.cy)));
-            ctx.stroke();
-        }
+    function endDrag(e) {
+      if (dragIndex !== -1) {
+        dragIndex = -1;
+        canvas.style.cursor = hoverIndex !== -1 ? 'grab' : 'crosshair';
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerleave', () => {
+      if (dragIndex === -1) {
+        hoverIndex = -1;
+        tooltip.classList.remove('visible');
+        draw();
+      }
+    });
 
-        // Update statistics
-        function updateStats() {
-            const total = points.length;
-            const outliers = points.filter(p => p.isOutlier).length;
-            const normalPoints = points.filter(p => !p.isOutlier);
+    function deletePointAt(e) {
+      const pos = getPointerPos(e);
+      const idx = findPointAt(pos.x, pos.y);
+      if (idx !== -1) {
+        points.splice(idx, 1);
+        hoverIndex = -1;
+        tooltip.classList.remove('visible');
+        draw();
+      }
+    }
+    canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); deletePointAt(e); });
+    canvas.addEventListener('dblclick', (e) => { deletePointAt(e); });
 
-            document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-outliers').textContent = outliers;
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+      });
+    });
 
-            if (normalPoints.length >= 2) {
-                const regClean = linearRegression(normalPoints);
-                document.getElementById('stat-r2-clean').textContent = regClean.r2.toFixed(3);
-            } else {
-                document.getElementById('stat-r2-clean').textContent = '–';
-            }
+    function loadDemoData() {
+      points = [];
+      for (let i = 0; i < 18; i++) {
+        const x = 12 + (i / 17) * 66 + (Math.random() - 0.5) * 4;
+        const y = 0.78 * x + 12 + (Math.random() - 0.5) * 10;
+        points.push({ x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)), isOutlier: false });
+      }
+      draw();
+    }
 
-            if (points.length >= 2) {
-                const regAll = linearRegression(points);
-                document.getElementById('stat-r2-all').textContent = regAll.r2.toFixed(3);
-                
-                // Impact calculation
-                if (normalPoints.length >= 2 && outliers > 0) {
-                    const regClean = linearRegression(normalPoints);
-                    const diff = Math.abs(regClean.r2 - regAll.r2);
-                    const impact = Math.min(100, diff * 500);
-                    document.getElementById('impact-bar').style.width = impact + '%';
-                } else {
-                    document.getElementById('impact-bar').style.width = '0%';
-                }
-            } else {
-                document.getElementById('stat-r2-all').textContent = '–';
-                document.getElementById('impact-bar').style.width = '0%';
-            }
-        }
+    document.getElementById('btn-demo').addEventListener('click', loadDemoData);
 
-        // Event Handlers
-        canvas.addEventListener('click', (e) => {
-            const rect = container.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const data = toData(x, y);
-            
-            if (data.x >= 0 && data.x <= 100 && data.y >= 0 && data.y <= 100) {
-                points.push({
-                    x: data.x,
-                    y: data.y,
-                    isOutlier: currentMode === 'outlier'
-                });
-                draw();
-            }
-        });
+    document.getElementById('btn-leverage-outlier').addEventListener('click', () => {
+      if (points.filter(p => !p.isOutlier).length < 2) loadDemoData();
+      points.push({ x: 93, y: 12, isOutlier: true });
+      draw();
+    });
 
-        canvas.addEventListener('mousemove', (e) => {
-            const rect = container.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            let hoveredPoint = null;
-            for (const point of points) {
-                const { cx, cy } = toCanvas(point.x, point.y);
-                const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
-                if (dist < 15) {
-                    hoveredPoint = point;
-                    break;
-                }
-            }
-            
-            if (hoveredPoint) {
-                tooltip.textContent = `(${hoveredPoint.x.toFixed(1)}, ${hoveredPoint.y.toFixed(1)})`;
-                tooltip.style.left = (e.clientX - rect.left + 15) + 'px';
-                tooltip.style.top = (e.clientY - rect.top - 30) + 'px';
-                tooltip.classList.add('visible');
-            } else {
-                tooltip.classList.remove('visible');
-            }
-        });
+    document.getElementById('btn-random-outlier').addEventListener('click', () => {
+      if (points.filter(p => !p.isOutlier).length < 2) loadDemoData();
+      const reg = linearRegression(points.filter(p => !p.isOutlier));
+      const x = 18 + Math.random() * 72;
+      const expected = reg ? reg.slope * x + reg.intercept : 50;
+      const dir = expected > 50 ? -1 : 1;
+      const y = Math.max(5, Math.min(95, expected + dir * (35 + Math.random() * 18)));
+      points.push({ x, y, isOutlier: true });
+      draw();
+    });
 
-        // Mode toggle
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentMode = btn.dataset.mode;
-            });
-        });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      points = [];
+      hoverIndex = -1;
+      tooltip.classList.remove('visible');
+      draw();
+    });
 
-        // Demo data
-        document.getElementById('btn-demo').addEventListener('click', () => {
-            points = [];
-            
-            // Generate correlated data
-            for (let i = 0; i < 20; i++) {
-                const x = 10 + Math.random() * 70;
-                const y = 0.8 * x + 10 + (Math.random() - 0.5) * 15;
-                points.push({ x, y: Math.max(5, Math.min(95, y)), isOutlier: false });
-            }
-            
-            draw();
-        });
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('outlier_theme', theme); } catch (_) {}
+      draw();
+    }
 
-        // Random outlier
-        document.getElementById('btn-random-outlier').addEventListener('click', () => {
-            // Generate an outlier far from the trend
-            const normalPoints = points.filter(p => !p.isOutlier);
-            if (normalPoints.length < 2) {
-                // Add some demo data first
-                document.getElementById('btn-demo').click();
-            }
-            
-            const reg = linearRegression(points.filter(p => !p.isOutlier));
-            if (reg) {
-                const x = 20 + Math.random() * 60;
-                const expectedY = reg.slope * x + reg.intercept;
-                const outlierY = expectedY + (Math.random() > 0.5 ? 1 : -1) * (30 + Math.random() * 20);
-                points.push({ 
-                    x, 
-                    y: Math.max(5, Math.min(95, outlierY)), 
-                    isOutlier: true 
-                });
-            } else {
-                points.push({ 
-                    x: Math.random() * 80 + 10, 
-                    y: Math.random() * 30 + 60, 
-                    isOutlier: true 
-                });
-            }
-            
-            draw();
-        });
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
 
-        // Clear
-        document.getElementById('btn-clear').addEventListener('click', () => {
-            points = [];
-            draw();
-        });
+    window.addEventListener('resize', resizeCanvas);
 
-        // Initialize
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-        
-        // Initial demo
-        setTimeout(() => {
-            document.getElementById('btn-demo').click();
-        }, 500);
-    </script>
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('outlier_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      resizeCanvas();
+      loadDemoData();
+    })();
+  </script>
 </body>
 </html>

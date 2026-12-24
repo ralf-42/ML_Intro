@@ -1,66 +1,845 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>Neuronales Netzwerk Visualisierung</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
-    <script src="sketch.js"></script>
-    <link rel="stylesheet" type="text/css" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regularisierung – L1 (Lasso), L2 (Ridge) &amp; Elastic Net</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --canvas-bg: #070b14;
+      --edge-pos: #10b981;
+      --edge-neg: #f43f5e;
+      --edge-zero: #475569;
+      --edge-hover: #f59e0b;
+      --node-in: #6366f1;
+      --node-hid: #0ea5e9;
+      --node-out: #a855f7;
+      --node-ring: #0f172a;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+      --canvas-bg: #fcfdff;
+      --edge-pos: #059669;
+      --edge-neg: #e11d48;
+      --edge-zero: #94a3b8;
+      --edge-hover: #d97706;
+      --node-in: #4f46e5;
+      --node-hid: #0284c7;
+      --node-out: #9333ea;
+      --node-ring: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 310px;
+      max-height: 500px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    #netCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .tooltip {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+    .tooltip.visible { opacity: 1; }
+
+    .visual-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .vleg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .vleg-line { width: 22px; height: 3px; border-radius: 2px; }
+    .vleg-line.dashed {
+      height: 0;
+      border-top: 2px dashed var(--edge-zero);
+    }
+
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .mode-tabs .btn { padding: 7px 6px; font-size: 0.74rem; text-align: center; }
+
+    .slider-block { display: flex; flex-direction: column; gap: 12px; }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+    .alpha-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .metric-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .metric-box.full { grid-column: 1 / -1; }
+    .metric-label { font-size: 0.7rem; color: var(--text-muted); }
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .metric-sub { font-family: var(--font-mono); font-size: 0.69rem; color: var(--text-muted); }
+
+    .formula-box {
+      margin-top: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-main);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .compare-card.active-mode {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 1px var(--indigo-soft);
+    }
+    .compare-card h3 { font-size: 0.86rem; font-weight: 800; margin-bottom: 4px; }
+    .compare-card .penalty {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--indigo);
+      margin-bottom: 6px;
+    }
+    .compare-card ul {
+      padding-left: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .note-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+    .note-box strong { color: var(--amber); }
+  </style>
 </head>
 <body>
-    <div id="container">
-        <h1>Regularisierungsmethoden im Vergleich</h1>
-        <div id="canvas-container"></div>
-        <div id="controls">
-            <div id="tabs">
-                <button class="tab-btn active" onclick="setRegMode('separate')">L1 & L2 separat</button>
-                <button class="tab-btn" onclick="setRegMode('elastic')">Elastic Net</button>
-            </div>
-            
-            <div id="separate-controls" class="control-panel">
-                <div class="slider-container">
-                    <label>L1-Regularisierung (λ₁): <span id="l1-value">0.00</span></label>
-                    <input type="range" id="l1-slider" min="0" max="1" step="0.05" value="0">
-                </div>
-                <div class="slider-container">
-                    <label>L2-Regularisierung (λ₂): <span id="l2-value">0.00</span></label>
-                    <input type="range" id="l2-slider" min="0" max="2" step="0.1" value="0">
-                </div>
-            </div>
-            
-            <div id="elastic-controls" class="control-panel" style="display: none;">
-                <div class="slider-container">
-                    <label>Regularisierungsstärke (λ): <span id="elastic-value">0.00</span></label>
-                    <input type="range" id="elastic-slider" min="0" max="2" step="0.1" value="0">
-                </div>
-                <div class="slider-container">
-                    <label>Mischungsverhältnis (α): <span id="alpha-value">0.50</span></label>
-                    <div class="alpha-slider-container">
-                        <span class="label-small">L2</span>
-                        <input type="range" id="alpha-slider" min="0" max="1" step="0.05" value="0.5">
-                        <span class="label-small">L1</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="legend">
-            <div class="legend-section">
-                <h3>L1-Regularisierung</h3>
-                <ul>
-                    <li>Setzt schwache Verbindungen auf exakt 0 (gestrichelte Linien)</li>
-                    <li>Erzeugt ein sparse Netzwerk</li>
-                    <li>Feature-Selektion</li>
-                </ul>
-            </div>
-            <div class="legend-section">
-                <h3>L2-Regularisierung</h3>
-                <ul>
-                    <li>Reduziert alle Gewichte proportional</li>
-                    <li>Behält Verbindungsmuster bei</li>
-                    <li>Verhindert extreme Gewichte</li>
-                </ul>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>⚖️ Regularisierung – L1 (Lasso), L2 (Ridge) &amp; Elastic Net</h1>
+        <p>Wie Strafterme die 20 Verbindungsgewichte eines 3–4–2-Netzes schrumpfen oder exakt auf 0 setzen</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnReset" type="button">↺ Regler zurücksetzen</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
+
+  <main>
+    <div class="top-grid">
+      <section class="card">
+        <div class="section-title">Netzwerk-Architektur: Input (3) → Hidden (4) → Output (2) · 20 Gewichte</div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="netCanvas"></canvas>
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+        <div class="visual-legend">
+          <span class="vleg-item"><span class="vleg-line" style="background: var(--edge-pos);"></span> Positives Gewicht (w &gt; 0)</span>
+          <span class="vleg-item"><span class="vleg-line" style="background: var(--edge-neg);"></span> Negatives Gewicht (w &lt; 0)</span>
+          <span class="vleg-item"><span class="vleg-line dashed"></span> Auf 0 geschrumpft (Sparsity)</span>
+          <span class="vleg-item">Dicke &amp; Deckkraft = |w| · Mauszeiger über Verbindung = exakter Wert</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card">
+          <div class="section-title">Regularisierungsmodus</div>
+          <div class="mode-tabs">
+            <button class="btn active" data-mode="l1" type="button">L1 (Lasso)</button>
+            <button class="btn" data-mode="l2" type="button">L2 (Ridge)</button>
+            <button class="btn" data-mode="elastic" type="button">Elastic Net</button>
+          </div>
+
+          <div id="ctrl-l1" class="slider-block">
+            <div class="slider-item">
+              <label for="l1-slider">L1-Stärke λ₁ <span class="slider-val" id="l1-val">0,00</span></label>
+              <input type="range" id="l1-slider" min="0" max="1" step="0.02" value="0">
+            </div>
+          </div>
+
+          <div id="ctrl-l2" class="slider-block" style="display: none;">
+            <div class="slider-item">
+              <label for="l2-slider">L2-Stärke λ₂ <span class="slider-val" id="l2-val">0,00</span></label>
+              <input type="range" id="l2-slider" min="0" max="3" step="0.05" value="0">
+            </div>
+          </div>
+
+          <div id="ctrl-elastic" class="slider-block" style="display: none;">
+            <div class="slider-item">
+              <label for="el-slider">Gesamtstärke λ <span class="slider-val" id="el-val">0,00</span></label>
+              <input type="range" id="el-slider" min="0" max="2" step="0.05" value="0">
+            </div>
+            <div class="slider-item">
+              <label for="alpha-slider">Mischungsverhältnis α <span class="slider-val" id="alpha-val">0,50</span></label>
+              <input type="range" id="alpha-slider" min="0" max="1" step="0.05" value="0.5">
+              <div class="alpha-ends">
+                <span>0,0 = reines L2</span>
+                <span>1,0 = reines L1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula-box" id="formulaBox">w' = sign(w) · max(0, |w| − λ₁)</div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">Live-Kennzahlen (alle 20 Gewichte)</div>
+          <div class="metrics-grid">
+            <div class="metric-box full">
+              <div class="metric-label">Aktive Gewichte / Sparsity</div>
+              <div class="metric-value" id="activeCount">20 / 20</div>
+              <div class="metric-sub" id="sparsityLabel">Sparsity: 0 % (0 Verbindungen auf 0)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">L1-Norm (∑|wᵢ|)</div>
+              <div class="metric-value" id="l1Norm">–</div>
+              <div class="metric-sub" id="l1Base">Basis: –</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">L2-Norm (√∑wᵢ²)</div>
+              <div class="metric-value" id="l2Norm">–</div>
+              <div class="metric-sub" id="l2Base">Basis: –</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card">
+      <div class="section-title">Vergleich der drei Regularisierungsmethoden</div>
+      <div class="compare-grid">
+        <div class="compare-card active-mode" id="card-l1">
+          <h3>L1 (Lasso)</h3>
+          <div class="penalty">Strafterm: λ₁ · ∑ |wᵢ|</div>
+          <ul>
+            <li>Schrumpft Gewichte konstant Richtung 0 (Soft-Thresholding).</li>
+            <li>Setzt schwache Verbindungen <strong>exakt auf 0</strong> → spärliches (sparse) Netz.</li>
+            <li>Wirkt als automatische Feature- und Strukturselektion.</li>
+          </ul>
+        </div>
+        <div class="compare-card" id="card-l2">
+          <h3>L2 (Ridge / Weight Decay)</h3>
+          <div class="penalty">Strafterm: λ₂ · ∑ wᵢ²</div>
+          <ul>
+            <li>Dämpft alle Gewichte proportional zum Betrag: w / (1 + λ₂).</li>
+            <li>Verhindert extrem große Gewichte, setzt sie aber praktisch <strong>nie exakt auf 0</strong>.</li>
+            <li>Stabilisiert korrelierte Eingangsmerkmale.</li>
+          </ul>
+        </div>
+        <div class="compare-card" id="card-elastic">
+          <h3>Elastic Net (L1 + L2)</h3>
+          <div class="penalty">Strafterm: λ · [α ∑|wᵢ| + (1−α) ∑wᵢ²]</div>
+          <ul>
+            <li>Kombiniert die Sparsity von L1 mit der Stabilität von L2.</li>
+            <li>Über α lässt sich stufenlos zwischen Ridge (α=0) und Lasso (α=1) mischen.</li>
+            <li>Besonders nützlich bei vielen korrelierten Features.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="note-box">
+      <strong>Didaktischer Hinweis zum Modell:</strong> Die Gewichtsschrumpfung wird hier isoliert dargestellt (Soft-Thresholding für L1 bzw. proportionale Skalierung für L2), um den strukturellen Unterschied zwischen <strong>L1-Sparsity</strong> und <strong>L2-Shrinkage</strong> unmittelbar sichtbar zu machen. Im realen Training wirkt der Strafterm gemeinsam mit dem Gradienten der Verlustfunktion auf jedes Gewicht.
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('netCanvas');
+    const canvasWrap = document.getElementById('canvasWrap');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('tooltip');
+
+    // Two separate weight matrices: Input(3) -> Hidden(4) and Hidden(4) -> Output(2)
+    // Realistic positive and negative weights across small, medium, and strong magnitudes
+    const baseWeightsIH = [
+      [ 0.92, -0.42,  0.18, -0.78],
+      [-0.64,  0.85, -0.26,  0.34],
+      [ 0.22, -0.71,  0.88, -0.15]
+    ];
+    const baseWeightsHO = [
+      [ 0.86, -0.31],
+      [-0.54,  0.79],
+      [ 0.24, -0.88],
+      [-0.73,  0.46]
+    ];
+
+    const layerSpecs = [
+      { id: 'input', title: 'Input (3)', labels: ['x₁', 'x₂', 'x₃'] },
+      { id: 'hidden', title: 'Hidden (4)', labels: ['h₁', 'h₂', 'h₃', 'h₄'] },
+      { id: 'output', title: 'Output (2)', labels: ['y₁', 'y₂'] }
+    ];
+
+    let mode = 'l1';
+    let l1Lambda = 0;
+    let l2Lambda = 0;
+    let elasticLambda = 0;
+    let alpha = 0.5;
+    let canvasW = 720;
+    let canvasH = 450;
+    let dpr = window.devicePixelRatio || 1;
+    let hoveredEdgeIdx = -1;
+    let renderedEdges = [];
+
+    function fmtDE(val, digits = 2) {
+      return val.toFixed(digits).replace('.', ',');
+    }
+
+    function fmtSigned(val, digits = 2) {
+      const sign = val > 1e-6 ? '+' : '';
+      return sign + fmtDE(val, digits);
+    }
+
+    function applyRegularization(w) {
+      if (mode === 'l1') {
+        if (Math.abs(w) <= l1Lambda) return 0;
+        return Math.sign(w) * (Math.abs(w) - l1Lambda);
+      }
+      if (mode === 'l2') {
+        return w / (1 + l2Lambda);
+      }
+      // Elastic Net: Soft-thresholding (alpha * lambda) + L2 scaling ((1 - alpha) * lambda)
+      const l1Eff = alpha * elasticLambda;
+      const l2Eff = (1 - alpha) * elasticLambda;
+      let reg = Math.abs(w) <= l1Eff ? 0 : Math.sign(w) * (Math.abs(w) - l1Eff);
+      return reg / (1 + l2Eff);
+    }
+
+    function getAllWeights() {
+      const ih = baseWeightsIH.map((row) => row.map(applyRegularization));
+      const ho = baseWeightsHO.map((row) => row.map(applyRegularization));
+      return { ih, ho };
+    }
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const v = (name) => s.getPropertyValue(name).trim();
+      return {
+        bg: v('--canvas-bg'),
+        textMain: v('--text-main'),
+        textMuted: v('--text-muted'),
+        pos: v('--edge-pos'),
+        neg: v('--edge-neg'),
+        zero: v('--edge-zero'),
+        hover: v('--edge-hover'),
+        nodeIn: v('--node-in'),
+        nodeHid: v('--node-hid'),
+        nodeOut: v('--node-out'),
+        nodeRing: v('--node-ring')
+      };
+    }
+
+    function getNodePositions() {
+      const padX = Math.max(66, canvasW * 0.14);
+      const padTop = 52;
+      const padBottom = 30;
+      const usableH = canvasH - padTop - padBottom;
+      const xs = [padX, canvasW / 2, canvasW - padX];
+
+      return layerSpecs.map((layer, lIdx) => {
+        const count = layer.labels.length;
+        const step = usableH / (count + 1);
+        return layer.labels.map((label, nIdx) => ({
+          x: xs[lIdx],
+          y: padTop + step * (nIdx + 1),
+          label,
+          layerId: layer.id
+        }));
+      });
+    }
+
+    function draw() {
+      const c = getThemeColors();
+      const { ih, ho } = getAllWeights();
+      const positions = getNodePositions();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Layer titles
+      ctx.font = '700 12px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillStyle = c.textMuted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      layerSpecs.forEach((layer, idx) => {
+        ctx.fillText(layer.title, positions[idx][0].x, 16);
+      });
+
+      // Build edge list (12 IH + 8 HO = 20 edges)
+      renderedEdges = [];
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 4; j++) {
+          renderedEdges.push({
+            from: positions[0][i],
+            to: positions[1][j],
+            baseW: baseWeightsIH[i][j],
+            curW: ih[i][j]
+          });
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 2; j++) {
+          renderedEdges.push({
+            from: positions[1][i],
+            to: positions[2][j],
+            baseW: baseWeightsHO[i][j],
+            curW: ho[i][j]
+          });
+        }
+      }
+
+      // Draw edges (zeroed first, active second, hovered last)
+      renderedEdges.forEach((edge, idx) => {
+        if (idx === hoveredEdgeIdx) return;
+        drawEdge(edge, c, false);
+      });
+      if (hoveredEdgeIdx >= 0 && renderedEdges[hoveredEdgeIdx]) {
+        drawEdge(renderedEdges[hoveredEdgeIdx], c, true);
+      }
+
+      // Draw nodes
+      const nodeRadius = Math.max(17, Math.min(23, canvasW * 0.03));
+      positions.forEach((layerNodes) => {
+        layerNodes.forEach((node) => {
+          const fill = node.layerId === 'input' ? c.nodeIn : (node.layerId === 'hidden' ? c.nodeHid : c.nodeOut);
+          ctx.save();
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, nodeRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.nodeRing;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(node.label, node.x, node.y);
+          ctx.restore();
+        });
+      });
+
+      updateMetrics(ih, ho);
+    }
+
+    function drawEdge(edge, c, isHovered) {
+      const isZero = Math.abs(edge.curW) < 1e-6;
+      const ratio = Math.min(1, Math.abs(edge.curW) / Math.max(0.05, Math.abs(edge.baseW)));
+
+      ctx.save();
+      if (isHovered) {
+        ctx.strokeStyle = c.hover;
+        ctx.lineWidth = isZero ? 2.5 : Math.max(3.5, Math.abs(edge.curW) * 6.5);
+        ctx.globalAlpha = 1;
+        if (isZero) ctx.setLineDash([6, 4]);
+      } else if (isZero) {
+        ctx.strokeStyle = c.zero;
+        ctx.lineWidth = 1.25;
+        ctx.globalAlpha = 0.45;
+        ctx.setLineDash([5, 5]);
+      } else {
+        ctx.strokeStyle = edge.curW > 0 ? c.pos : c.neg;
+        ctx.lineWidth = Math.max(1.2, Math.abs(edge.curW) * 5.2);
+        ctx.globalAlpha = Math.max(0.24, 0.25 + 0.75 * ratio);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(edge.from.x, edge.from.y);
+      ctx.lineTo(edge.to.x, edge.to.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Small "0" pill at midpoint for zeroed edges
+      if (isZero) {
+        const mx = (edge.from.x + edge.to.x) / 2;
+        const my = (edge.from.y + edge.to.y) / 2;
+        ctx.globalAlpha = isHovered ? 1 : 0.75;
+        ctx.fillStyle = c.bg;
+        ctx.beginPath();
+        ctx.arc(mx, my, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isHovered ? c.hover : c.zero;
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('0', mx, my);
+      }
+      ctx.restore();
+    }
+
+    function updateMetrics(ih, ho) {
+      const flatBase = [...baseWeightsIH.flat(), ...baseWeightsHO.flat()];
+      const flatCur = [...ih.flat(), ...ho.flat()];
+
+      const active = flatCur.filter((w) => Math.abs(w) >= 1e-6).length;
+      const zeroed = flatCur.length - active;
+      const sparsity = (zeroed / flatCur.length) * 100;
+
+      const l1Base = flatBase.reduce((s, w) => s + Math.abs(w), 0);
+      const l2Base = Math.sqrt(flatBase.reduce((s, w) => s + w * w, 0));
+      const l1Cur = flatCur.reduce((s, w) => s + Math.abs(w), 0);
+      const l2Cur = Math.sqrt(flatCur.reduce((s, w) => s + w * w, 0));
+
+      document.getElementById('activeCount').textContent = `${active} / ${flatCur.length}`;
+      document.getElementById('sparsityLabel').textContent =
+        `Sparsity: ${Math.round(sparsity)} % (${zeroed} von ${flatCur.length} auf 0)`;
+      document.getElementById('l1Norm').textContent = fmtDE(l1Cur, 2);
+      document.getElementById('l1Base').textContent = `Basis: ${fmtDE(l1Base, 2)}`;
+      document.getElementById('l2Norm').textContent = fmtDE(l2Cur, 2);
+      document.getElementById('l2Base').textContent = `Basis: ${fmtDE(l2Base, 2)}`;
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0.08, Math.min(0.92, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      let bestIdx = -1;
+      let bestDist = 10;
+      renderedEdges.forEach((edge, idx) => {
+        const d = distToSegment(px, py, edge.from.x, edge.from.y, edge.to.x, edge.to.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = idx;
+        }
+      });
+
+      if (bestIdx !== hoveredEdgeIdx) {
+        hoveredEdgeIdx = bestIdx;
+        draw();
+      }
+
+      if (bestIdx !== -1) {
+        const edge = renderedEdges[bestIdx];
+        const status = Math.abs(edge.curW) < 1e-6 ? '0,00 (eliminiert)' : fmtSigned(edge.curW, 2);
+        tooltip.textContent = `${edge.from.label} → ${edge.to.label}: Basis ${fmtSigned(edge.baseW, 2)} → aktuell ${status}`;
+        tooltip.style.left = `${Math.min(canvasW - 260, Math.max(8, px + 12))}px`;
+        tooltip.style.top = `${Math.max(8, py - 34)}px`;
+        tooltip.classList.add('visible');
+        canvas.style.cursor = 'pointer';
+      } else {
+        tooltip.classList.remove('visible');
+        canvas.style.cursor = 'default';
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (hoveredEdgeIdx !== -1) {
+        hoveredEdgeIdx = -1;
+        draw();
+      }
+      tooltip.classList.remove('visible');
+    });
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.querySelectorAll('.mode-tabs .btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      document.getElementById('ctrl-l1').style.display = mode === 'l1' ? 'flex' : 'none';
+      document.getElementById('ctrl-l2').style.display = mode === 'l2' ? 'flex' : 'none';
+      document.getElementById('ctrl-elastic').style.display = mode === 'elastic' ? 'flex' : 'none';
+
+      ['l1', 'l2', 'elastic'].forEach((m) => {
+        document.getElementById(`card-${m}`).classList.toggle('active-mode', m === mode);
+      });
+
+      const formulaBox = document.getElementById('formulaBox');
+      if (mode === 'l1') {
+        formulaBox.textContent = "w' = sign(w) · max(0, |w| − λ₁)";
+      } else if (mode === 'l2') {
+        formulaBox.textContent = "w' = w / (1 + λ₂)";
+      } else {
+        formulaBox.textContent = "w' = sign(w) · max(0, |w| − αλ) / (1 + (1−α)λ)";
+      }
+      draw();
+    }
+
+    document.querySelectorAll('.mode-tabs .btn').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    document.getElementById('l1-slider').addEventListener('input', (e) => {
+      l1Lambda = parseFloat(e.target.value);
+      document.getElementById('l1-val').textContent = fmtDE(l1Lambda, 2);
+      draw();
+    });
+    document.getElementById('l2-slider').addEventListener('input', (e) => {
+      l2Lambda = parseFloat(e.target.value);
+      document.getElementById('l2-val').textContent = fmtDE(l2Lambda, 2);
+      draw();
+    });
+    document.getElementById('el-slider').addEventListener('input', (e) => {
+      elasticLambda = parseFloat(e.target.value);
+      document.getElementById('el-val').textContent = fmtDE(elasticLambda, 2);
+      draw();
+    });
+    document.getElementById('alpha-slider').addEventListener('input', (e) => {
+      alpha = parseFloat(e.target.value);
+      document.getElementById('alpha-val').textContent = fmtDE(alpha, 2);
+      draw();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      l1Lambda = 0;
+      l2Lambda = 0;
+      elasticLambda = 0;
+      alpha = 0.5;
+      document.getElementById('l1-slider').value = '0';
+      document.getElementById('l2-slider').value = '0';
+      document.getElementById('el-slider').value = '0';
+      document.getElementById('alpha-slider').value = '0.5';
+      document.getElementById('l1-val').textContent = '0,00';
+      document.getElementById('l2-val').textContent = '0,00';
+      document.getElementById('el-val').textContent = '0,00';
+      document.getElementById('alpha-val').textContent = '0,50';
+      draw();
+    });
+
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      canvasW = Math.max(300, Math.round(rect.width));
+      canvasH = Math.max(260, Math.round(rect.height));
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(canvasW * dpr);
+      canvas.height = Math.round(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('regularization_theme', theme); } catch (_) {}
+      draw();
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(canvasWrap);
+    } else {
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('regularization_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      resizeCanvas();
+    })();
+  </script>
 </body>
 </html>

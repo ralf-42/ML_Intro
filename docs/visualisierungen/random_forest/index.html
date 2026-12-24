@@ -1,548 +1,872 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Random Forest</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --forest-dark: #1a2f23;
-            --forest-mid:  #2d4a3e;
-            --forest-light:#3d6b56;
-            --leaf-green:  #4a9d6e;
-            --leaf-bright: #6bc48d;
-            --bark-brown:  #5d4037;
-            --bark-light:  #8d6e63;
-            --sky-soft:    #e8f5e9;
-            --cream:       #fdfaf6;
-            --coral:       #e07a5f;
-            --gold:        #d4a574;
-            --shadow:      rgba(26,47,35,0.15);
-        }
-        * { margin:0; padding:0; box-sizing:border-box; }
-        canvas { display:none !important; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Forest – Interaktive Visualisierung</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        body {
-            font-family:'Source Sans 3',sans-serif;
-            background:linear-gradient(165deg,var(--cream) 0%,var(--sky-soft) 50%,#c8e6c9 100%);
-            min-height:100vh;
-            color:var(--forest-dark);
-            overflow-x:hidden;
-        }
-        #rf-app {
-            max-width:1200px;
-            margin:0 auto;
-            padding:2rem;
-        }
-        header { text-align:center; margin-bottom:3rem; }
-        h1 {
-            font-family:'Fraunces',serif;
-            font-size:clamp(2.2rem,6vw,4rem);
-            font-weight:700;
-            color:var(--forest-dark);
-            margin-bottom:.5rem;
-        }
-        h1 span {
-            background:linear-gradient(135deg,var(--leaf-green),var(--leaf-bright));
-            -webkit-background-clip:text;
-            -webkit-text-fill-color:transparent;
-            background-clip:text;
-        }
-        .subtitle { font-size:1.2rem; color:var(--forest-mid); }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.11);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.11);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+    }
 
-        .controls {
-            background:white; border-radius:20px; padding:1.5rem 2rem;
-            box-shadow:0 8px 32px var(--shadow);
-            display:flex; flex-wrap:wrap; gap:2rem;
-            align-items:center; justify-content:center;
-            margin-bottom:2rem;
-        }
-        .control-group { display:flex; flex-direction:column; gap:.5rem; }
-        .control-group label {
-            font-weight:600; font-size:.85rem; color:var(--forest-mid);
-            text-transform:uppercase; letter-spacing:.05em;
-        }
-        .slider-container { display:flex; align-items:center; gap:1rem; }
-        input[type=range] {
-            -webkit-appearance:none;
-            width:150px; height:8px;
-            background:linear-gradient(90deg,var(--leaf-green),var(--leaf-bright));
-            border-radius:4px; cursor:pointer;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance:none;
-            width:24px; height:24px; background:white;
-            border:3px solid var(--leaf-green); border-radius:50%;
-            cursor:pointer; box-shadow:0 2px 8px var(--shadow);
-        }
-        .slider-value {
-            font-family:'Fraunces',serif; font-size:1.5rem; font-weight:600;
-            color:var(--forest-dark); min-width:2ch;
-        }
-        .btn {
-            font-family:'Source Sans 3',sans-serif; font-size:1rem; font-weight:600;
-            padding:.875rem 2rem; border:none; border-radius:12px; cursor:pointer;
-            text-transform:uppercase; letter-spacing:.05em;
-        }
-        .btn-primary {
-            background:linear-gradient(135deg,var(--leaf-green),var(--forest-light));
-            color:white; box-shadow:0 4px 16px rgba(74,157,110,.4);
-        }
-        .btn-secondary {
-            background:var(--cream); color:var(--forest-dark);
-            border:2px solid var(--forest-light);
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
 
-        .stage {
-            background:white; border-radius:24px; padding:2rem;
-            box-shadow:0 12px 48px var(--shadow);
-            position:relative; overflow:hidden; margin-bottom:2rem;
-        }
-        .stage::before {
-            content:''; position:absolute; top:0; left:0; right:0; height:4px;
-            background:linear-gradient(90deg,var(--leaf-green),var(--leaf-bright),var(--gold));
-        }
-        .stage-title {
-            font-family:'Fraunces',serif; font-size:1.5rem; font-weight:600;
-            color:var(--forest-dark); margin-bottom:1.5rem;
-            display:flex; align-items:center; gap:.75rem;
-        }
-        .stage-title .icon {
-            width:36px; height:36px;
-            background:linear-gradient(135deg,var(--leaf-green),var(--leaf-bright));
-            border-radius:10px; display:flex; align-items:center;
-            justify-content:center; font-size:1.25rem;
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
 
-        .data-point-display {
-            background:linear-gradient(135deg,var(--sky-soft),var(--cream));
-            border-radius:16px; padding:1.5rem; margin-bottom:1.5rem;
-            border:2px dashed var(--leaf-green);
-        }
-        .data-point-label {
-            font-weight:600; color:var(--forest-mid); margin-bottom:.75rem;
-            font-size:.85rem; text-transform:uppercase; letter-spacing:.05em;
-        }
-        .data-features { display:flex; flex-wrap:wrap; gap:1rem; }
-        .feature {
-            background:white; padding:.75rem 1.25rem; border-radius:10px;
-            box-shadow:0 2px 8px var(--shadow);
-            display:flex; align-items:center; gap:.5rem;
-        }
-        .feature-name  { color:var(--forest-mid); font-size:.85rem; }
-        .feature-value { font-family:'Fraunces',serif; font-weight:600; color:var(--forest-dark); font-size:1.1rem; }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
 
-        .step-indicator { display:flex; justify-content:center; gap:.5rem; margin-bottom:1.5rem; }
-        .step-dot {
-            width:12px; height:12px; border-radius:50%;
-            background:var(--sky-soft); border:2px solid var(--leaf-green);
-        }
-        .step-dot.active    { background:var(--leaf-green); transform:scale(1.2); }
-        .step-dot.completed { background:var(--leaf-bright); }
-        .step-text {
-            text-align:center; color:var(--forest-mid); font-size:1rem;
-            min-height:3rem; display:flex; align-items:center;
-            justify-content:center; padding:0 1rem;
-        }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-        .forest-container {
-            display:flex; flex-wrap:wrap; gap:1.5rem;
-            justify-content:center; padding:2rem 0 1rem;
-        }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.08); }
 
-        /* wrapper braucht position:relative + padding-top für die Bubble */
-        .tree-wrapper {
-            display:flex; flex-direction:column; align-items:center;
-            position:relative; padding-top:40px;
-            opacity:0; transform:translateY(30px) scale(.8);
-            transition:opacity .5s,transform .5s;
-        }
-        .tree-wrapper.visible { opacity:1; transform:translateY(0) scale(1); }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-        .tree-vote {
-            position:absolute; top:0; left:50%;
-            transform:translateX(-50%) scale(0);
-            background:white; padding:.35rem .65rem; border-radius:20px;
-            font-family:'Fraunces',serif; font-weight:600; font-size:.8rem;
-            box-shadow:0 4px 12px var(--shadow); white-space:nowrap;
-            transition:transform .4s cubic-bezier(.34,1.56,.64,1);
-            pointer-events:none;
-        }
-        .tree-vote.show   { transform:translateX(-50%) scale(1); }
-        .tree-vote.vote-a { color:var(--coral);      border:2px solid var(--coral); }
-        .tree-vote.vote-b { color:var(--leaf-green); border:2px solid var(--leaf-green); }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
 
-        .tree { width:100px; height:130px; position:relative; }
-        .tree-crown {
-            position:absolute; bottom:35px; left:50%; transform:translateX(-50%);
-            width:0; height:0;
-            border-left:45px solid transparent;
-            border-right:45px solid transparent;
-            border-bottom:70px solid var(--leaf-green);
-            filter:drop-shadow(0 4px 8px rgba(74,157,110,.3));
-            transition:border-bottom-color .5s;
-        }
-        .tree-crown::before {
-            content:''; position:absolute; top:25px; left:-35px;
-            width:0; height:0;
-            border-left:35px solid transparent;
-            border-right:35px solid transparent;
-            border-bottom:55px solid var(--leaf-bright); opacity:.7;
-        }
-        .tree-trunk {
-            position:absolute; bottom:0; left:50%; transform:translateX(-50%);
-            width:16px; height:40px;
-            background:linear-gradient(90deg,var(--bark-brown),var(--bark-light),var(--bark-brown));
-            border-radius:2px;
-        }
-        .tree-label {
-            font-family:'Fraunces',serif; font-weight:600; font-size:.9rem;
-            color:var(--forest-mid); margin-top:.5rem;
-        }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
 
-        .tree-wrapper.voted-a .tree-crown { border-bottom-color:var(--coral); }
-        .tree-wrapper.voted-b .tree-crown { border-bottom-color:var(--leaf-green); }
+    /* Feature Controls */
+    .controls-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .controls-layout { grid-template-columns: 1fr; } }
 
-        .voting-result {
-            background:linear-gradient(135deg,var(--forest-dark),var(--forest-mid));
-            border-radius:20px; padding:2rem; margin-top:2rem;
-            text-align:center;
-            display:none;   /* toggled via JS, no CSS transition needed */
-        }
-        .voting-result h3 { font-family:'Fraunces',serif; color:white; font-size:1.25rem; margin-bottom:1rem; font-weight:400; }
-        .vote-counts { display:flex; justify-content:center; gap:3rem; margin-bottom:1.5rem; }
-        .vote-count { text-align:center; }
-        .vote-count .number { font-family:'Fraunces',serif; font-size:3rem; font-weight:700; line-height:1; }
-        .vote-count.count-a .number { color:var(--coral); }
-        .vote-count.count-b .number { color:var(--leaf-bright); }
-        .vote-count .label { color:rgba(255,255,255,.8); font-size:.9rem; margin-top:.25rem; }
-        .final-prediction {
-            display:inline-block; background:white;
-            padding:1rem 2.5rem; border-radius:50px;
-            font-family:'Fraunces',serif; font-size:1.5rem; font-weight:600;
-        }
-        .final-prediction.result-a { color:var(--coral); }
-        .final-prediction.result-b { color:var(--leaf-green); }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 560px) { .feature-grid { grid-template-columns: 1fr; } }
 
-        .info-grid {
-            display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem;
-        }
-        .info-card {
-            background:white; border-radius:16px; padding:1.5rem;
-            box-shadow:0 4px 20px var(--shadow);
-        }
-        .info-card h4 {
-            font-family:'Fraunces',serif; font-size:1.1rem; color:var(--forest-dark);
-            margin-bottom:.75rem; display:flex; align-items:center; gap:.5rem;
-        }
-        .info-card h4::before {
-            content:''; display:inline-block; width:8px; height:8px;
-            background:var(--leaf-green); border-radius:50%;
-        }
-        .info-card p  { color:var(--forest-mid); line-height:1.6; font-size:.95rem; }
-        .info-card ul { color:var(--forest-mid); line-height:1.8; padding-left:1.25rem; }
-        .info-card strong { color:var(--forest-dark); }
-    </style>
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .slider-name { font-size: 0.8rem; font-weight: 700; }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .forest-settings {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .meta-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Step bar */
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .step-dots { display: flex; align-items: center; gap: 6px; }
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .step-dot.active { background: var(--indigo); transform: scale(1.25); }
+    .step-dot.completed { background: var(--emerald); }
+    .step-text { font-size: 0.84rem; color: var(--text-main); font-weight: 600; flex: 1; }
+
+    /* Forest Grid */
+    .forest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 12px;
+    }
+
+    .tree-card {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.25s, transform 0.25s, opacity 0.25s, box-shadow 0.25s;
+    }
+    .tree-card.pending { opacity: 0.45; }
+    .tree-card.evaluating {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px var(--indigo-soft);
+      transform: translateY(-2px);
+    }
+    .tree-card.voted-apple { border-color: var(--rose); }
+    .tree-card.voted-orange { border-color: var(--amber); }
+
+    .tree-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .tree-title { font-size: 0.86rem; font-weight: 800; }
+    .bootstrap-badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .subset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .feat-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-weight: 700;
+    }
+
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    .rule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .rule-item.match-apple { border-left: 3px solid var(--rose); }
+    .rule-item.match-orange { border-left: 3px solid var(--amber); }
+    .rule-status { font-weight: 800; white-space: nowrap; }
+    .rule-status.apple { color: var(--rose); }
+    .rule-status.orange { color: var(--amber); }
+
+    .tree-vote-pill {
+      margin-top: auto;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .tree-vote-pill.apple {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .tree-vote-pill.orange {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Voting Result & Confidence Bar */
+    .result-box {
+      margin-top: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .final-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .final-badge.apple { background: var(--rose-soft); color: var(--rose); border: 1.5px solid var(--rose); }
+    .final-badge.orange { background: var(--amber-soft); color: var(--amber); border: 1.5px solid var(--amber); }
+
+    .vote-summary {
+      display: flex;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .vote-summary .apple { color: var(--rose); }
+    .vote-summary .orange { color: var(--amber); }
+
+    .conf-bar-wrap {
+      height: 22px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .conf-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+      transition: width 0.3s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .conf-seg.apple { background: var(--rose); }
+    .conf-seg.orange { background: var(--amber); }
+
+    /* Info Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .info-card h3 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .info-card p, .info-card li {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .info-card ul { padding-left: 18px; margin-top: 4px; }
+  </style>
 </head>
 <body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🌲 Random Forest – Mehrheitsentscheidung im Wald</h1>
+        <p>Jeder Entscheidungsbaum nutzt eine Bootstrap-Stichprobe und ein zufälliges Feature-Subset (<code>max_features = 2</code>)</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="btn-animate">▶ Schrittweise animieren</button>
+        <button class="btn" type="button" id="btn-random-fruit">🎲 Zufällige Frucht</button>
+        <button class="btn" type="button" id="btn-rebuild">🌱 Neuen Wald trainieren</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-<div id="rf-app">
-    <header>
-        <h1>Der <span>Random Forest</span></h1>
-        <p class="subtitle">Viele Bäume treffen gemeinsam bessere Entscheidungen</p>
-    </header>
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🎯 Eingabe-Frucht (4 Merkmale live anpassen)</div>
+        <span class="pill">Live-Klassifikation: 🍎 Apfel vs. 🍊 Orange</span>
+      </div>
 
-    <div class="controls">
-        <div class="control-group">
-            <label>Anzahl der Bäume</label>
-            <div class="slider-container">
-                <input type="range" id="rf-slider" min="3" max="9" value="5" step="2">
-                <span class="slider-value" id="rf-sliderVal">5</span>
+      <div class="controls-layout">
+        <div class="feature-grid">
+          <div class="slider-box">
+            <div class="slider-head">
+              <span class="slider-name">Farbe (Rot-Anteil)</span>
+              <span class="slider-val" id="val-red">60 %</span>
             </div>
-        </div>
-        <button class="btn btn-primary" id="rf-start">🌳 Vorhersage starten</button>
-        <button class="btn btn-secondary" id="rf-reset">↺ Zurücksetzen</button>
-    </div>
+            <input type="range" id="sl-red" min="10" max="95" step="1" value="60">
+            <div class="slider-hints"><span>10 % (Orange)</span><span>95 % (Tiefrot)</span></div>
+          </div>
 
-    <div class="stage">
-        <h2 class="stage-title"><span class="icon">🎯</span> Klassifikationsaufgabe</h2>
-        <div class="data-point-display">
-            <div class="data-point-label">Neuer Datenpunkt zur Klassifikation:</div>
-            <div class="data-features" id="rf-features"></div>
-        </div>
-        <div class="step-indicator">
-            <div class="step-dot" id="rf-d1"></div>
-            <div class="step-dot" id="rf-d2"></div>
-            <div class="step-dot" id="rf-d3"></div>
-        </div>
-        <p class="step-text" id="rf-stepText">
-            Klicke auf "Vorhersage starten" um den Random Forest in Aktion zu sehen!
-        </p>
-        <div class="forest-container" id="rf-forest"></div>
-        <div class="voting-result" id="rf-result">
-            <h3>Mehrheitsentscheidung der Bäume</h3>
-            <div class="vote-counts">
-                <div class="vote-count count-a">
-                    <div class="number" id="rf-cntA">0</div>
-                    <div class="label">🍎 Apfel</div>
-                </div>
-                <div class="vote-count count-b">
-                    <div class="number" id="rf-cntB">0</div>
-                    <div class="label">🍊 Orange</div>
-                </div>
+          <div class="slider-box">
+            <div class="slider-head">
+              <span class="slider-name">Gewicht</span>
+              <span class="slider-val" id="val-weight">170 g</span>
             </div>
-            <div class="final-prediction" id="rf-pred">Vorhersage: …</div>
-        </div>
-    </div>
+            <input type="range" id="sl-weight" min="100" max="250" step="5" value="170">
+            <div class="slider-hints"><span>100 g (leicht)</span><span>250 g (schwer)</span></div>
+          </div>
 
-    <div class="info-grid">
-        <div class="info-card">
-            <h4>Was ist ein Random Forest?</h4>
-            <p>Ein <strong>Random Forest</strong> ist ein Ensemble-Lernverfahren, das viele Entscheidungsbäume kombiniert. Jeder Baum wird mit einer zufälligen Teilmenge der Daten trainiert (<strong>Bootstrap</strong>) und betrachtet bei jeder Verzweigung nur zufällig ausgewählte Merkmale.</p>
-        </div>
-        <div class="info-card">
-            <h4>Warum funktioniert das?</h4>
-            <p>Durch die Zufälligkeit sind die Bäume unterschiedlich und machen verschiedene Fehler. Bei der gemeinsamen Abstimmung (<strong>Voting</strong>) gleichen sich individuelle Fehler aus – die <strong>Weisheit der Vielen</strong> führt zu robusteren Vorhersagen.</p>
-        </div>
-        <div class="info-card">
-            <h4>Vorteile</h4>
-            <ul>
-                <li>Geringe Gefahr von <strong>Overfitting</strong></li>
-                <li>Robust gegenüber Ausreißern</li>
-                <li>Funktioniert gut ohne viel Tuning</li>
-                <li>Liefert Feature-Importance</li>
-            </ul>
-        </div>
-    </div>
-</div>
+          <div class="slider-box">
+            <div class="slider-head">
+              <span class="slider-name">Durchmesser</span>
+              <span class="slider-val" id="val-diam">8.0 cm</span>
+            </div>
+            <input type="range" id="sl-diam" min="5.0" max="12.0" step="0.5" value="8.0">
+            <div class="slider-hints"><span>5.0 cm</span><span>12.0 cm</span></div>
+          </div>
 
-<script>
-// p5.js-Stubs – verhindert Canvas-Injektion
-window.setup = function() { if(typeof noCanvas==='function') noCanvas(); };
-window.draw  = function() {};
+          <div class="slider-box">
+            <div class="slider-head">
+              <span class="slider-name">Süße</span>
+              <span class="slider-val" id="val-sweet">12.0 Brix</span>
+            </div>
+            <input type="range" id="sl-sweet" min="8.0" max="16.0" step="0.5" value="12.0">
+            <div class="slider-hints"><span>8.0 (säuerlich)</span><span>16.0 (sehr süß)</span></div>
+          </div>
+        </div>
 
-// Gesamte App-Logik startet erst nach vollständigem Laden
-window.addEventListener('load', function() {
+        <div class="forest-settings">
+          <div class="slider-head" style="margin-bottom:0;">
+            <span class="slider-name">Anzahl der Bäume (<code>n_estimators</code>)</span>
+            <span class="slider-val" id="val-trees">5 Bäume</span>
+          </div>
+          <input type="range" id="sl-trees" min="3" max="9" step="2" value="5">
+          <div class="slider-hints"><span>3</span><span>5</span><span>7</span><span>9</span></div>
+          <p class="meta-note">
+            <strong>Tipp zum Ausprobieren:</strong> Verschiebe die 4 Merkmals-Slider langsam über die Schwellwerte der einzelnen Bäume und beobachte, wie einzelne Stimmen kippen, während der gesamte Wald stabil bleibt.
+          </p>
+        </div>
+      </div>
+    </section>
 
-    // ── DOM-Referenzen ────────────────────────────────────────────────────────
-    var slider    = document.getElementById('rf-slider');
-    var sliderVal = document.getElementById('rf-sliderVal');
-    var startBtn  = document.getElementById('rf-start');
-    var resetBtn  = document.getElementById('rf-reset');
-    var forestEl  = document.getElementById('rf-forest');
-    var featEl    = document.getElementById('rf-features');
-    var stepTxt   = document.getElementById('rf-stepText');
-    var resultEl  = document.getElementById('rf-result');
-    var cntA      = document.getElementById('rf-cntA');
-    var cntB      = document.getElementById('rf-cntB');
-    var predEl    = document.getElementById('rf-pred');
-    var dots      = [
-        document.getElementById('rf-d1'),
-        document.getElementById('rf-d2'),
-        document.getElementById('rf-d3')
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">🌳 Entscheidungsbäume &amp; Split-Regeln</div>
+        <span class="pill" id="forest-meta-pill">5 Bäume · max_features = 2</span>
+      </div>
+
+      <div class="step-bar">
+        <div class="step-dots" aria-hidden="true">
+          <div class="step-dot" id="dot-1"></div>
+          <div class="step-dot" id="dot-2"></div>
+          <div class="step-dot" id="dot-3"></div>
+        </div>
+        <div class="step-text" id="step-text">Live-Modus aktiv: Bewege die Slider oder starte die schrittweise Animation.</div>
+      </div>
+
+      <div class="forest-grid" id="forest-grid"></div>
+
+      <div class="result-box" id="result-box">
+        <div class="result-top">
+          <div class="vote-summary">
+            <span class="apple" id="sum-apple">🍎 Apfel: 0 (0 %)</span>
+            <span class="orange" id="sum-orange">🍊 Orange: 0 (0 %)</span>
+          </div>
+          <div class="final-badge apple" id="final-badge">Vorhersage: 🍎 Apfel</div>
+        </div>
+        <div class="conf-bar-wrap" aria-label="Stimmenanteil Apfel gegen Orange">
+          <div class="conf-seg apple" id="bar-apple" style="width:50%;">50 %</div>
+          <div class="conf-seg orange" id="bar-orange" style="width:50%;">50 %</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <article class="info-card">
+        <h3>1. Bootstrap-Stichproben (Bagging)</h3>
+        <p>Jeder Baum wird auf einer eigenen Zufallsstichprobe mit Zurücklegen trainiert (im Schnitt ~63 % der Trainingsdaten). Dadurch entstehen leicht unterschiedliche Split-Schwellwerte.</p>
+      </article>
+      <article class="info-card">
+        <h3>2. Feature-Subsets (<code>max_features</code>)</h3>
+        <p>Jeder Baum betrachtet nur eine Teilmenge der Merkmale (hier 2 von 4). So dominieren nicht immer dieselben starken Merkmale — die Bäume werden stärker dekorreliert.</p>
+      </article>
+      <article class="info-card">
+        <h3>3. Mehrheitsentscheidung (Voting)</h3>
+        <ul>
+          <li>Einzelne Bäume können durch Rauschen falsch liegen.</li>
+          <li>Im Ensemble gleichen sich unkorrelierte Fehler aus.</li>
+          <li>Der Stimmenanteil zeigt gleichzeitig die Modell-Konfidenz.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const FEATURES = {
+      red:    { key: 'red',    label: 'Rot',         unit: '%',    appleIf: '>', baseThresh: 54, jitter: 12, min: 30, max: 75, step: 1 },
+      weight: { key: 'weight', label: 'Gewicht',     unit: 'g',    appleIf: '<=', baseThresh: 180, jitter: 22, min: 135, max: 220, step: 5 },
+      diam:   { key: 'diam',   label: 'Durchmesser', unit: 'cm',   appleIf: '<=', baseThresh: 8.5, jitter: 1.0, min: 6.5, max: 10.5, step: 0.5 },
+      sweet:  { key: 'sweet',  label: 'Süße',        unit: 'Brix', appleIf: '>=', baseThresh: 12.0, jitter: 1.5, min: 9.5, max: 14.5, step: 0.5 }
+    };
+
+    const PAIR_POOL = [
+      ['red', 'weight'],
+      ['red', 'sweet'],
+      ['weight', 'diam'],
+      ['diam', 'sweet'],
+      ['red', 'diam'],
+      ['weight', 'sweet']
     ];
 
-    // ── Zustand ───────────────────────────────────────────────────────────────
-    var treeCount = 5;
-    var animating = false;
-    var dp        = {};          // data point
-    var nodes     = [];          // [{wrapper, voteEl}]  — direkte DOM-Refs
+    let treeCount = 5;
+    let trees = [];
+    let timers = [];
+    let animating = false;
 
-    // ── Konstanten ────────────────────────────────────────────────────────────
-    var FEATURES = [
-        { name:'Gewicht',            unit:'g',    lo:100, hi:250 },
-        { name:'Durchmesser',        unit:'cm',   lo:5,   hi:12  },
-        { name:'Farbe (Rot-Anteil)', unit:'%',    lo:10,  hi:95  },
-        { name:'Süße',               unit:'Brix', lo:8,   hi:16  }
-    ];
-    var STEPS = [
-        'Neuer Datenpunkt wird an jeden Baum im Wald gesendet…',
-        'Jeder Baum analysiert die Merkmale und trifft eine individuelle Entscheidung…',
-        'Die Bäume stimmen ab – die Mehrheit gewinnt!'
-    ];
+    const dp = { red: 60, weight: 170, diam: 8.0, sweet: 12.0 };
 
-    // ── Hilfsfunktionen ───────────────────────────────────────────────────────
-    function rnd(lo, hi) {
-        return Math.round(lo + Math.random() * (hi - lo));
+    function clearAllTimers() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
     }
 
-    function setStep(n) {
-        dots.forEach(function(d, i) {
-            d.classList.remove('active','completed');
-            if (i + 1 <  n) d.classList.add('completed');
-            if (i + 1 === n) d.classList.add('active');
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      timers.push(id);
+      return id;
+    }
+
+    function roundToStep(val, step) {
+      return Math.round(val / step) * step;
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function formatVal(key, val) {
+      const f = FEATURES[key];
+      const str = f.step < 1 ? val.toFixed(1) : String(Math.round(val));
+      return str + ' ' + f.unit;
+    }
+
+    function generateForest() {
+      cancelAnimation();
+      trees = [];
+      // Mische Paare, damit alle 4 Merkmale im Wald vertreten sind
+      const shuffledPairs = [...PAIR_POOL].sort(() => Math.random() - 0.5);
+
+      for (let i = 0; i < treeCount; i++) {
+        const pair = shuffledPairs[i % shuffledPairs.length];
+        const rules = pair.map((fKey, idx) => {
+          const f = FEATURES[fKey];
+          const raw = f.baseThresh + (Math.random() * 2 - 1) * f.jitter;
+          const thresh = clamp(roundToStep(raw, f.step), f.min, f.max);
+          return {
+            key: fKey,
+            label: f.label,
+            op: f.appleIf,
+            thresh,
+            weight: idx === 0 ? 1.15 : 0.85
+          };
         });
-    }
-
-    function decide() {
-        var red    = (dp['Farbe (Rot-Anteil)'] - 50) / 100;
-        var weight = (dp['Gewicht'] - 175) / 150;
-        var score  = (red + weight) / 2 + (Math.random() - 0.5) * 0.8;
-        return score > 0 ? 'a' : 'b';
-    }
-
-    // ── Datenpunkt ────────────────────────────────────────────────────────────
-    function generateDP() {
-        dp = {};
-        var html = '';
-        FEATURES.forEach(function(f) {
-            var v = rnd(f.lo, f.hi);
-            dp[f.name] = v;
-            html += '<div class="feature">'
-                  + '<span class="feature-name">' + f.name + ':</span>'
-                  + '<span class="feature-value">' + v + ' ' + f.unit + '</span>'
-                  + '</div>';
+        const uniquePct = 59 + Math.floor(Math.random() * 9); // 59–67 %
+        trees.push({
+          id: i + 1,
+          bootstrap: `B${i + 1} (${uniquePct} % Daten)`,
+          features: pair,
+          rules
         });
-        featEl.innerHTML = html;
+      }
+
+      document.getElementById('forest-meta-pill').textContent = `${treeCount} Bäume · max_features = 2`;
+      renderForestLive();
     }
 
-    // ── Wald aufbauen ─────────────────────────────────────────────────────────
-    function buildForest() {
-        forestEl.innerHTML = '';
-        nodes = [];                     // ← Array leeren und neu befüllen
-
-        for (var i = 0; i < treeCount; i++) {
-
-            // Vote-Blase
-            var voteEl = document.createElement('div');
-            voteEl.className = 'tree-vote';
-
-            // Baumkrone
-            var crown = document.createElement('div');
-            crown.className = 'tree-crown';
-
-            // Stamm
-            var trunk = document.createElement('div');
-            trunk.className = 'tree-trunk';
-
-            // Baum-Div
-            var tree = document.createElement('div');
-            tree.className = 'tree';
-            tree.appendChild(crown);
-            tree.appendChild(trunk);
-
-            // Beschriftung
-            var lbl = document.createElement('span');
-            lbl.className = 'tree-label';
-            lbl.textContent = 'Baum ' + (i + 1);
-
-            // Wrapper
-            var wrap = document.createElement('div');
-            wrap.className = 'tree-wrapper';
-            wrap.appendChild(voteEl);
-            wrap.appendChild(tree);
-            wrap.appendChild(lbl);
-
-            forestEl.appendChild(wrap);
-
-            // Referenz speichern – KEIN querySelector später!
-            nodes.push({ wrapper: wrap, voteEl: voteEl });
-
-            // Einblend-Animation (closure für korrektes i)
-            (function(w, delay) {
-                setTimeout(function() { w.classList.add('visible'); }, delay);
-            })(wrap, i * 120);
-        }
+    function evalRule(rule, data) {
+      const v = data[rule.key];
+      if (rule.op === '>')  return v > rule.thresh;
+      if (rule.op === '>=') return v >= rule.thresh;
+      return v <= rule.thresh;
     }
 
-    // ── Reset ─────────────────────────────────────────────────────────────────
-    function clearVotes() {
-        resultEl.style.display = 'none';
-        setStep(0);
-        stepTxt.textContent = 'Klicke auf "Vorhersage starten" um den Random Forest in Aktion zu sehen!';
-        nodes.forEach(function(n) {
-            n.wrapper.classList.remove('voted-a','voted-b');
-            n.voteEl.classList.remove('show','vote-a','vote-b');
-            n.voteEl.textContent = '';
-        });
+    function evalTree(tree, data) {
+      const r0 = evalRule(tree.rules[0], data);
+      const r1 = evalRule(tree.rules[1], data);
+      // Gewichtete Regelkombination: Wenn beide für Apfel -> Apfel; beide Orange -> Orange;
+      // bei Konflikt entscheidet der primäre Split (Wurzelknoten r0).
+      const vote = (r0 && r1) ? 'apple' : (!r0 && !r1) ? 'orange' : (r0 ? 'apple' : 'orange');
+      return { vote, matches: [r0, r1] };
     }
 
-    function doReset() {
-        if (animating) return;
-        generateDP();
-        clearVotes();
+    function setDots(step) {
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById('dot-' + i);
+        el.classList.remove('active', 'completed');
+        if (i < step) el.classList.add('completed');
+        else if (i === step) el.classList.add('active');
+      }
     }
 
-    // ── Animation – NUR setTimeout, kein async/await ──────────────────────────
+    function buildTreeCardHtml(tree, evaluation, stateClass) {
+      const featTags = tree.features.map(k => `<span class="feat-tag">${FEATURES[k].label}</span>`).join('');
+      const rulesHtml = tree.rules.map((r, idx) => {
+        const isApple = evaluation ? evaluation.matches[idx] : null;
+        const cls = isApple === null ? '' : (isApple ? 'match-apple' : 'match-orange');
+        const status = isApple === null
+          ? '<span class="rule-status">…</span>'
+          : (isApple ? '<span class="rule-status apple">→ 🍎</span>' : '<span class="rule-status orange">→ 🍊</span>');
+        const opTxt = r.op === '<=' ? '≤' : (r.op === '>=' ? '≥' : '>');
+        const splitRole = idx === 0 ? 'Split 1' : 'Split 2';
+        return `<div class="rule-item ${cls}">
+          <span>${splitRole}: ${r.label} ${opTxt} ${formatVal(r.key, r.thresh)}</span>
+          ${status}
+        </div>`;
+      }).join('');
+
+      let voteHtml = '<div class="tree-vote-pill">Wartet…</div>';
+      if (evaluation) {
+        voteHtml = evaluation.vote === 'apple'
+          ? '<div class="tree-vote-pill apple">Stimme: 🍎 Apfel</div>'
+          : '<div class="tree-vote-pill orange">Stimme: 🍊 Orange</div>';
+      }
+
+      return `<article class="tree-card ${stateClass}" id="tree-card-${tree.id}">
+        <div class="tree-top">
+          <span class="tree-title">🌳 Baum ${tree.id}</span>
+          <span class="bootstrap-badge">${tree.bootstrap}</span>
+        </div>
+        <div class="subset-row"><span>Subset:</span> ${featTags}</div>
+        <div class="rules-list">${rulesHtml}</div>
+        ${voteHtml}
+      </article>`;
+    }
+
+    function updateResultSummary(appleVotes, orangeVotes) {
+      const total = appleVotes + orangeVotes;
+      const pctA = total > 0 ? Math.round((appleVotes / total) * 100) : 0;
+      const pctO = total > 0 ? 100 - pctA : 0;
+
+      document.getElementById('sum-apple').textContent = `🍎 Apfel: ${appleVotes}/${total} (${pctA} %)`;
+      document.getElementById('sum-orange').textContent = `🍊 Orange: ${orangeVotes}/${total} (${pctO} %)`;
+
+      const barA = document.getElementById('bar-apple');
+      const barO = document.getElementById('bar-orange');
+      barA.style.width = pctA + '%';
+      barO.style.width = pctO + '%';
+      barA.textContent = pctA >= 14 ? `${pctA} %` : '';
+      barO.textContent = pctO >= 14 ? `${pctO} %` : '';
+
+      const badge = document.getElementById('final-badge');
+      if (total === 0) {
+        badge.textContent = 'Auswertung läuft…';
+        badge.className = 'final-badge';
+      } else if (appleVotes >= orangeVotes) {
+        badge.textContent = `Mehrheitsentscheidung: 🍎 Apfel (${pctA} %)`;
+        badge.className = 'final-badge apple';
+      } else {
+        badge.textContent = `Mehrheitsentscheidung: 🍊 Orange (${pctO} %)`;
+        badge.className = 'final-badge orange';
+      }
+    }
+
+    function renderForestLive() {
+      let appleVotes = 0;
+      let orangeVotes = 0;
+      const html = trees.map(tree => {
+        const ev = evalTree(tree, dp);
+        if (ev.vote === 'apple') appleVotes++; else orangeVotes++;
+        const state = ev.vote === 'apple' ? 'voted-apple' : 'voted-orange';
+        return buildTreeCardHtml(tree, ev, state);
+      }).join('');
+
+      document.getElementById('forest-grid').innerHTML = html;
+      updateResultSummary(appleVotes, orangeVotes);
+      setDots(3);
+      document.getElementById('step-text').textContent =
+        `Alle ${treeCount} Bäume haben abgestimmt: ${appleVotes}× Apfel vs. ${orangeVotes}× Orange. Verändere die Slider für Live-Updates!`;
+    }
+
+    function cancelAnimation() {
+      clearAllTimers();
+      animating = false;
+      const btn = document.getElementById('btn-animate');
+      btn.textContent = '▶ Schrittweise animieren';
+      btn.disabled = false;
+    }
+
     function runAnimation() {
-        if (animating) return;
-        animating = true;
+      if (animating) {
+        cancelAnimation();
+        renderForestLive();
+        return;
+      }
 
-        var votes = { a: 0, b: 0 };
+      animating = true;
+      clearAllTimers();
+      const btn = document.getElementById('btn-animate');
+      btn.textContent = '⏹ Animation abbrechen';
 
-        // Vorherige Runde wegräumen
-        resultEl.style.display = 'none';
-        nodes.forEach(function(n) {
-            n.wrapper.classList.remove('voted-a','voted-b');
-            n.voteEl.classList.remove('show','vote-a','vote-b');
-            n.voteEl.textContent = '';
+      // Phase 1: Datenpunkt an alle Bäume senden
+      setDots(1);
+      document.getElementById('step-text').textContent =
+        'Schritt 1/3: Der neue Datenpunkt wird parallel an alle Bäume im Wald gesendet…';
+      document.getElementById('forest-grid').innerHTML = trees.map(t => buildTreeCardHtml(t, null, 'pending')).join('');
+      updateResultSummary(0, 0);
+
+      let appleVotes = 0;
+      let orangeVotes = 0;
+
+      schedule(() => {
+        setDots(2);
+        document.getElementById('step-text').textContent =
+          'Schritt 2/3: Jeder Baum prüft seine 2 zugewiesenen Merkmale (max_features = 2) und stimmt ab…';
+
+        trees.forEach((tree, idx) => {
+          schedule(() => {
+            const card = document.getElementById('tree-card-' + tree.id);
+            if (card) {
+              card.classList.remove('pending');
+              card.classList.add('evaluating');
+            }
+          }, idx * 520);
+
+          schedule(() => {
+            const ev = evalTree(tree, dp);
+            if (ev.vote === 'apple') appleVotes++; else orangeVotes++;
+            const card = document.getElementById('tree-card-' + tree.id);
+            if (card) {
+              const temp = document.createElement('div');
+              temp.innerHTML = buildTreeCardHtml(tree, ev, ev.vote === 'apple' ? 'voted-apple' : 'voted-orange');
+              card.replaceWith(temp.firstElementChild);
+            }
+            updateResultSummary(appleVotes, orangeVotes);
+          }, idx * 520 + 260);
         });
 
-        // Schritt 1
-        setStep(1);
-        stepTxt.textContent = STEPS[0];
-
-        // Schritt 2 startet nach 1500 ms
-        setTimeout(function() {
-            setStep(2);
-            stepTxt.textContent = STEPS[1];
-
-            // Jeden Baum nacheinander per setTimeout-Kette verarbeiten
-            function processTree(idx) {
-                if (idx >= nodes.length) {
-                    // Alle Bäume fertig → Schritt 3
-                    setTimeout(function() {
-                        setStep(3);
-                        stepTxt.textContent = STEPS[2];
-
-                        cntA.textContent = votes.a;
-                        cntB.textContent = votes.b;
-
-                        var winner = votes.a >= votes.b ? 'a' : 'b';
-                        predEl.textContent = winner === 'a' ? '🍎 Apfel' : '🍊 Orange';
-                        predEl.className   = 'final-prediction ' + (winner === 'a' ? 'result-a' : 'result-b');
-                        resultEl.style.display = 'block';
-
-                        animating = false;
-                    }, 800);
-                    return;
-                }
-
-                // Aktuellen Baum abstimmen lassen
-                var n   = nodes[idx];          // direkte Referenz, kein querySelector!
-                var dec = decide();
-                votes[dec]++;
-
-                n.voteEl.textContent = dec === 'a' ? '🍎 Apfel' : '🍊 Orange';
-                n.voteEl.classList.add('show', dec === 'a' ? 'vote-a' : 'vote-b');
-                n.wrapper.classList.add(dec === 'a' ? 'voted-a' : 'voted-b');
-
-                // Nächsten Baum nach 600 ms
-                setTimeout(function() { processTree(idx + 1); }, 600);
-            }
-
-            processTree(0);   // Start mit Baum 0
-
-        }, 1500);
+        schedule(() => {
+          setDots(3);
+          document.getElementById('step-text').textContent =
+            `Schritt 3/3: Fertig! Mehrheitsentscheidung mit ${appleVotes}× Apfel gegen ${orangeVotes}× Orange.`;
+          animating = false;
+          btn.textContent = '▶ Schrittweise animieren';
+        }, trees.length * 520 + 360);
+      }, 750);
     }
 
-    // ── Event Listener ────────────────────────────────────────────────────────
-    slider.addEventListener('input', function(e) {
-        treeCount = parseInt(e.target.value, 10);
-        sliderVal.textContent = treeCount;
-        if (!animating) { buildForest(); clearVotes(); }
+    function syncSlidersToUI() {
+      document.getElementById('sl-red').value = dp.red;
+      document.getElementById('sl-weight').value = dp.weight;
+      document.getElementById('sl-diam').value = dp.diam;
+      document.getElementById('sl-sweet').value = dp.sweet;
+
+      document.getElementById('val-red').textContent = formatVal('red', dp.red);
+      document.getElementById('val-weight').textContent = formatVal('weight', dp.weight);
+      document.getElementById('val-diam').textContent = formatVal('diam', dp.diam);
+      document.getElementById('val-sweet').textContent = formatVal('sweet', dp.sweet);
+    }
+
+    function randomizeFruit() {
+      cancelAnimation();
+      dp.red = 10 + Math.floor(Math.random() * 86);
+      dp.weight = roundToStep(100 + Math.random() * 150, 5);
+      dp.diam = roundToStep(5 + Math.random() * 7, 0.5);
+      dp.sweet = roundToStep(8 + Math.random() * 8, 0.5);
+      syncSlidersToUI();
+      renderForestLive();
+    }
+
+    // Event Listeners
+    ['red', 'weight', 'diam', 'sweet'].forEach(key => {
+      document.getElementById('sl-' + key).addEventListener('input', (e) => {
+        cancelAnimation();
+        dp[key] = parseFloat(e.target.value);
+        document.getElementById('val-' + key).textContent = formatVal(key, dp[key]);
+        renderForestLive();
+      });
     });
 
-    startBtn.addEventListener('click', runAnimation);
-    resetBtn.addEventListener('click', doReset);
+    document.getElementById('sl-trees').addEventListener('input', (e) => {
+      treeCount = parseInt(e.target.value, 10);
+      document.getElementById('val-trees').textContent = `${treeCount} Bäume`;
+      generateForest();
+    });
 
-    // ── Start ─────────────────────────────────────────────────────────────────
-    generateDP();
-    buildForest();
-    setStep(0);
+    document.getElementById('btn-animate').addEventListener('click', runAnimation);
+    document.getElementById('btn-random-fruit').addEventListener('click', randomizeFruit);
+    document.getElementById('btn-rebuild').addEventListener('click', generateForest);
 
-}); // window.onload
-</script>
+    // Theme
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('random_forest_theme', theme); } catch (_) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('random_forest_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      syncSlidersToUI();
+      generateForest();
+    })();
+  </script>
 </body>
 </html>

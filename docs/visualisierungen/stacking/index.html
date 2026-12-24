@@ -1,1014 +1,1072 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ensemble Stacking - Interaktive Animation</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-primary: #0f1419;
-            --bg-secondary: #1a2332;
-            --bg-card: #232f3e;
-            --accent-blue: #3b82f6;
-            --accent-purple: #8b5cf6;
-            --accent-green: #10b981;
-            --accent-orange: #f59e0b;
-            --accent-pink: #ec4899;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --border-color: #334155;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 3rem;
-            position: relative;
-        }
-
-        header::before {
-            content: '';
-            position: absolute;
-            top: -50px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        h1 {
-            font-size: 2.75rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.75rem;
-            position: relative;
-        }
-
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            font-weight: 400;
-        }
-
-        .controls {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.875rem;
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
-        }
-
-        .btn-secondary {
-            background: var(--bg-card);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-secondary);
-            border-color: var(--accent-blue);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .step-indicator {
-            display: flex;
-            justify-content: center;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .step-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--bg-card);
-            border: 2px solid var(--border-color);
-            transition: all 0.3s ease;
-        }
-
-        .step-dot.active {
-            background: var(--accent-purple);
-            border-color: var(--accent-purple);
-            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
-        }
-
-        .step-dot.completed {
-            background: var(--accent-green);
-            border-color: var(--accent-green);
-        }
-
-        .animation-container {
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            padding: 2.5rem;
-            border: 1px solid var(--border-color);
-            min-height: 500px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .animation-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
-        }
-
-        .stage {
-            display: none;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .stage.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .stage-title {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.875rem;
-            color: var(--accent-purple);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 0.5rem;
-        }
-
-        .stage-heading {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-
-        .stage-description {
-            color: var(--text-secondary);
-            line-height: 1.7;
-            margin-bottom: 2rem;
-            max-width: 600px;
-        }
-
-        /* Data Flow Visualization */
-        .flow-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2rem;
-            padding: 1rem 0;
-        }
-
-        .data-block {
-            background: var(--bg-card);
-            border-radius: 12px;
-            padding: 1.25rem 2rem;
-            border: 2px solid var(--border-color);
-            text-align: center;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        .data-block.highlight {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
-        }
-
-        .data-block-label {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.5rem;
-        }
-
-        .data-block-content {
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        .arrow-down {
-            width: 2px;
-            height: 40px;
-            background: linear-gradient(180deg, var(--accent-blue), var(--accent-purple));
-            position: relative;
-        }
-
-        .arrow-down::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-top: 10px solid var(--accent-purple);
-        }
-
-        .arrow-down.animated {
-            animation: flowDown 1.5s ease-in-out infinite;
-        }
-
-        @keyframes flowDown {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
-        }
-
-        /* Model Cards */
-        .models-row {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .model-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 2px solid var(--border-color);
-            width: 180px;
-            text-align: center;
-            transition: all 0.4s ease;
-            opacity: 0;
-            transform: translateY(30px);
-        }
-
-        .model-card.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .model-card:nth-child(1) { transition-delay: 0.1s; }
-        .model-card:nth-child(2) { transition-delay: 0.2s; }
-        .model-card:nth-child(3) { transition-delay: 0.3s; }
-
-        .model-card.processing {
-            border-color: var(--accent-orange);
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
-        }
-
-        .model-card.done {
-            border-color: var(--accent-green);
-        }
-
-        .model-icon {
-            width: 50px;
-            height: 50px;
-            margin: 0 auto 1rem;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .model-card:nth-child(1) .model-icon {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-        }
-
-        .model-card:nth-child(2) .model-icon {
-            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-        }
-
-        .model-card:nth-child(3) .model-icon {
-            background: linear-gradient(135deg, #ec4899, #be185d);
-        }
-
-        .model-name {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .model-type {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.7rem;
-            color: var(--text-secondary);
-        }
-
-        .model-prediction {
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-color);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.875rem;
-            color: var(--accent-green);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .model-prediction.visible {
-            opacity: 1;
-        }
-
-        /* Meta Model */
-        .meta-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.5rem;
-        }
-
-        .predictions-collector {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .prediction-chip {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 0.5rem 1rem;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.8rem;
-            opacity: 0;
-            transform: scale(0.8);
-            transition: all 0.3s ease;
-        }
-
-        .prediction-chip.visible {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .prediction-chip:nth-child(1) { border-color: var(--accent-blue); color: var(--accent-blue); }
-        .prediction-chip:nth-child(2) { border-color: var(--accent-purple); color: var(--accent-purple); }
-        .prediction-chip:nth-child(3) { border-color: var(--accent-pink); color: var(--accent-pink); }
-
-        .meta-model {
-            background: linear-gradient(135deg, var(--bg-card), #2a3a4d);
-            border: 3px solid var(--accent-green);
-            border-radius: 20px;
-            padding: 2rem 3rem;
-            text-align: center;
-            box-shadow: 0 0 40px rgba(16, 185, 129, 0.2);
-            opacity: 0;
-            transform: scale(0.9);
-            transition: all 0.5s ease;
-        }
-
-        .meta-model.visible {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .meta-model-label {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--accent-green);
-            letter-spacing: 1px;
-            margin-bottom: 0.5rem;
-        }
-
-        .meta-model-name {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .final-prediction {
-            font-family: 'Space Mono', monospace;
-            font-size: 1.5rem;
-            color: var(--accent-green);
-            margin-top: 1rem;
-            opacity: 0;
-            transition: opacity 0.5s ease;
-        }
-
-        .final-prediction.visible {
-            opacity: 1;
-        }
-
-        /* Architecture Diagram */
-        .architecture {
-            position: relative;
-            padding: 2rem 0;
-        }
-
-        .level {
-            margin-bottom: 3rem;
-        }
-
-        .level-label {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-            padding-left: 1rem;
-            border-left: 3px solid var(--accent-purple);
-        }
-
-        /* Info Cards */
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        .info-card {
-            background: var(--bg-card);
-            border-radius: 12px;
-            padding: 1.5rem;
-            border: 1px solid var(--border-color);
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.4s ease;
-        }
-
-        .info-card.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .info-card:nth-child(1) { transition-delay: 0.1s; }
-        .info-card:nth-child(2) { transition-delay: 0.2s; }
-        .info-card:nth-child(3) { transition-delay: 0.3s; }
-
-        .info-icon {
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .info-title {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .info-text {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* Pulse Animation */
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .pulse {
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        /* Loading dots */
-        .loading-dots {
-            display: inline-flex;
-            gap: 4px;
-        }
-
-        .loading-dots span {
-            width: 6px;
-            height: 6px;
-            background: var(--accent-orange);
-            border-radius: 50%;
-            animation: bounce 1.4s ease-in-out infinite;
-        }
-
-        .loading-dots span:nth-child(1) { animation-delay: 0s; }
-        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
-        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-        @keyframes bounce {
-            0%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-8px); }
-        }
-
-        /* Summary Stage */
-        .summary-diagram {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 2rem;
-            margin-top: 1.5rem;
-        }
-
-        .diagram-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .diagram-box {
-            background: var(--bg-secondary);
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.75rem 1.25rem;
-            font-size: 0.85rem;
-            text-align: center;
-        }
-
-        .diagram-box.data { border-color: var(--accent-blue); }
-        .diagram-box.model1 { border-color: var(--accent-blue); }
-        .diagram-box.model2 { border-color: var(--accent-purple); }
-        .diagram-box.model3 { border-color: var(--accent-pink); }
-        .diagram-box.meta { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.1); }
-
-        .diagram-arrow {
-            color: var(--text-secondary);
-            font-size: 1.25rem;
-        }
-
-        .key-points {
-            margin-top: 2rem;
-        }
-
-        .key-point {
-            display: flex;
-            align-items: flex-start;
-            gap: 1rem;
-            margin-bottom: 1rem;
-            padding: 1rem;
-            background: var(--bg-card);
-            border-radius: 12px;
-            border-left: 3px solid var(--accent-purple);
-        }
-
-        .key-point-icon {
-            font-size: 1.25rem;
-            flex-shrink: 0;
-        }
-
-        .key-point-text {
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            h1 { font-size: 2rem; }
-            .animation-container { padding: 1.5rem; }
-            .model-card { width: 150px; padding: 1rem; }
-            .meta-model { padding: 1.5rem; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ensemble Stacking – Interaktive Visualisierung</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    /* Navigation & Step Dots */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-indicator {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .step-dot:hover { border-color: var(--indigo); color: var(--text-main); }
+    .step-dot.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+    .step-dot.completed {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    /* Stages */
+    .stage { display: none; }
+    .stage.active { display: block; animation: fadeIn 0.28s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+    .stage-heading { font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; }
+    .stage-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 78ch;
+      margin-bottom: 18px;
+    }
+
+    .scenario-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+    }
+
+    /* Grids & Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .sub-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      transition: opacity 0.3s, transform 0.3s, border-color 0.25s;
+    }
+    .sub-card.anim-item { opacity: 0; transform: translateY(10px); }
+    .sub-card.anim-item.visible { opacity: 1; transform: translateY(0); }
+    .sub-card h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 6px; }
+    .sub-card p { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Out-of-Fold CV Visualization */
+    .cv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .cv-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .cv-grid { grid-template-columns: 1fr; } }
+
+    .fold-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fold-row {
+      display: grid;
+      grid-template-columns: 78px repeat(5, 1fr);
+      gap: 6px;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .fold-row.active-fold {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .fold-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .fold-cell {
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .fold-cell.train {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--sky);
+    }
+    .fold-cell.val {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .oof-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    .oof-table th, .oof-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .oof-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-subtle);
+    }
+    .oof-table tr.highlight-row td {
+      background: var(--amber-soft);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .warn-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid var(--rose);
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    /* Models Row */
+    .models-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 760px) { .models-row { grid-template-columns: 1fr; } }
+
+    .model-card {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .model-card.processing {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-soft);
+    }
+    .model-card.done { border-color: var(--emerald); }
+
+    .model-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .model-name { font-weight: 800; font-size: 0.94rem; margin-bottom: 2px; }
+    .model-type { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px; }
+    .model-pred {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--emerald);
+    }
+
+    .flow-arrow {
+      text-align: center;
+      font-size: 1.35rem;
+      color: var(--indigo);
+      margin: 12px 0;
+      font-weight: 800;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .pred-chip {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--indigo);
+      color: var(--indigo);
+    }
+
+    .meta-box {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--bg-subtle);
+      border: 2px solid var(--emerald);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .meta-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .meta-formula {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+    .final-score {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    /* Interactive Sandbox */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .sandbox-grid { grid-template-columns: 1fr; } }
+
+    .sb-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sb-title { font-size: 0.86rem; font-weight: 800; }
+
+    .sb-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sb-slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .sb-val { font-family: var(--font-mono); color: var(--indigo); }
+    input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; }
+
+    .compare-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .bar-track {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .bar-threshold {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text-muted);
+    }
+    .decision-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .decision-tag.pos { background: var(--rose-soft); color: var(--rose); }
+    .decision-tag.neg { background: var(--emerald-soft); color: var(--emerald); }
+
+    /* Summary Architecture */
+    .arch-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .arch-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .arch-node {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .arch-node.oof { border-color: var(--amber); background: var(--amber-soft); }
+    .arch-node.meta { border-color: var(--emerald); background: var(--emerald-soft); }
+    .arch-arrow { font-size: 1.1rem; color: var(--indigo); font-weight: 800; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Ensemble Stacking</h1>
-            <p class="subtitle">Eine interaktive Einführung in Meta-Learning</p>
-        </header>
-
-        <div class="controls">
-            <button class="btn btn-secondary" id="prevBtn" disabled>
-                ← Zurück
-            </button>
-            <button class="btn btn-primary" id="nextBtn">
-                Weiter →
-            </button>
-            <button class="btn btn-secondary" id="resetBtn">
-                ↺ Neu starten
-            </button>
-        </div>
-
-        <div class="step-indicator">
-            <div class="step-dot active" data-step="0"></div>
-            <div class="step-dot" data-step="1"></div>
-            <div class="step-dot" data-step="2"></div>
-            <div class="step-dot" data-step="3"></div>
-            <div class="step-dot" data-step="4"></div>
-            <div class="step-dot" data-step="5"></div>
-        </div>
-
-        <div class="animation-container">
-            <!-- Stage 0: Einführung -->
-            <div class="stage active" id="stage0">
-                <span class="stage-title">Schritt 1 von 6</span>
-                <h2 class="stage-heading">Was ist Ensemble Stacking?</h2>
-                <p class="stage-description">
-                    Stacking ist eine fortgeschrittene Ensemble-Methode, bei der mehrere verschiedene Modelle 
-                    kombiniert werden. Die Vorhersagen der Basis-Modelle werden als <strong>neue Features</strong> 
-                    für ein übergeordnetes <strong>Meta-Modell</strong> verwendet.
-                </p>
-                
-                <div class="info-grid">
-                    <div class="info-card" id="info1">
-                        <div class="info-icon">🧩</div>
-                        <div class="info-title">Vielfalt nutzen</div>
-                        <div class="info-text">
-                            Verschiedene Algorithmen haben unterschiedliche Stärken. Stacking kombiniert diese intelligent.
-                        </div>
-                    </div>
-                    <div class="info-card" id="info2">
-                        <div class="info-icon">📊</div>
-                        <div class="info-title">Zwei Ebenen</div>
-                        <div class="info-text">
-                            Level 0: Basis-Modelle machen Vorhersagen. Level 1: Meta-Modell lernt aus diesen.
-                        </div>
-                    </div>
-                    <div class="info-card" id="info3">
-                        <div class="info-icon">🎯</div>
-                        <div class="info-title">Bessere Genauigkeit</div>
-                        <div class="info-text">
-                            Das Meta-Modell lernt, wann welches Basis-Modell am besten funktioniert.
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stage 1: Trainingsdaten -->
-            <div class="stage" id="stage1">
-                <span class="stage-title">Schritt 2 von 6</span>
-                <h2 class="stage-heading">Die Trainingsdaten</h2>
-                <p class="stage-description">
-                    Alles beginnt mit den Trainingsdaten. Diese werden an alle Basis-Modelle gleichzeitig übergeben.
-                </p>
-                
-                <div class="flow-container">
-                    <div class="data-block highlight pulse" id="trainData">
-                        <div class="data-block-label">TRAININGSDATEN</div>
-                        <div class="data-block-content">📊 X_train, y_train</div>
-                    </div>
-                    
-                    <div class="arrow-down animated"></div>
-                    
-                    <div style="display: flex; gap: 3rem;">
-                        <div class="arrow-down animated" style="transform: rotate(-30deg);"></div>
-                        <div class="arrow-down animated"></div>
-                        <div class="arrow-down animated" style="transform: rotate(30deg);"></div>
-                    </div>
-                    
-                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 1rem;">
-                        Die Daten fließen zu den Basis-Modellen...
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stage 2: Basis-Modelle -->
-            <div class="stage" id="stage2">
-                <span class="stage-title">Schritt 3 von 6</span>
-                <h2 class="stage-heading">Level 0: Basis-Modelle</h2>
-                <p class="stage-description">
-                    Verschiedene Algorithmen werden auf den gleichen Daten trainiert. 
-                    Jedes Modell hat seine eigene Art, Muster zu erkennen.
-                </p>
-                
-                <div class="flow-container">
-                    <div class="models-row">
-                        <div class="model-card" id="model1">
-                            <div class="model-icon">🌳</div>
-                            <div class="model-name">Decision Tree</div>
-                            <div class="model-type">Regel-basiert</div>
-                            <div class="model-prediction" id="pred1">
-                                <div class="loading-dots">
-                                    <span></span><span></span><span></span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="model-card" id="model2">
-                            <div class="model-icon">📈</div>
-                            <div class="model-name">Lineare Reg.</div>
-                            <div class="model-type">Linear</div>
-                            <div class="model-prediction" id="pred2">
-                                <div class="loading-dots">
-                                    <span></span><span></span><span></span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="model-card" id="model3">
-                            <div class="model-icon">🧠</div>
-                            <div class="model-name">Neural Network</div>
-                            <div class="model-type">Deep Learning</div>
-                            <div class="model-prediction" id="pred3">
-                                <div class="loading-dots">
-                                    <span></span><span></span><span></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stage 3: Vorhersagen -->
-            <div class="stage" id="stage3">
-                <span class="stage-title">Schritt 4 von 6</span>
-                <h2 class="stage-heading">Vorhersagen der Basis-Modelle</h2>
-                <p class="stage-description">
-                    Jedes Modell erzeugt seine eigene Vorhersage. Diese unterschiedlichen 
-                    Perspektiven werden nun gesammelt und kombiniert.
-                </p>
-                
-                <div class="flow-container">
-                    <div class="models-row">
-                        <div class="model-card visible done" id="model1b">
-                            <div class="model-icon">🌳</div>
-                            <div class="model-name">Decision Tree</div>
-                            <div class="model-type">Regel-basiert</div>
-                            <div class="model-prediction visible">Pred: 0.72</div>
-                        </div>
-                        
-                        <div class="model-card visible done" id="model2b">
-                            <div class="model-icon">📈</div>
-                            <div class="model-name">Lineare Reg.</div>
-                            <div class="model-type">Linear</div>
-                            <div class="model-prediction visible">Pred: 0.68</div>
-                        </div>
-                        
-                        <div class="model-card visible done" id="model3b">
-                            <div class="model-icon">🧠</div>
-                            <div class="model-name">Neural Network</div>
-                            <div class="model-type">Deep Learning</div>
-                            <div class="model-prediction visible">Pred: 0.81</div>
-                        </div>
-                    </div>
-                    
-                    <div class="arrow-down animated"></div>
-                    
-                    <div class="predictions-collector">
-                        <div class="prediction-chip" id="chip1">🌳 0.72</div>
-                        <div class="prediction-chip" id="chip2">📈 0.68</div>
-                        <div class="prediction-chip" id="chip3">🧠 0.81</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stage 4: Meta-Modell -->
-            <div class="stage" id="stage4">
-                <span class="stage-title">Schritt 5 von 6</span>
-                <h2 class="stage-heading">Level 1: Das Meta-Modell</h2>
-                <p class="stage-description">
-                    Das Meta-Modell nimmt die Vorhersagen als Input und lernt, diese optimal zu kombinieren.
-                    Es erkennt Muster: "Wenn Modell A unsicher ist, vertraue Modell B mehr."
-                </p>
-                
-                <div class="meta-section">
-                    <div class="predictions-collector">
-                        <div class="prediction-chip visible">🌳 0.72</div>
-                        <div class="prediction-chip visible">📈 0.68</div>
-                        <div class="prediction-chip visible">🧠 0.81</div>
-                    </div>
-                    
-                    <div class="arrow-down animated"></div>
-                    
-                    <div class="meta-model" id="metaModel">
-                        <div class="meta-model-label">META-MODELL (LEVEL 1)</div>
-                        <div class="meta-model-name">🔮 Lineare Regression</div>
-                        <div style="font-size: 0.85rem; color: var(--text-secondary);">
-                            Lernt optimale Gewichtung
-                        </div>
-                        <div class="final-prediction" id="finalPred">
-                            <div class="loading-dots">
-                                <span></span><span></span><span></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stage 5: Zusammenfassung -->
-            <div class="stage" id="stage5">
-                <span class="stage-title">Schritt 6 von 6</span>
-                <h2 class="stage-heading">Zusammenfassung</h2>
-                <p class="stage-description">
-                    Ensemble Stacking kombiniert die Stärken verschiedener Modelle durch 
-                    ein lernendes Meta-Modell für optimale Vorhersagen.
-                </p>
-                
-                <div class="summary-diagram">
-                    <div class="diagram-row">
-                        <div class="diagram-box data">📊 Daten</div>
-                    </div>
-                    <div class="diagram-row">
-                        <span class="diagram-arrow">↓</span>
-                    </div>
-                    <div class="diagram-row">
-                        <div class="diagram-box model1">🌳 Tree</div>
-                        <div class="diagram-box model2">📈 LogReg</div>
-                        <div class="diagram-box model3">🧠 NN</div>
-                    </div>
-                    <div class="diagram-row">
-                        <span class="diagram-arrow">↘</span>
-                        <span class="diagram-arrow">↓</span>
-                        <span class="diagram-arrow">↙</span>
-                    </div>
-                    <div class="diagram-row">
-                        <div class="diagram-box meta">🔮 Meta-Modell → Finale Vorhersage: 0.76</div>
-                    </div>
-                </div>
-                
-                <div class="key-points">
-                    <div class="key-point">
-                        <span class="key-point-icon">✅</span>
-                        <span class="key-point-text">
-                            <strong>Diversität ist Stärke:</strong> Verschiedene Modelle machen unterschiedliche Fehler. 
-                            Das Meta-Modell lernt, diese auszugleichen.
-                        </span>
-                    </div>
-                    <div class="key-point">
-                        <span class="key-point-icon">✅</span>
-                        <span class="key-point-text">
-                            <strong>Cross-Validation wichtig:</strong> In der Praxis werden die Basis-Modelle mit 
-                            K-Fold CV trainiert, um Overfitting zu vermeiden.
-                        </span>
-                    </div>
-                    <div class="key-point">
-                        <span class="key-point-icon">✅</span>
-                        <span class="key-point-text">
-                            <strong>Flexibel kombinierbar:</strong> Beliebige Algorithmen als Basis-Modelle 
-                            und für das Meta-Modell verwendbar.
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🧱 Ensemble Stacking – Meta-Learning mit Out-of-Fold CV</h1>
+        <p>Wie ein Level-1-Meta-Modell die Wahrscheinlichkeiten diverser Level-0-Basismodelle kombiniert</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" id="resetBtn">↺ Neu starten</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        let currentStep = 0;
-        const totalSteps = 6;
-        
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const stepDots = document.querySelectorAll('.step-dot');
-        
-        function updateUI() {
-            // Update stages
-            document.querySelectorAll('.stage').forEach((stage, index) => {
-                stage.classList.toggle('active', index === currentStep);
-            });
-            
-            // Update step dots
-            stepDots.forEach((dot, index) => {
-                dot.classList.remove('active', 'completed');
-                if (index === currentStep) {
-                    dot.classList.add('active');
-                } else if (index < currentStep) {
-                    dot.classList.add('completed');
-                }
-            });
-            
-            // Update buttons
-            prevBtn.disabled = currentStep === 0;
-            nextBtn.textContent = currentStep === totalSteps - 1 ? '✓ Fertig' : 'Weiter →';
-            
-            // Trigger stage-specific animations
-            triggerStageAnimations();
+  <main>
+    <section class="card nav-bar">
+      <div class="step-indicator" role="tablist" aria-label="Schritte">
+        <button class="step-dot active" type="button" data-step="0">1. Überblick</button>
+        <button class="step-dot" type="button" data-step="1">2. Out-of-Fold CV</button>
+        <button class="step-dot" type="button" data-step="2">3. Level-0-Modelle</button>
+        <button class="step-dot" type="button" data-step="3">4. Meta-Modell</button>
+        <button class="step-dot" type="button" data-step="4">5. Sandbox</button>
+        <button class="step-dot" type="button" data-step="5">6. Zusammenfassung</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" id="prevBtn" disabled>← Zurück</button>
+        <button class="btn btn-primary" type="button" id="nextBtn">Weiter →</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <!-- Stage 0 -->
+      <div class="stage active" id="stage0">
+        <div class="stage-kicker">Schritt 1 von 6</div>
+        <h2 class="stage-heading">Was ist Ensemble Stacking?</h2>
+        <p class="stage-desc">
+          Beim <strong>Stacking</strong> (Stacked Generalization) werden mehrere unterschiedliche <strong>Level-0-Basismodelle</strong>
+          trainiert. Ihre Wahrscheinlichkeitsvorhersagen dienen als <strong>neue Meta-Features</strong> für ein
+          <strong>Level-1-Meta-Modell</strong>, das lernt, welchem Basismodell es wie stark vertrauen soll.
+        </p>
+
+        <div class="scenario-banner">
+          <strong>Durchgehendes Beispiel (Binäre Klassifikation):</strong> Wir schätzen die Kündigungswahrscheinlichkeit
+          <code>P(Churn)</code> eines Kunden. Als Level-0-Modelle nutzen wir <strong>Entscheidungsbaum</strong>,
+          <strong>Logistische Regression</strong> und <strong>Random Forest</strong>; als Level-1-Meta-Modell eine
+          <strong>Logistische Regression</strong>.
+        </div>
+
+        <div class="info-grid">
+          <div class="sub-card anim-item" id="s0-c1">
+            <h3>🧩 Heterogene Basismodelle (Level 0)</h3>
+            <p>Lineare Modelle, einzelne Bäume und Bagging-Ensembles erfassen unterschiedliche Muster und machen unterschiedliche Fehler.</p>
+          </div>
+          <div class="sub-card anim-item" id="s0-c2">
+            <h3>🛡️ Out-of-Fold gegen Data Leakage</h3>
+            <p>Meta-Features für das Training von Level 1 werden über K-Fold Cross-Validation erzeugt, niemals auf Trainingsvorhersagen.</p>
+          </div>
+          <div class="sub-card anim-item" id="s0-c3">
+            <h3>🔮 Lernende Kombination (Level 1)</h3>
+            <p>Statt naiv zu mitteln (Soft Voting), lernt die Meta-LogReg optimale Gewichte <code>w₁, w₂, w₃</code> für jedes Basismodell.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 1: Out-of-Fold CV -->
+      <div class="stage" id="stage1">
+        <div class="stage-kicker">Schritt 2 von 6</div>
+        <h2 class="stage-heading">Out-of-Fold-Vorhersagen per 5-Fold Cross-Validation</h2>
+        <p class="stage-desc">
+          Damit das Meta-Modell nicht auf überangepassten Trainingsvorhersagen lernt, teilen wir <code>X_train</code> in
+          <strong>K = 5 Folds</strong>. In jeder Runde trainieren die 3 Basismodelle auf 4 Folds (<code>Train</code>) und sagen
+          den zurückgehaltenen 5. Fold (<code>Val / OOF</code>) voraus.
+        </p>
+
+        <div class="cv-controls">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Fold auswählen:</span>
+          <button class="btn active" type="button" data-fold="0">Fold 1</button>
+          <button class="btn" type="button" data-fold="1">Fold 2</button>
+          <button class="btn" type="button" data-fold="2">Fold 3</button>
+          <button class="btn" type="button" data-fold="3">Fold 4</button>
+          <button class="btn" type="button" data-fold="4">Fold 5</button>
+        </div>
+
+        <div class="cv-grid">
+          <div>
+            <div class="fold-matrix" id="fold-matrix"></div>
+            <div class="warn-box">
+              <strong>Warum kein direktes Training auf In-Sample-Vorhersagen?</strong> Ein Entscheidungsbaum merkt sich Trainingsdaten oft zu ~99 %. Das Meta-Modell würde ihm blind vertrauen (<strong>Data Leakage</strong>) und auf neuen Daten versagen.
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <h3>Erzeugte Out-of-Fold-Matrix (Input für Level 1)</h3>
+            <p style="margin-bottom:10px;">Jeder Datensatz erhält genau eine unverfälschte OOF-Vorhersage pro Basismodell:</p>
+            <table class="oof-table" id="oof-table">
+              <thead>
+                <tr>
+                  <th>Fold</th>
+                  <th>🌳 Baum</th>
+                  <th>📈 LogReg</th>
+                  <th>🌲 RF</th>
+                  <th>Ziel y</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-row="0"><td>Fold 1</td><td>0.72</td><td>0.64</td><td>0.81</td><td>1</td></tr>
+                <tr data-row="1"><td>Fold 2</td><td>0.28</td><td>0.35</td><td>0.22</td><td>0</td></tr>
+                <tr data-row="2"><td>Fold 3</td><td>0.85</td><td>0.71</td><td>0.79</td><td>1</td></tr>
+                <tr data-row="3"><td>Fold 4</td><td>0.60</td><td>0.42</td><td>0.38</td><td>0</td></tr>
+                <tr data-row="4"><td>Fold 5</td><td>0.68</td><td>0.66</td><td>0.74</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 2: Level 0 -->
+      <div class="stage" id="stage2">
+        <div class="stage-kicker">Schritt 3 von 6</div>
+        <h2 class="stage-heading">Level 0: Basismodelle erzeugen Wahrscheinlichkeiten</h2>
+        <p class="stage-desc">
+          Für einen neuen Kunden (Testbeispiel) geben alle drei auf den vollständigen Trainingsdaten gefitteten
+          Basismodelle ihre geschätzte Kündigungswahrscheinlichkeit <code>P(Churn)</code> aus.
+        </p>
+
+        <div class="models-row">
+          <div class="model-card" id="m-card-1">
+            <div class="model-icon">🌳</div>
+            <div class="model-name">Entscheidungsbaum</div>
+            <div class="model-type">Regel-basiert · nicht-linear</div>
+            <div class="model-pred" id="m-pred-1">Berechnet…</div>
+          </div>
+          <div class="model-card" id="m-card-2">
+            <div class="model-icon">📈</div>
+            <div class="model-name">Logistische Regression</div>
+            <div class="model-type">Linear · gut kalibriert</div>
+            <div class="model-pred" id="m-pred-2">Berechnet…</div>
+          </div>
+          <div class="model-card" id="m-card-3">
+            <div class="model-icon">🌲</div>
+            <div class="model-name">Random Forest</div>
+            <div class="model-type">Bagging-Ensemble · stabil</div>
+            <div class="model-pred" id="m-pred-3">Berechnet…</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="chip-row" id="stage2-chips" style="opacity:0.25; transition:opacity 0.35s;">
+          <span class="pred-chip">🌳 P₁ = 0.72</span>
+          <span class="pred-chip">📈 P₂ = 0.64</span>
+          <span class="pred-chip">🌲 P₃ = 0.81</span>
+        </div>
+      </div>
+
+      <!-- Stage 3: Level 1 Meta-Model -->
+      <div class="stage" id="stage3">
+        <div class="stage-kicker">Schritt 4 von 6</div>
+        <h2 class="stage-heading">Level 1: Meta-Modell (Logistische Regression)</h2>
+        <p class="stage-desc">
+          Die Meta-Logistische-Regression wurde auf der Out-of-Fold-Matrix trainiert. Sie hat gelernt, dass der
+          Random Forest am zuverlässigsten ist (<code>w₃ = 2.6</code>), die LogReg gut ergänzt (<code>w₂ = 1.4</code>)
+          und der einzelne Entscheidungsbaum stärker streut (<code>w₁ = 0.6</code>).
+        </p>
+
+        <div class="chip-row" style="margin-bottom:8px;">
+          <span class="pred-chip">🌳 P₁ = 0.72</span>
+          <span class="pred-chip">📈 P₂ = 0.64</span>
+          <span class="pred-chip">🌲 P₃ = 0.81</span>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="meta-box" id="meta-box">
+          <div class="meta-kicker">Level-1-Meta-Modell · Logistische Regression</div>
+          <h3 style="margin-top:4px; font-size:1.1rem;">Gewichtete Kombination per Sigmoid-Funktion</h3>
+          <div class="meta-formula">
+            z = 0.60·(0.72) + 1.40·(0.64) + 2.60·(0.81) − 2.30 = <strong>1.134</strong><br>
+            P_Stacking = σ(1.134) = 1 / (1 + e<sup>−1.134</sup>) = <strong>0.757</strong>
+          </div>
+          <div class="final-score" id="meta-final-score">Berechnet…</div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">
+            Zum Vergleich: Einfacher Mittelwert (Soft Voting) = (0.72 + 0.64 + 0.81) / 3 = <strong>0.723</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Stage 4: Interactive Sandbox -->
+      <div class="stage" id="stage4">
+        <div class="stage-kicker">Schritt 5 von 6</div>
+        <h2 class="stage-heading">Interaktive Sandbox: Stacking vs. Soft Voting</h2>
+        <p class="stage-desc">
+          Verändere die Wahrscheinlichkeiten der Basismodelle und die gelernten Gewichte des Meta-Modells live.
+          Beobachte, wann Stacking eine andere — und bessere — Entscheidung trifft als einfaches Mitteln!
+        </p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="btn" type="button" onclick="applyPreset('learned')">Preset: Gelernte Gewichte</button>
+          <button class="btn" type="button" onclick="applyPreset('conflict')">Preset: Konfliktfall (Baum irrt)</button>
+          <button class="btn" type="button" onclick="applyPreset('equal')">Preset: Gleichgewichtet</button>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="sb-panel">
+            <div class="sb-title">Level-0-Vorhersagen (Wahrscheinlichkeiten)</div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>🌳 Entscheidungsbaum (P₁)</span><span class="sb-val" id="sb-v-p1">0.72</span></div>
+              <input type="range" id="sb-p1" min="0" max="1" step="0.01" value="0.72">
+            </div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>📈 Logistische Regression (P₂)</span><span class="sb-val" id="sb-v-p2">0.64</span></div>
+              <input type="range" id="sb-p2" min="0" max="1" step="0.01" value="0.64">
+            </div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>🌲 Random Forest (P₃)</span><span class="sb-val" id="sb-v-p3">0.81</span></div>
+              <input type="range" id="sb-p3" min="0" max="1" step="0.01" value="0.81">
+            </div>
+
+            <div class="sb-title" style="margin-top:6px;">Level-1-Meta-Gewichte (Logistische Regression)</div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>Gewicht w₁ (Entscheidungsbaum)</span><span class="sb-val" id="sb-v-w1">0.60</span></div>
+              <input type="range" id="sb-w1" min="0" max="4" step="0.1" value="0.6">
+            </div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>Gewicht w₂ (Logistische Reg.)</span><span class="sb-val" id="sb-v-w2">1.40</span></div>
+              <input type="range" id="sb-w2" min="0" max="4" step="0.1" value="1.4">
+            </div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>Gewicht w₃ (Random Forest)</span><span class="sb-val" id="sb-v-w3">2.60</span></div>
+              <input type="range" id="sb-w3" min="0" max="4" step="0.1" value="2.6">
+            </div>
+            <div class="sb-slider-row">
+              <div class="sb-slider-head"><span>Bias b (Schwellen-Offset)</span><span class="sb-val" id="sb-v-b">-2.30</span></div>
+              <input type="range" id="sb-b" min="-5" max="2" step="0.1" value="-2.3">
+            </div>
+          </div>
+
+          <div class="sb-panel">
+            <div class="sb-title">Live-Vergleich (Entscheidungsschwelle = 0.50)</div>
+
+            <div class="compare-card">
+              <div class="compare-head">
+                <span>🔮 Stacking (Meta-LogReg)</span>
+                <span class="decision-tag pos" id="sb-stack-tag">Churn (1)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="sb-stack-bar" style="width:76%; background:var(--emerald);"></div>
+                <div class="bar-threshold" title="Schwelle 0.50"></div>
+              </div>
+              <div style="font-family:var(--font-mono); font-size:0.78rem;" id="sb-stack-text">P = 0.757</div>
+            </div>
+
+            <div class="compare-card">
+              <div class="compare-head">
+                <span>⚖️ Einfacher Mittelwert (Soft Voting)</span>
+                <span class="decision-tag pos" id="sb-vote-tag">Churn (1)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="sb-vote-bar" style="width:72%; background:var(--indigo);"></div>
+                <div class="bar-threshold" title="Schwelle 0.50"></div>
+              </div>
+              <div style="font-family:var(--font-mono); font-size:0.78rem;" id="sb-vote-text">P = 0.723</div>
+            </div>
+
+            <div class="compare-card" style="background:var(--bg-subtle);">
+              <div style="font-size:0.76rem; font-weight:800; color:var(--text-muted); margin-bottom:4px;">RECHENWEG META-MODELL</div>
+              <div style="font-family:var(--font-mono); font-size:0.76rem; line-height:1.6;" id="sb-formula"></div>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;" id="sb-diff-note"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 5: Summary -->
+      <div class="stage" id="stage5">
+        <div class="stage-kicker">Schritt 6 von 6</div>
+        <h2 class="stage-heading">Zusammenfassung &amp; Gesamtarchitektur</h2>
+        <p class="stage-desc">
+          Stacking verbindet die Stärken heterogener Basismodelle über Out-of-Fold-Vorhersagen und ein reguliertes
+          Meta-Modell zu einer robusteren Gesamtvorhersage.
+        </p>
+
+        <div class="arch-box">
+          <div class="arch-row"><div class="arch-node">📊 Trainingsdaten (X_train, y_train)</div></div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row"><div class="arch-node oof">🔄 5-Fold Cross-Validation (verhindert Data Leakage)</div></div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row">
+            <div class="arch-node">🌳 Entscheidungsbaum</div>
+            <div class="arch-node">📈 Logistische Regression</div>
+            <div class="arch-node">🌲 Random Forest</div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row"><div class="arch-node oof">📋 Out-of-Fold Meta-Features (P₁, P₂, P₃)</div></div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row"><div class="arch-node meta">🔮 Level-1-Meta-Modell (Logistische Regression) → Finale Wahrscheinlichkeit</div></div>
+        </div>
+
+        <div class="info-grid">
+          <div class="sub-card">
+            <h3>✅ Diversität schlägt Gleichartigkeit</h3>
+            <p>Je unterschiedlicher die Level-0-Modelle (z. B. Baum + Linear + Ensemble), desto mehr profitiert das Meta-Modell.</p>
+          </div>
+          <div class="sub-card">
+            <h3>✅ Out-of-Fold ist Pflicht</h3>
+            <p>In <code>scikit-learn</code> erledigt <code>StackingClassifier(cv=5)</code> das K-Fold-OOF-Training automatisch im Hintergrund.</p>
+          </div>
+          <div class="sub-card">
+            <h3>✅ Einfaches Meta-Modell wählen</h3>
+            <p>Eine regularisierte Logistische Regression (oder Ridge bei Regression) verhindert Overfitting auf Ebene 1.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const totalSteps = 6;
+    let currentStep = 0;
+    let activeFold = 0;
+    let timers = [];
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const stepDots = document.querySelectorAll('.step-dot');
+
+    function clearAllTimers() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
+    }
+
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      timers.push(id);
+      return id;
+    }
+
+    function renderFoldMatrix() {
+      const container = document.getElementById('fold-matrix');
+      let html = '';
+      for (let r = 0; r < 5; r++) {
+        const isAct = r === activeFold;
+        html += `<div class="fold-row ${isAct ? 'active-fold' : ''}">
+          <span class="fold-label">Runde ${r + 1}</span>`;
+        for (let c = 0; c < 5; c++) {
+          const isVal = c === r;
+          html += `<div class="fold-cell ${isVal ? 'val' : 'train'}">${isVal ? 'Val (OOF)' : 'Train'}</div>`;
         }
-        
-        function triggerStageAnimations() {
-            // Stage 0: Info cards
-            if (currentStep === 0) {
-                setTimeout(() => {
-                    document.getElementById('info1').classList.add('visible');
-                }, 100);
-                setTimeout(() => {
-                    document.getElementById('info2').classList.add('visible');
-                }, 200);
-                setTimeout(() => {
-                    document.getElementById('info3').classList.add('visible');
-                }, 300);
-            }
-            
-            // Stage 2: Model cards appear
-            if (currentStep === 2) {
-                const models = document.querySelectorAll('#stage2 .model-card');
-                models.forEach((card, i) => {
-                    setTimeout(() => {
-                        card.classList.add('visible');
-                    }, i * 200);
-                });
-                
-                // Show loading, then predictions
-                setTimeout(() => {
-                    models.forEach(card => card.classList.add('processing'));
-                }, 800);
-                
-                setTimeout(() => {
-                    document.querySelectorAll('#stage2 .model-prediction').forEach(p => {
-                        p.classList.add('visible');
-                    });
-                }, 1000);
-                
-                setTimeout(() => {
-                    models.forEach(card => {
-                        card.classList.remove('processing');
-                        card.classList.add('done');
-                    });
-                    document.getElementById('pred1').innerHTML = 'Pred: 0.72';
-                    document.getElementById('pred2').innerHTML = 'Pred: 0.68';
-                    document.getElementById('pred3').innerHTML = 'Pred: 0.81';
-                }, 2500);
-            }
-            
-            // Stage 3: Chips appear
-            if (currentStep === 3) {
-                setTimeout(() => document.getElementById('chip1').classList.add('visible'), 300);
-                setTimeout(() => document.getElementById('chip2').classList.add('visible'), 500);
-                setTimeout(() => document.getElementById('chip3').classList.add('visible'), 700);
-            }
-            
-            // Stage 4: Meta model
-            if (currentStep === 4) {
-                setTimeout(() => {
-                    document.getElementById('metaModel').classList.add('visible');
-                }, 300);
-                
-                setTimeout(() => {
-                    document.getElementById('finalPred').classList.add('visible');
-                }, 800);
-                
-                setTimeout(() => {
-                    document.getElementById('finalPred').innerHTML = '✓ Finale Vorhersage: <strong>0.76</strong>';
-                }, 2000);
-            }
-        }
-        
-        nextBtn.addEventListener('click', () => {
-            if (currentStep < totalSteps - 1) {
-                currentStep++;
-                updateUI();
-            }
+        html += '</div>';
+      }
+      container.innerHTML = html;
+
+      document.querySelectorAll('.cv-controls [data-fold]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.fold, 10) === activeFold);
+      });
+      document.querySelectorAll('#oof-table tbody tr').forEach(tr => {
+        tr.classList.toggle('highlight-row', parseInt(tr.dataset.row, 10) === activeFold);
+      });
+    }
+
+    function resetStageAnimations() {
+      document.querySelectorAll('.anim-item').forEach(el => el.classList.remove('visible'));
+      ['m-card-1', 'm-card-2', 'm-card-3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('processing', 'done');
+      });
+      document.getElementById('m-pred-1').textContent = 'Berechnet…';
+      document.getElementById('m-pred-2').textContent = 'Berechnet…';
+      document.getElementById('m-pred-3').textContent = 'Berechnet…';
+      document.getElementById('stage2-chips').style.opacity = '0.25';
+      document.getElementById('meta-final-score').textContent = 'Berechnet…';
+    }
+
+    function triggerStageAnimations() {
+      clearAllTimers();
+      resetStageAnimations();
+
+      if (currentStep === 0) {
+        schedule(() => document.getElementById('s0-c1').classList.add('visible'), 80);
+        schedule(() => document.getElementById('s0-c2').classList.add('visible'), 180);
+        schedule(() => document.getElementById('s0-c3').classList.add('visible'), 280);
+      } else if (currentStep === 1) {
+        renderFoldMatrix();
+      } else if (currentStep === 2) {
+        const cards = [
+          { card: 'm-card-1', pred: 'm-pred-1', text: 'P₁(Churn) = 0.72' },
+          { card: 'm-card-2', pred: 'm-pred-2', text: 'P₂(Churn) = 0.64' },
+          { card: 'm-card-3', pred: 'm-pred-3', text: 'P₃(Churn) = 0.81' }
+        ];
+        cards.forEach((item, i) => {
+          schedule(() => {
+            document.getElementById(item.card).classList.add('processing');
+          }, i * 380 + 120);
+          schedule(() => {
+            const c = document.getElementById(item.card);
+            c.classList.remove('processing');
+            c.classList.add('done');
+            document.getElementById(item.pred).textContent = item.text;
+          }, i * 380 + 480);
         });
-        
-        prevBtn.addEventListener('click', () => {
-            if (currentStep > 0) {
-                currentStep--;
-                updateUI();
-            }
-        });
-        
-        resetBtn.addEventListener('click', () => {
-            currentStep = 0;
-            
-            // Reset all animations
-            document.querySelectorAll('.visible').forEach(el => el.classList.remove('visible'));
-            document.querySelectorAll('.processing, .done').forEach(el => {
-                el.classList.remove('processing', 'done');
-            });
-            
-            // Reset prediction texts
-            document.getElementById('pred1').innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
-            document.getElementById('pred2').innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
-            document.getElementById('pred3').innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
-            document.getElementById('finalPred').innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
-            
-            updateUI();
-        });
-        
-        // Initialize
-        updateUI();
-    </script>
+        schedule(() => {
+          document.getElementById('stage2-chips').style.opacity = '1';
+        }, 1450);
+      } else if (currentStep === 3) {
+        schedule(() => {
+          document.getElementById('meta-final-score').textContent = '✓ Finale Vorhersage: P(Churn) = 0.757 → Klasse 1 (Churn)';
+        }, 650);
+      } else if (currentStep === 4) {
+        updateSandbox();
+      }
+    }
+
+    function goToStep(step) {
+      currentStep = Math.max(0, Math.min(totalSteps - 1, step));
+      document.querySelectorAll('.stage').forEach((st, idx) => {
+        st.classList.toggle('active', idx === currentStep);
+      });
+      stepDots.forEach((dot, idx) => {
+        dot.classList.remove('active', 'completed');
+        if (idx === currentStep) dot.classList.add('active');
+        else if (idx < currentStep) dot.classList.add('completed');
+      });
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === totalSteps - 1;
+      nextBtn.textContent = currentStep === totalSteps - 1 ? '✓ Ende' : 'Weiter →';
+      triggerStageAnimations();
+    }
+
+    // Sandbox
+    function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+
+    function updateSandbox() {
+      const p1 = parseFloat(document.getElementById('sb-p1').value);
+      const p2 = parseFloat(document.getElementById('sb-p2').value);
+      const p3 = parseFloat(document.getElementById('sb-p3').value);
+      const w1 = parseFloat(document.getElementById('sb-w1').value);
+      const w2 = parseFloat(document.getElementById('sb-w2').value);
+      const w3 = parseFloat(document.getElementById('sb-w3').value);
+      const b  = parseFloat(document.getElementById('sb-b').value);
+
+      document.getElementById('sb-v-p1').textContent = p1.toFixed(2);
+      document.getElementById('sb-v-p2').textContent = p2.toFixed(2);
+      document.getElementById('sb-v-p3').textContent = p3.toFixed(2);
+      document.getElementById('sb-v-w1').textContent = w1.toFixed(2);
+      document.getElementById('sb-v-w2').textContent = w2.toFixed(2);
+      document.getElementById('sb-v-w3').textContent = w3.toFixed(2);
+      document.getElementById('sb-v-b').textContent  = b.toFixed(2);
+
+      const z = w1 * p1 + w2 * p2 + w3 * p3 + b;
+      const pStack = sigmoid(z);
+      const pVote = (p1 + p2 + p3) / 3;
+
+      const stackPos = pStack >= 0.5;
+      const votePos = pVote >= 0.5;
+
+      document.getElementById('sb-stack-bar').style.width = (pStack * 100).toFixed(1) + '%';
+      document.getElementById('sb-vote-bar').style.width = (pVote * 100).toFixed(1) + '%';
+      document.getElementById('sb-stack-text').textContent = `P_Stacking = ${pStack.toFixed(3)} (${(pStack * 100).toFixed(1)} %)`;
+      document.getElementById('sb-vote-text').textContent = `P_Voting   = ${pVote.toFixed(3)} (${(pVote * 100).toFixed(1)} %)`;
+
+      const stTag = document.getElementById('sb-stack-tag');
+      stTag.textContent = stackPos ? 'Churn (1)' : 'Kein Churn (0)';
+      stTag.className = 'decision-tag ' + (stackPos ? 'pos' : 'neg');
+
+      const vtTag = document.getElementById('sb-vote-tag');
+      vtTag.textContent = votePos ? 'Churn (1)' : 'Kein Churn (0)';
+      vtTag.className = 'decision-tag ' + (votePos ? 'pos' : 'neg');
+
+      const signB = b >= 0 ? `+ ${b.toFixed(2)}` : `− ${Math.abs(b).toFixed(2)}`;
+      document.getElementById('sb-formula').innerHTML =
+        `z = ${w1.toFixed(1)}·${p1.toFixed(2)} + ${w2.toFixed(1)}·${p2.toFixed(2)} + ${w3.toFixed(1)}·${p3.toFixed(2)} ${signB} = <strong>${z.toFixed(3)}</strong><br>` +
+        `σ(z) = <strong>${pStack.toFixed(3)}</strong>`;
+
+      const diff = pStack - pVote;
+      const note = stackPos !== votePos
+        ? `⚡ <strong>Klassen-Unterschied!</strong> Stacking und Soft Voting treffen hier entgegengesetzte Entscheidungen (Differenz ${(diff >= 0 ? '+' : '') + diff.toFixed(3)}).`
+        : `Differenz Stacking vs. Soft Voting: <strong>${(diff >= 0 ? '+' : '') + diff.toFixed(3)}</strong> (beide prognostizieren dieselbe Klasse).`;
+      document.getElementById('sb-diff-note').innerHTML = note;
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        learned:  { p1: 0.72, p2: 0.64, p3: 0.81, w1: 0.6, w2: 1.4, w3: 2.6, b: -2.3 },
+        conflict: { p1: 0.92, p2: 0.44, p3: 0.25, w1: 0.5, w2: 1.5, w3: 3.0, b: -2.4 },
+        equal:    { p1: 0.72, p2: 0.64, p3: 0.81, w1: 1.5, w2: 1.5, w3: 1.5, b: -2.2 }
+      };
+      const pr = presets[name];
+      if (!pr) return;
+      Object.entries(pr).forEach(([k, v]) => {
+        document.getElementById('sb-' + k).value = v;
+      });
+      updateSandbox();
+    }
+
+    // Event Listeners
+    prevBtn.addEventListener('click', () => goToStep(currentStep - 1));
+    nextBtn.addEventListener('click', () => goToStep(currentStep + 1));
+    resetBtn.addEventListener('click', () => {
+      activeFold = 0;
+      applyPreset('learned');
+      goToStep(0);
+    });
+
+    stepDots.forEach(dot => {
+      dot.addEventListener('click', () => goToStep(parseInt(dot.dataset.step, 10)));
+    });
+
+    document.querySelectorAll('.cv-controls [data-fold]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFold = parseInt(btn.dataset.fold, 10);
+        renderFoldMatrix();
+      });
+    });
+
+    ['sb-p1', 'sb-p2', 'sb-p3', 'sb-w1', 'sb-w2', 'sb-w3', 'sb-b'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSandbox);
+    });
+
+    // Theme
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('stacking_theme', theme); } catch (_) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('stacking_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      renderFoldMatrix();
+      updateSandbox();
+      goToStep(0);
+    })();
+  </script>
 </body>
 </html>

@@ -3,536 +3,1182 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DBSCAN Clustering</title>
+  <title>DBSCAN Clustering – Dichtebasiertes Clustering</title>
   <style>
-    /* Kein p5.js – reines Canvas2D */
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0f1419; color: #e8edf4; font-family: system-ui, sans-serif; overflow: hidden; }
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --canvas-bg: #0a101d;
+      --grid-line: rgba(148, 163, 184, 0.08);
+      --unvisited: #64748b;
+      --noise: #94a3b8;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --sky: #0284c7;
+      --canvas-bg: #f8fafc;
+      --grid-line: rgba(15, 23, 42, 0.06);
+      --unvisited: #94a3b8;
+      --noise: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--indigo); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 0.9rem; font-weight: 800; }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      min-height: 290px;
+      max-height: 560px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 11px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 13px; align-items: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .sym-core {
+      width: 13px; height: 13px; border-radius: 50%;
+      background: var(--indigo); box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 3.5px var(--indigo);
+      display: inline-block;
+    }
+    .sym-border {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--sky); border: 1.5px solid var(--border-strong);
+      display: inline-block;
+    }
+    .sym-noise {
+      font-family: var(--font-mono); font-weight: 900; font-size: 0.9rem;
+      color: var(--noise); line-height: 1;
+    }
+    .sym-queue {
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px dashed var(--amber); display: inline-block;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slider-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--indigo);
+      font-weight: 800;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      transition: all 0.15s;
+    }
+    .step-item.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-item.active .step-num {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .step-meta strong { display: block; font-size: 0.79rem; }
+    .step-meta span { font-size: 0.72rem; color: var(--text-muted); }
+
+    .explain-box {
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo);
+      border-left: 4px solid var(--indigo);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .explain-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--indigo);
+      margin-bottom: 3px;
+    }
+    .explain-text {
+      font-size: 0.79rem;
+      color: var(--text-main);
+      line-height: 1.48;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-<canvas id="myCanvas"></canvas>
-<script>
-// ── Konstanten ────────────────────────────────────────────────────────────────
-const COLORS = {
-  bg:      '#0f1419', bg2: '#1a2027', card: '#242d38',
-  txt:     '#e8edf4', txt2: '#8899a6',
-  orange:  '#fb923c', pink: '#f472b6', green: '#34d399',
-  blue:    '#4f9cf9', cyan: '#22d3ee', noise: '#6b7280',
-  border:  '#2f3b47'
-};
-const CLUSTER_COLS = [
-  '#4f9cf9','#f472b6','#34d399','#fb923c',
-  '#a78bfa','#22d3ee','#fbbf24','#f87171','#818cf8','#2dd4bf'
-];
-const UNV=0, NOISE=-1, CORE=1, BORDER=2;
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🔵 DBSCAN Clustering</h1>
+        <p>Dichtebasiertes Clustering (Density-Based Spatial Clustering of Applications with Noise)</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-// ── Canvas ────────────────────────────────────────────────────────────────────
-const canvas = document.getElementById('myCanvas');
-const ctx    = canvas.getContext('2d');
-let W, H, DPR;
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">Datenraum (Klick / Tap fügt eigenen Punkt hinzu)</div>
+        <div class="badge-row" style="margin-bottom:0;">
+          <span class="pill"><span class="pill-dot" style="background:var(--emerald);"></span> <span id="cntCore">0</span> Kern</span>
+          <span class="pill"><span class="pill-dot" style="background:var(--sky);"></span> <span id="cntBorder">0</span> Rand</span>
+          <span class="pill"><span class="pill-dot" style="background:var(--noise);"></span> <span id="cntNoise">0</span> Rauschen</span>
+          <span class="pill"><span id="cntTotal">0</span> Punkte</span>
+        </div>
+      </div>
 
-function resize() {
-  DPR = window.devicePixelRatio || 1;
-  W   = window.innerWidth;
-  H   = window.innerHeight;
-  canvas.width  = W * DPR;
-  canvas.height = H * DPR;
-  canvas.style.width  = W + 'px';
-  canvas.style.height = H + 'px';
-  ctx.scale(DPR, DPR);
-  buildLayout();
-  redraw();
-}
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="dbscanCanvas"></canvas>
+      </div>
 
-// ── Layout ────────────────────────────────────────────────────────────────────
-let SIDE_W, SIDE_X, DATA_X, DATA_Y, DATA_W, DATA_H;
-let btns = [], sliders = [];
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="sym-core"></span> Kernpunkt (Core)</span>
+          <span class="legend-item"><span class="sym-border"></span> Randpunkt (Border)</span>
+          <span class="legend-item"><span class="sym-noise">×</span> Rauschen (Noise)</span>
+          <span class="legend-item"><span class="sym-queue"></span> In Expansions-Queue</span>
+        </div>
+        <span>Hover über Punkt zeigt ε-Radius</span>
+      </div>
+    </section>
 
-function buildLayout() {
-  SIDE_W = Math.min(300, W * 0.27);
-  SIDE_X = W - SIDE_W - 16;
-  DATA_X = 16;
-  DATA_Y = 88;
-  DATA_W = SIDE_X - 32;
-  DATA_H = H - DATA_Y - 16;
+    <aside class="col">
+      <section class="card">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div class="card-title">Steuerung</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-emerald" id="btnStep" type="button" onclick="stepAlgo()">⏭ Einzelschritt</button>
+          <button class="btn btn-primary" id="btnPlay" type="button" onclick="togglePlay()">▶ Abspielen</button>
+          <button class="btn" id="btnReset" type="button" onclick="resetAlgoOnly()">⟲ Reset</button>
+        </div>
 
-  const bx = SIDE_X, bh = 36, bw2 = (SIDE_W - 8) / 2;
-  let by = 88;
-  btns = [
-    { x:bx,        y:by,      w:bw2,   h:bh, lbl:'🎲 Zufällig', id:'random' },
-    { x:bx+bw2+8,  y:by,      w:bw2,   h:bh, lbl:'🗑 Löschen',  id:'clear'  },
-    { x:bx,        y:by+bh+6, w:SIDE_W,h:bh, lbl:'⏭ Nächster Schritt', id:'step' },
-    { x:bx,        y:by+bh*2+12,w:SIDE_W,h:bh,lbl:'▶ Automatisch abspielen',id:'run' },
-  ];
+        <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">
+          Datensatz-Presets
+        </div>
+        <div class="btn-row" id="presetBtns">
+          <button class="btn active" data-preset="moons" type="button" onclick="loadPreset('moons')">🌙 Zwei Monde</button>
+          <button class="btn" data-preset="rings" type="button" onclick="loadPreset('rings')">🎯 Konzentrische Ringe</button>
+          <button class="btn" data-preset="blobs" type="button" onclick="loadPreset('blobs')">🫧 Cluster + Rauschen</button>
+          <button class="btn" data-preset="clear" type="button" onclick="clearAll()">🗑 Leeren</button>
+        </div>
+      </section>
 
-  let sy = by + bh * 3 + 28;
-  sliders = [
-    { x:bx, y:sy,    w:SIDE_W, val:epsilon, min:20, max:120, lbl:'ε  Epsilon (Radius)', id:'eps' },
-    { x:bx, y:sy+58, w:SIDE_W, val:minPts,  min:2,  max:10,  lbl:'MinPts  Min. Nachbarn', id:'min' },
-  ];
-}
+      <section class="card">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div class="card-title">Parameter</div>
+        </div>
+        <div class="slider-block">
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>ε (Epsilon – Nachbarschaftsradius)</span>
+              <span class="slider-val" id="epsVal">46</span>
+            </div>
+            <input type="range" id="epsSlider" min="18" max="95" step="1" value="46">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>MinPts (Min. Punkte inkl. Punkt selbst)</span>
+              <span class="slider-val" id="minPtsVal">4</span>
+            </div>
+            <input type="range" id="minPtsSlider" min="2" max="10" step="1" value="4">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <span>Animationsgeschwindigkeit</span>
+              <span class="slider-val" id="speedVal">1.0×</span>
+            </div>
+            <input type="range" id="speedSlider" min="0.5" max="3.0" step="0.5" value="1.0">
+          </div>
+        </div>
+      </section>
 
-// ── Zustand ───────────────────────────────────────────────────────────────────
-let pts=[], pType=[], cId=[], vis=[];
-let epsilon=50, minPts=4, clusterId=0;
-let curPt=-1, curNeigh=[], queue=[];
-let algoStep=0, finished=false, running=false, hovered=-1;
-let exTitle='Bereit', exText='DBSCAN findet Cluster über Dichte. Punkte setzen oder "Zufällig" klicken.';
-let dragSl=null, dragStartX=0, dragStartVal=0;
+      <section class="card">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div class="card-title">Ablauf (2 Phasen)</div>
+        </div>
+        <div class="steps-list">
+          <div class="step-item" id="step-1">
+            <div class="step-num">1</div>
+            <div class="step-meta">
+              <strong>Phase 1: ε-Nachbarschaft prüfen</strong>
+              <span>Alle Punkte im Radius ε zählen</span>
+            </div>
+          </div>
+          <div class="step-item" id="step-2">
+            <div class="step-num">2</div>
+            <div class="step-meta">
+              <strong>Phase 1: Kernpunkte bestimmt</strong>
+              <span>≥ MinPts → Kernpunkt, sonst vorl. Rauschen</span>
+            </div>
+          </div>
+          <div class="step-item" id="step-3">
+            <div class="step-num">3</div>
+            <div class="step-meta">
+              <strong>Phase 2: Neuen Cluster starten</strong>
+              <span>Unbesuchten Kernpunkt als Startpunkt wählen</span>
+            </div>
+          </div>
+          <div class="step-item" id="step-4">
+            <div class="step-num">4</div>
+            <div class="step-meta">
+              <strong>Phase 2: Cluster per BFS erweitern</strong>
+              <span>Dichte-erreichbare Kern- &amp; Randpunkte aufnehmen</span>
+            </div>
+          </div>
+        </div>
 
-// ── Algo-Hilfen ───────────────────────────────────────────────────────────────
-function dst(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+        <div class="explain-box" style="margin-top:12px;">
+          <div class="explain-title" id="exTitle">Bereit</div>
+          <div class="explain-text" id="exText">Starte mit „Einzelschritt“ oder „Abspielen“, um DBSCAN auf dem Preset „Zwei Monde“ zu beobachten.</div>
+        </div>
 
-// Gibt alle Indizes zurück, die innerhalb von epsilon liegen (Punkt selbst ausgeschlossen)
-function getNeighbors(i){
-  var nb=[];
-  for(var j=0;j<pts.length;j++){
-    if(j!==i && dst(pts[i],pts[j])<=epsilon) nb.push(j);
-  }
-  return nb;
-}
+        <div class="stats-grid" style="margin-top:10px;">
+          <div class="stat-box">
+            <div class="stat-val" id="statClusters">0</div>
+            <div class="stat-lbl">Cluster</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statQueue">0</div>
+            <div class="stat-lbl">In Queue</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statCurrent">—</div>
+            <div class="stat-lbl">Akt. Punkt</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
 
-function setEx(t,x){ exTitle=t; exText=x; }
+  <script>
+    // =========================================================================
+    // DBSCAN Clustering – Interaktive 2-Phasen-Visualisierung (HiDPI Canvas)
+    // =========================================================================
 
-// ── 2-Phasen-DBSCAN ──────────────────────────────────────────────────────────
-//
-// Phase 1: Alle Punkte durchlaufen → Kernpunkte identifizieren
-//          nbCache[i] speichert die Nachbarn jedes Punktes
-//          corePts = Liste aller Kernpunkt-Indizes
-//
-// Phase 2: Für jeden unbesuchten Kernpunkt → BFS → Cluster aufbauen
-//          Randpunkte = Nicht-Kernpunkte im Radius eines Kernpunkts
-//          Rauschen   = weder Kern- noch Randpunkt
+    const LOGICAL_W = 640;
+    const LOGICAL_H = 440;
 
-var nbCache = [];    // nbCache[i] = Nachbar-Array von Punkt i (aus Phase 1)
-var corePts = [];    // Indizes aller Kernpunkte
+    const UNV = 0;
+    const NOISE = -1;
+    const CORE = 1;
+    const BORDER = 2;
 
-// Animation-Zustand
-var _iv       = null;
-var _phase    = 0;   // 0=idle 1=Phase1(Core-Erkennung) 2=Phase2(Cluster-Bildung)
-var _p1idx    = 0;   // aktueller Index in Phase 1
-var _coreIdx  = 0;   // aktueller Index in corePts (Phase 2)
-var _bfsQueue = [];  // BFS-Queue für aktiven Cluster (Phase 2)
-var _visited  = [];  // besucht in Phase 2 (Index → bool)
+    const CLUSTER_COLS = [
+      '#6366f1', '#10b981', '#f59e0b', '#ec4899',
+      '#06b6d4', '#8b5cf6', '#ef4444', '#14b8a6',
+      '#eab308', '#3b82f6'
+    ];
 
-function resetAlgo(keepRunning){
-  if(_iv){ clearInterval(_iv); _iv=null; }
-  pType=pts.map(function(){ return UNV; });
-  cId=pts.map(function(){ return -1; });
-  vis=pts.map(function(){ return false; });
-  nbCache=[]; corePts=[];
-  clusterId=0; curPt=-1; curNeigh=[]; queue=[];
-  _phase=0; _p1idx=0; _coreIdx=0; _bfsQueue=[]; _visited=[];
-  algoStep=0; finished=false;
-  if(!keepRunning) running=false;
-  setEx('Zurückgesetzt','Algorithmus zurückgesetzt.');
-}
+    const canvas = document.getElementById('dbscanCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrap = document.getElementById('canvasWrap');
 
-// ── Step-Modus (manuell) ─────────────────────────────────────────────────────
-// ── Kernlogik (ein Schritt) ───────────────────────────────────────────────────
-function _doStep(){
-  if(finished) return;
+    // View-Transform (hält ε-Kreise geometrisch rund bei jedem Resize)
+    let viewScale = 1;
+    let viewOffX = 0;
+    let viewOffY = 0;
 
-  // ── Phase 1: Kernpunkte identifizieren ──────────────────────────────────────
-  if(_phase === 0 || _phase === 1){
-    if(_phase === 0){ _phase=1; _p1idx=0; nbCache=[]; corePts=[]; }
+    // Zustand
+    let pts = [];          // [{x, y}] in logischen Koordinaten [0..640, 0..440]
+    let pType = [];        // UNV, CORE, BORDER, NOISE
+    let cId = [];          // Cluster-ID (-1 = keiner)
+    let epsilon = 46;
+    let minPts = 4;
+    let speed = 1.0;
+    let activePreset = 'moons';
 
-    if(_p1idx < pts.length){
-      var nb = getNeighbors(_p1idx);
-      nbCache[_p1idx] = nb;
-      curPt    = _p1idx;
-      curNeigh = nb;
-      if(nb.length >= minPts - 1){
-        pType[_p1idx] = CORE;
-        corePts.push(_p1idx);
-        setEx('Phase 1: Kernpunkt',
-          'Punkt '+(_p1idx+1)+': '+(nb.length+1)+' Punkte im Radius >= MinPts('+minPts+') \u2192 Kernpunkt.');
-      } else {
-        pType[_p1idx] = NOISE;
-        setEx('Phase 1: Kein Kernpunkt',
-          'Punkt '+(_p1idx+1)+': '+(nb.length+1)+' Punkte im Radius < MinPts('+minPts+') \u2192 vorl. Rauschen.');
-      }
-      _p1idx++;
-      algoStep = 1;
-      redraw(); return;
+    // Algorithmus-Zustand
+    let nbCache = [];
+    let corePts = [];
+    let phase = 0;         // 0=bereit, 1=Phase 1, 2=Phase 2
+    let p1Idx = 0;
+    let coreIdx = 0;
+    let bfsQueue = [];
+    let visited = [];
+    let clusterCount = 0;
+    let curClusterId = -1;
+    let curPt = -1;
+    let curNeigh = [];
+    let activeStepUI = 0;  // 0..4
+    let finished = false;
+    let running = false;
+    let timer = null;
+    let hovered = -1;
+
+    let exTitle = 'Bereit';
+    let exText = 'Starte mit „Einzelschritt“ oder „Abspielen“, um DBSCAN auf dem Preset „Zwei Monde“ zu beobachten.';
+
+    // ── Koordinaten-Umrechnung ───────────────────────────────────────────────
+    function toScreen(lx, ly) {
+      return { x: viewOffX + lx * viewScale, y: viewOffY + ly * viewScale };
     }
 
-    // Phase 1 fertig
-    _phase=2; _coreIdx=0; _visited=pts.map(function(){return false;});
-    curNeigh=[]; curPt=-1; algoStep=2;
-    setEx('Phase 1 abgeschlossen', corePts.length+' Kernpunkte gefunden. Starte Cluster-Bildung.');
-    redraw(); return;
-  }
+    function toLogical(sx, sy) {
+      return { x: (sx - viewOffX) / viewScale, y: (sy - viewOffY) / viewScale };
+    }
 
-  // ── Phase 2: Cluster per BFS bilden ─────────────────────────────────────────
-  if(_phase === 2){
+    function dst(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
 
-    // BFS-Queue abarbeiten
-    if(_bfsQueue.length > 0){
-      var idx = _bfsQueue.shift();
-      if(!_visited[idx]){
-        _visited[idx] = true;
-        cId[idx]      = clusterId;
-        curPt         = idx;
-        curNeigh      = nbCache[idx] || [];
-        if(pType[idx] === CORE){
-          curNeigh.forEach(function(n){ if(!_visited[n]) _bfsQueue.push(n); });
-          setEx('Phase 2: Cluster erweitern',
-            'Kernpunkt '+(idx+1)+' \u2192 '+curNeigh.length+' Nachbarn geprueft. Cluster '+(clusterId+1)+', Queue: '+_bfsQueue.length+'.');
+    function getNeighbors(i) {
+      const nb = [];
+      for (let j = 0; j < pts.length; j++) {
+        if (j !== i && dst(pts[i], pts[j]) <= epsilon) nb.push(j);
+      }
+      return nb;
+    }
+
+    // ── Algorithmus-Steuerung ────────────────────────────────────────────────
+    function stopPlay() {
+      running = false;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      updatePlayButton();
+    }
+
+    function resetAlgoState() {
+      stopPlay();
+      pType = pts.map(() => UNV);
+      cId = pts.map(() => -1);
+      nbCache = [];
+      corePts = [];
+      phase = 0;
+      p1Idx = 0;
+      coreIdx = 0;
+      bfsQueue = [];
+      visited = [];
+      clusterCount = 0;
+      curClusterId = -1;
+      curPt = -1;
+      curNeigh = [];
+      activeStepUI = 0;
+      finished = false;
+    }
+
+    function resetAlgoOnly() {
+      resetAlgoState();
+      exTitle = 'Zurückgesetzt';
+      exText = 'Algorithmus zurückgesetzt. Parameter anpassen oder erneut schrittweise ausführen.';
+      updateUI();
+    }
+
+    function doStep() {
+      if (finished || pts.length === 0) {
+        stopPlay();
+        return;
+      }
+
+      // ── Phase 1: Kernpunkte identifizieren ─────────────────────────────────
+      if (phase === 0 || phase === 1) {
+        if (phase === 0) {
+          phase = 1;
+          p1Idx = 0;
+          nbCache = [];
+          corePts = [];
+        }
+
+        if (p1Idx < pts.length) {
+          const nb = getNeighbors(p1Idx);
+          nbCache[p1Idx] = nb;
+          curPt = p1Idx;
+          curNeigh = nb;
+          const totalInRadius = nb.length + 1;
+
+          if (totalInRadius >= minPts) {
+            pType[p1Idx] = CORE;
+            corePts.push(p1Idx);
+            exTitle = 'Phase 1: Kernpunkt gefunden';
+            exText = `Punkt #${p1Idx + 1}: ${totalInRadius} Punkte im ε-Radius ≥ MinPts (${minPts}) → Kernpunkt.`;
+          } else {
+            pType[p1Idx] = NOISE;
+            exTitle = 'Phase 1: Kein Kernpunkt';
+            exText = `Punkt #${p1Idx + 1}: ${totalInRadius} Punkte im ε-Radius < MinPts (${minPts}) → vorläufig Rauschen.`;
+          }
+          p1Idx++;
+          activeStepUI = 1;
+          updateUI();
+          return;
+        }
+
+        // Übergang zu Phase 2
+        phase = 2;
+        coreIdx = 0;
+        visited = pts.map(() => false);
+        curPt = -1;
+        curNeigh = [];
+        activeStepUI = 2;
+        exTitle = 'Phase 1 abgeschlossen';
+        exText = `${corePts.length} Kernpunkte identifiziert. Starte nun Phase 2 (Cluster-Expansion per BFS).`;
+        updateUI();
+        return;
+      }
+
+      // ── Phase 2: Cluster-Expansion per BFS ─────────────────────────────────
+      if (phase === 2) {
+        // Nächsten unbesuchten Punkt aus der BFS-Queue verarbeiten
+        while (bfsQueue.length > 0 && visited[bfsQueue[0]]) {
+          bfsQueue.shift();
+        }
+
+        if (bfsQueue.length > 0) {
+          const idx = bfsQueue.shift();
+          visited[idx] = true;
+          cId[idx] = curClusterId;
+          curPt = idx;
+          curNeigh = nbCache[idx] || [];
+
+          if (pType[idx] === CORE) {
+            let added = 0;
+            for (const n of curNeigh) {
+              if (!visited[n] && !bfsQueue.includes(n)) {
+                bfsQueue.push(n);
+                added++;
+              }
+            }
+            exTitle = 'Phase 2: Cluster erweitern';
+            exText = `Kernpunkt #${idx + 1} → ${curNeigh.length} Nachbarn geprüft (${added} neu in Queue). Cluster ${curClusterId + 1}, Queue: ${bfsQueue.length}.`;
+          } else {
+            pType[idx] = BORDER;
+            exTitle = 'Phase 2: Randpunkt zugeordnet';
+            exText = `Punkt #${idx + 1} liegt im ε-Radius eines Kernpunkts, hat aber selbst < MinPts Nachbarn → Randpunkt von Cluster ${curClusterId + 1}.`;
+          }
+          activeStepUI = 4;
+          updateUI();
+          return;
+        }
+
+        // Queue leer → nächsten unbesuchten Kernpunkt suchen
+        while (coreIdx < corePts.length && visited[corePts[coreIdx]]) {
+          coreIdx++;
+        }
+
+        if (coreIdx >= corePts.length) {
+          for (let k = 0; k < pts.length; k++) {
+            if (cId[k] === -1) pType[k] = NOISE;
+          }
+          finished = true;
+          curPt = -1;
+          curNeigh = [];
+          activeStepUI = 0;
+          stopPlay();
+          const noiseCount = pType.filter(t => t === NOISE).length;
+          exTitle = 'Abgeschlossen ✓';
+          exText = `${clusterCount} Cluster gefunden, ${noiseCount} Rauschpunkte erkannt.`;
+          updateUI();
+          return;
+        }
+
+        // Neuen Cluster starten
+        const seed = corePts[coreIdx];
+        coreIdx++;
+        curClusterId = clusterCount;
+        clusterCount++;
+        visited[seed] = true;
+        cId[seed] = curClusterId;
+        curPt = seed;
+        curNeigh = nbCache[seed] || [];
+        for (const n of curNeigh) {
+          if (!visited[n] && !bfsQueue.includes(n)) {
+            bfsQueue.push(n);
+          }
+        }
+        activeStepUI = 3;
+        exTitle = `Phase 2: Cluster ${curClusterId + 1} startet`;
+        exText = `Unbesuchter Kernpunkt #${seed + 1} eröffnet Cluster ${curClusterId + 1}. ${bfsQueue.length} Nachbarn in die Expansions-Queue aufgenommen.`;
+        updateUI();
+      }
+    }
+
+    function stepAlgo() {
+      if (running || pts.length === 0) return;
+      if (finished) resetAlgoState();
+      doStep();
+    }
+
+    function togglePlay() {
+      if (pts.length === 0) return;
+      if (running) {
+        stopPlay();
+        return;
+      }
+      if (finished) resetAlgoState();
+      running = true;
+      updatePlayButton();
+      const delay = Math.max(40, Math.round(240 / speed));
+      timer = setInterval(() => {
+        if (finished) {
+          stopPlay();
+          return;
+        }
+        doStep();
+      }, delay);
+    }
+
+    function updatePlayButton() {
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = running ? '⏸ Pause' : '▶ Abspielen';
+      document.getElementById('btnStep').disabled = running || pts.length === 0;
+    }
+
+    // ── Presets (nicht-konvex & mit Rauschen) ────────────────────────────────
+    function loadPreset(name) {
+      resetAlgoState();
+      activePreset = name;
+      pts = [];
+
+      if (name === 'moons') {
+        // Zwei verschränkte Halbmonde + Rauschpunkte
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 27) * Math.PI;
+          const r = 135 + (Math.random() - 0.5) * 24;
+          pts.push({
+            x: 245 + Math.cos(a) * r,
+            y: 255 - Math.sin(a) * r * 0.95
+          });
+        }
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 27) * Math.PI;
+          const r = 135 + (Math.random() - 0.5) * 24;
+          pts.push({
+            x: 390 - Math.cos(a) * r,
+            y: 190 + Math.sin(a) * r * 0.95
+          });
+        }
+        // Rauschpunkte
+        const outliers = [
+          { x: 75, y: 80 }, { x: 565, y: 90 }, { x: 555, y: 375 },
+          { x: 85, y: 370 }, { x: 320, y: 48 }, { x: 320, y: 398 }
+        ];
+        pts.push(...outliers);
+        setSliders(48, 4);
+        exTitle = 'Preset: Zwei Monde';
+        exText = 'Klassisches nicht-konvexes Beispiel: K-Means scheitert hier, DBSCAN trennt beide Monde sauber über Dichte.';
+      } else if (name === 'rings') {
+        // Konzentrische Ringe + Rauschen
+        const cx = 320, cy = 220;
+        for (let i = 0; i < 20; i++) {
+          const a = (i / 20) * Math.PI * 2;
+          const r = 56 + (Math.random() - 0.5) * 14;
+          pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+        }
+        for (let i = 0; i < 38; i++) {
+          const a = (i / 38) * Math.PI * 2;
+          const r = 152 + (Math.random() - 0.5) * 18;
+          pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+        }
+        pts.push({ x: 80, y: 75 }, { x: 565, y: 80 }, { x: 560, y: 370 }, { x: 75, y: 365 });
+        setSliders(44, 4);
+        exTitle = 'Preset: Konzentrische Ringe';
+        exText = 'Zwei ineinanderliegende Ringe – unlösbar für lineare oder zentroidbasierte Verfahren, ideal für DBSCAN.';
+      } else if (name === 'blobs') {
+        // 3 kompakte Cluster + Ausreißer
+        const centers = [
+          { x: 165, y: 145, n: 18, rx: 45, ry: 38 },
+          { x: 465, y: 155, n: 18, rx: 52, ry: 32 },
+          { x: 315, y: 325, n: 20, rx: 75, ry: 30 }
+        ];
+        for (const c of centers) {
+          for (let i = 0; i < c.n; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const rr = Math.sqrt(Math.random());
+            pts.push({
+              x: c.x + Math.cos(a) * rr * c.rx,
+              y: c.y + Math.sin(a) * rr * c.ry
+            });
+          }
+        }
+        for (let i = 0; i < 9; i++) {
+          pts.push({
+            x: 55 + Math.random() * 530,
+            y: 45 + Math.random() * 350
+          });
+        }
+        setSliders(45, 4);
+        exTitle = 'Preset: Cluster + Rauschen';
+        exText = 'Drei dichte Gruppen mit zufälligen Ausreißern – DBSCAN erkennt isolierte Punkte zuverlässig als Rauschen.';
+      }
+
+      pType = pts.map(() => UNV);
+      cId = pts.map(() => -1);
+      highlightPresetBtn(name);
+      updateUI();
+    }
+
+    function clearAll() {
+      resetAlgoState();
+      pts = [];
+      pType = [];
+      cId = [];
+      activePreset = 'clear';
+      highlightPresetBtn('clear');
+      exTitle = 'Datenraum geleert';
+      exText = 'Klicke oder tippe in den Datenraum, um eigene Punkte zu setzen, oder wähle ein Preset.';
+      updateUI();
+    }
+
+    function setSliders(eps, mp) {
+      epsilon = eps;
+      minPts = mp;
+      document.getElementById('epsSlider').value = String(eps);
+      document.getElementById('epsVal').textContent = String(eps);
+      document.getElementById('minPtsSlider').value = String(mp);
+      document.getElementById('minPtsVal').textContent = String(mp);
+    }
+
+    function highlightPresetBtn(name) {
+      document.querySelectorAll('#presetBtns .btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === name);
+      });
+    }
+
+    // ── Zeichnen (HiDPI & Theme-bewusst) ─────────────────────────────────────
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(220, Math.floor(rect.height));
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      viewScale = Math.min(w / LOGICAL_W, h / LOGICAL_H);
+      viewOffX = (w - LOGICAL_W * viewScale) / 2;
+      viewOffY = (h - LOGICAL_H * viewScale) / 2;
+      drawCanvas();
+    }
+
+    function drawCanvas() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+
+      const cBg = cssVar('--canvas-bg');
+      const cGrid = cssVar('--grid-line');
+      const cIndigo = cssVar('--indigo');
+      const cEmerald = cssVar('--emerald');
+      const cAmber = cssVar('--amber');
+      const cSky = cssVar('--sky');
+      const cUnv = cssVar('--unvisited');
+      const cNoise = cssVar('--noise');
+      const cCard = cssVar('--bg-card');
+      const cMuted = cssVar('--text-muted');
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Dezentes Gitter
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1;
+      const stepPx = 40 * viewScale;
+      for (let x = viewOffX % stepPx; x < w; x += stepPx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = viewOffY % stepPx; y < h; y += stepPx) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // ε-Kreis für aktuellen Punkt (bereits ab Phase 1!)
+      if (curPt >= 0 && curPt < pts.length) {
+        const sp = toScreen(pts[curPt].x, pts[curPt].y);
+        const rPx = epsilon * viewScale;
+        ctx.save();
+        ctx.fillStyle = phase === 1 ? 'rgba(16, 185, 129, 0.09)' : 'rgba(99, 102, 241, 0.1)';
+        ctx.strokeStyle = phase === 1 ? cEmerald : cSky;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ε-Kreis bei Hover
+      if (hovered >= 0 && hovered < pts.length && hovered !== curPt) {
+        const sp = toScreen(pts[hovered].x, pts[hovered].y);
+        const rPx = epsilon * viewScale;
+        ctx.save();
+        ctx.strokeStyle = cAmber;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, rPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Nachbarschafts-Verbindungslinien
+      if (curPt >= 0 && curNeigh.length > 0) {
+        const p0 = toScreen(pts[curPt].x, pts[curPt].y);
+        ctx.save();
+        ctx.strokeStyle = phase === 1 ? cEmerald : cSky;
+        ctx.globalAlpha = 0.48;
+        ctx.lineWidth = 1.3;
+        for (const ni of curNeigh) {
+          const p1 = toScreen(pts[ni].x, pts[ni].y);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // BFS-Queue hervorheben (wartende Punkte in Expansions-Queue)
+      if (bfsQueue.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([3, 3]);
+        for (const qi of bfsQueue) {
+          if (qi >= 0 && qi < pts.length) {
+            const sp = toScreen(pts[qi].x, pts[qi].y);
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, 12, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Punkte zeichnen
+      for (let i = 0; i < pts.length; i++) {
+        const sp = toScreen(pts[i].x, pts[i].y);
+        const tp = pType[i];
+        const cl = cId[i];
+        const clusterColor = cl >= 0 ? CLUSTER_COLS[cl % CLUSTER_COLS.length] : null;
+
+        // Aktiver Fokus-Ring
+        if (i === curPt) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 14, 0, Math.PI * 2);
+          ctx.strokeStyle = phase === 1 ? cEmerald : cSky;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        } else if (curNeigh.includes(i)) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 10.5, 0, Math.PI * 2);
+          ctx.strokeStyle = cSky;
+          ctx.globalAlpha = 0.7;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        if (tp === NOISE) {
+          // Deutliches × für Rauschen
+          const s = 4.6;
+          ctx.strokeStyle = cNoise;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sp.x - s, sp.y - s);
+          ctx.lineTo(sp.x + s, sp.y + s);
+          ctx.moveTo(sp.x + s, sp.y - s);
+          ctx.lineTo(sp.x - s, sp.y + s);
+          ctx.stroke();
+        } else if (tp === CORE) {
+          const col = clusterColor || cEmerald;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 7.2, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = cCard;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 9.5, 0, Math.PI * 2);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.75;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (tp === BORDER) {
+          const col = clusterColor || cSky;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = cCard;
+          ctx.stroke();
         } else {
-          pType[idx] = BORDER;
-          setEx('Phase 2: Randpunkt',
-            'Punkt '+(idx+1)+' ist Randpunkt von Cluster '+(clusterId+1)+'.');
+          // Unbesucht
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = cUnv;
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = cCard;
+          ctx.stroke();
         }
       }
-      algoStep=4; redraw(); return;
-    }
 
-    // BFS leer → Cluster abschließen, nächsten Kernpunkt suchen
-    if(_coreIdx > 0) clusterId++;   // erstes Mal: _coreIdx=0 → kein Increment
-
-    while(_coreIdx < corePts.length && _visited[corePts[_coreIdx]]) _coreIdx++;
-
-    if(_coreIdx >= corePts.length){
-      // Fertig
-      for(var k=0;k<pts.length;k++) if(cId[k]===-1) pType[k]=NOISE;
-      algoStep=0; finished=true; running=false;
-      curPt=-1; curNeigh=[];
-      setEx('Fertig \u2713',
-        clusterId+' Cluster gefunden, '+pType.filter(function(t){return t===NOISE;}).length+' Rauschen.');
-      redraw(); return;
-    }
-
-    // Neuen Cluster starten
-    var sc = corePts[_coreIdx];
-    _coreIdx++;
-    _visited[sc] = true;
-    cId[sc]      = clusterId;
-    curPt        = sc;
-    curNeigh     = nbCache[sc] || [];
-    curNeigh.forEach(function(n){ if(!_visited[n]) _bfsQueue.push(n); });
-    algoStep=3;
-    setEx('Phase 2: Neuer Cluster',
-      'Cluster '+(clusterId+1)+' startet bei Kernpunkt '+(sc+1)+'. '+_bfsQueue.length+' Punkte in Queue.');
-    redraw();
-  }
-}
-
-// ── Schritt-Modus (Button) ────────────────────────────────────────────────────
-function stepAlgo(){
-  if(running || pts.length===0) return;
-  _doStep();
-}
-
-// ── Auto-Modus ────────────────────────────────────────────────────────────────
-function runFull(){
-  if(running || pts.length===0) return;
-  running=true;
-  resetAlgo(true);
-  redraw();
-
-  _iv = setInterval(function(){
-    if(finished){ clearInterval(_iv); _iv=null; return; }
-    _doStep();
-  }, 220);
-}
-
-// ── Zufallsdaten ──────────────────────────────────────────────────────────────
-function generateRandom(){
-  if(running)return;
-  pts=[]; pType=[]; cId=[]; vis=[];
-  const pad=60, numC=2+Math.floor(Math.random()*3);
-  for(let c=0;c<numC;c++){
-    const ox=DATA_X+pad+Math.random()*(DATA_W-2*pad);
-    const oy=DATA_Y+pad+Math.random()*(DATA_H-2*pad);
-    const n=10+Math.floor(Math.random()*15), sp=25+Math.random()*45;
-    const elong=Math.random()>.5;
-    for(let i=0;i<n;i++){
-      let px,py;
-      if(elong){ px=ox+(Math.random()-.5)*sp*2; py=oy+(Math.random()-.5)*sp*.6; }
-      else{ const a=Math.random()*Math.PI*2,r=Math.random()*sp; px=ox+Math.cos(a)*r; py=oy+Math.sin(a)*r; }
-      if(px>DATA_X+pad&&px<DATA_X+DATA_W-pad&&py>DATA_Y+pad&&py<DATA_Y+DATA_H-pad){
-        pts.push({x:px,y:py}); pType.push(UNV); cId.push(-1); vis.push(false);
+      if (pts.length === 0) {
+        ctx.fillStyle = cMuted;
+        ctx.font = '600 14px ' + cssVar('--font-sans');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Klicke hier für eigene Punkte oder wähle rechts ein Preset', w / 2, h / 2);
       }
     }
-  }
-  for(let i=0;i<5+Math.floor(Math.random()*7);i++){
-    pts.push({x:DATA_X+pad+Math.random()*(DATA_W-2*pad),y:DATA_Y+pad+Math.random()*(DATA_H-2*pad)});
-    pType.push(UNV); cId.push(-1); vis.push(false);
-  }
-  resetAlgo(); setEx('Daten generiert',`${pts.length} Punkte erzeugt.`); redraw();
-}
 
-function clearAll(){
-  if(running)return;
-  pts=[]; pType=[]; cId=[]; vis=[]; resetAlgo();
-  setEx('Geleert','Klicke ins Feld, um Punkte zu setzen.'); redraw();
-}
+    function updateUI() {
+      document.getElementById('cntCore').textContent = String(pType.filter(t => t === CORE).length);
+      document.getElementById('cntBorder').textContent = String(pType.filter(t => t === BORDER).length);
+      document.getElementById('cntNoise').textContent = String(pType.filter(t => t === NOISE).length);
+      document.getElementById('cntTotal').textContent = String(pts.length);
 
-// ── Zeichnen ──────────────────────────────────────────────────────────────────
-function redraw(){
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle=COLORS.bg; ctx.fillRect(0,0,W,H);
-  drawHeader(); drawDataArea(); drawSidebar();
-}
+      document.getElementById('statClusters').textContent = String(clusterCount);
+      document.getElementById('statQueue').textContent = String(bfsQueue.length);
+      document.getElementById('statCurrent').textContent = curPt >= 0 ? `#${curPt + 1}` : '—';
 
-function drawHeader(){
-  ctx.fillStyle=COLORS.txt; ctx.font='bold 20px system-ui'; ctx.textAlign='left';
-  ctx.fillText('DBSCAN Clustering',16,28);
-  ctx.fillStyle=COLORS.txt2; ctx.font='12px system-ui';
-  ctx.fillText('Density-Based Spatial Clustering of Applications with Noise',16,48);
+      document.getElementById('exTitle').textContent = exTitle;
+      document.getElementById('exText').textContent = exText;
 
-  // Badges
-  const badges=[
-    {col:COLORS.green, lbl:pType.filter(t=>t===CORE).length+' Kern'},
-    {col:COLORS.blue,  lbl:pType.filter(t=>t===BORDER).length+' Rand'},
-    {col:COLORS.noise, lbl:pType.filter(t=>t===NOISE).length+' Rauschen'},
-    {col:COLORS.txt2,  lbl:pts.length+' Punkte'},
-  ];
-  let bx=16;
-  for(const b of badges){
-    ctx.font='11px system-ui';
-    const tw=ctx.measureText(b.lbl).width+24;
-    ctx.fillStyle=COLORS.bg2; ctx.strokeStyle=COLORS.border; ctx.lineWidth=1;
-    roundRect(ctx,bx,60,tw,20,10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle=b.col; ctx.beginPath(); ctx.arc(bx+9,70,4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle=COLORS.txt; ctx.textAlign='left'; ctx.fillText(b.lbl,bx+18,74);
-    bx+=tw+6;
-  }
-}
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('step-' + i);
+        el.classList.toggle('active', activeStepUI === i);
+      }
 
-function roundRect(c,x,y,w,h,r){
-  c.beginPath(); c.moveTo(x+r,y);
-  c.lineTo(x+w-r,y); c.arcTo(x+w,y,x+w,y+r,r);
-  c.lineTo(x+w,y+h-r); c.arcTo(x+w,y+h,x+w-r,y+h,r);
-  c.lineTo(x+r,y+h); c.arcTo(x,y+h,x,y+h-r,r);
-  c.lineTo(x,y+r); c.arcTo(x,y,x+r,y,r); c.closePath();
-}
-
-function drawDataArea(){
-  // Hintergrund
-  ctx.fillStyle=COLORS.card; ctx.strokeStyle=COLORS.border; ctx.lineWidth=1;
-  roundRect(ctx,DATA_X,DATA_Y,DATA_W,DATA_H,12); ctx.fill(); ctx.stroke();
-
-  // ε-Kreis aktueller Punkt
-  if(curPt>=0&&algoStep>=2){
-    ctx.strokeStyle='rgba(34,211,238,0.35)'; ctx.lineWidth=2;
-    ctx.setLineDash([5,5]);
-    ctx.beginPath(); ctx.arc(pts[curPt].x,pts[curPt].y,epsilon,0,Math.PI*2);
-    ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='rgba(34,211,238,0.06)'; ctx.fill();
-  }
-
-  // ε-Kreis Hover
-  if(hovered>=0&&hovered!==curPt){
-    ctx.strokeStyle='rgba(251,191,36,0.4)'; ctx.lineWidth=1;
-    ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(pts[hovered].x,pts[hovered].y,epsilon,0,Math.PI*2);
-    ctx.stroke(); ctx.setLineDash([]);
-  }
-
-  // Verbindungslinien
-  if(curNeigh.length>0&&curPt>=0){
-    ctx.strokeStyle='rgba(34,211,238,0.35)'; ctx.lineWidth=1;
-    for(const ni of curNeigh){
-      ctx.beginPath(); ctx.moveTo(pts[curPt].x,pts[curPt].y);
-      ctx.lineTo(pts[ni].x,pts[ni].y); ctx.stroke();
+      updatePlayButton();
+      drawCanvas();
     }
-  }
 
-  // Queue
-  if(queue.length>0){
-    ctx.strokeStyle='rgba(251,191,36,0.5)'; ctx.lineWidth=2; ctx.setLineDash([2,2]);
-    for(const qi of queue){ ctx.beginPath(); ctx.arc(pts[qi].x,pts[qi].y,13,0,Math.PI*2); ctx.stroke(); }
-    ctx.setLineDash([]);
-  }
+    // ── Canvas Interaktion (Klick/Tap + Hover) ───────────────────────────────
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const lp = toLogical(sx, sy);
 
-  // Punkte
-  for(let i=0;i<pts.length;i++){
-    const p=pts[i], tp=pType[i], cl=cId[i];
-    let col,sz;
-    if(tp===NOISE){ col=COLORS.noise; sz=5; }
-    else if(tp===CORE){ col=cl>=0?CLUSTER_COLS[cl%CLUSTER_COLS.length]:COLORS.txt2; sz=9; }
-    else if(tp===BORDER){ col=cl>=0?CLUSTER_COLS[cl%CLUSTER_COLS.length]:COLORS.txt2; sz=6; }
-    else { col=COLORS.txt2; sz=6; }
+      if (lp.x < 10 || lp.x > LOGICAL_W - 10 || lp.y < 10 || lp.y > LOGICAL_H - 10) return;
 
-    if(i===curPt&&algoStep>0){
-      ctx.strokeStyle='#22d3ee'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(p.x,p.y,sz+7,0,Math.PI*2); ctx.stroke();
+      const wasRunning = phase > 0 || finished;
+      pts.push({ x: lp.x, y: lp.y });
+      if (wasRunning) {
+        resetAlgoState();
+        exTitle = 'Punkt hinzugefügt';
+        exText = 'Neuer Punkt gesetzt – Algorithmus zurückgesetzt, damit alle Nachbarschaften aktuell bleiben.';
+      } else {
+        pType.push(UNV);
+        cId.push(-1);
+      }
+      updateUI();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      let found = -1;
+      for (let i = 0; i < pts.length; i++) {
+        const sp = toScreen(pts[i].x, pts[i].y);
+        if (Math.hypot(sx - sp.x, sy - sp.y) < 13) {
+          found = i;
+          break;
+        }
+      }
+      if (found !== hovered) {
+        hovered = found;
+        drawCanvas();
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (hovered !== -1) {
+        hovered = -1;
+        drawCanvas();
+      }
+    });
+
+    // ── Slider Events ────────────────────────────────────────────────────────
+    document.getElementById('epsSlider').addEventListener('input', (e) => {
+      epsilon = parseInt(e.target.value, 10);
+      document.getElementById('epsVal').textContent = String(epsilon);
+      if (phase > 0 || finished) {
+        resetAlgoState();
+        exTitle = 'ε geändert';
+        exText = `Neuer Radius ε = ${epsilon}. Starte den Durchlauf neu, um die Auswirkung zu sehen.`;
+      }
+      updateUI();
+    });
+
+    document.getElementById('minPtsSlider').addEventListener('input', (e) => {
+      minPts = parseInt(e.target.value, 10);
+      document.getElementById('minPtsVal').textContent = String(minPts);
+      if (phase > 0 || finished) {
+        resetAlgoState();
+        exTitle = 'MinPts geändert';
+        exText = `Neuer Schwellenwert MinPts = ${minPts}. Starte den Durchlauf neu.`;
+      }
+      updateUI();
+    });
+
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      speed = parseFloat(e.target.value);
+      document.getElementById('speedVal').textContent = speed.toFixed(1) + '×';
+      if (running) {
+        stopPlay();
+        togglePlay();
+      }
+    });
+
+    // ── Theme-Verwaltung ─────────────────────────────────────────────────────
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('dbscan_theme', theme); } catch (_) {}
+      drawCanvas();
     }
-    if(curNeigh.includes(i)){
-      ctx.strokeStyle='rgba(34,211,238,0.7)'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(p.x,p.y,sz+4,0,Math.PI*2); ctx.stroke();
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
     }
-    if(tp===CORE){ ctx.shadowColor=col; ctx.shadowBlur=12; }
-    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p.x,p.y,sz,0,Math.PI*2); ctx.fill();
-    ctx.shadowBlur=0;
-    if(tp===CORE){
-      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(p.x,p.y,sz+3,0,Math.PI*2); ctx.stroke();
-    }
-  }
 
-  if(pts.length===0){
-    ctx.fillStyle=COLORS.txt2; ctx.font='13px system-ui'; ctx.textAlign='center';
-    ctx.fillText('Klicke hier für Punkte  oder  🎲 Zufällig',DATA_X+DATA_W/2,DATA_Y+DATA_H/2);
-  }
-  ctx.fillStyle=COLORS.txt2; ctx.font='11px system-ui'; ctx.textAlign='left';
-  ctx.fillText('💡 Klick = Punkt setzen',DATA_X+8,DATA_Y+DATA_H-8);
-}
+    // ── Init ─────────────────────────────────────────────────────────────────
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(canvasWrap);
 
-function drawSidebar(){
-  const sx=SIDE_X, sw=SIDE_W;
-
-  // ── Buttons ──
-  for(const b of btns){
-    const dis=running&&b.id!==''; // alle während running deaktiviert
-    const isStep=b.id==='step', isRun=b.id==='run';
-    ctx.fillStyle= dis?'#1e2832': isStep?COLORS.green: isRun?COLORS.orange: COLORS.card;
-    ctx.strokeStyle=COLORS.border; ctx.lineWidth=1;
-    roundRect(ctx,b.x,b.y,b.w,b.h,8); ctx.fill(); if(!isStep&&!isRun)ctx.stroke();
-    ctx.fillStyle= dis?COLORS.txt2: (isStep||isRun)?COLORS.bg: COLORS.txt;
-    ctx.font='bold 13px system-ui'; ctx.textAlign='center';
-    ctx.fillText(b.lbl,b.x+b.w/2,b.y+b.h/2+5);
-  }
-
-  // ── Sliders ──
-  for(const sl of sliders){
-    ctx.fillStyle=COLORS.txt2; ctx.font='11px system-ui'; ctx.textAlign='left';
-    ctx.fillText(sl.lbl,sl.x,sl.y+4);
-    // Wert
-    ctx.fillStyle=COLORS.orange; roundRect(ctx,sl.x+sl.w-34,sl.y-6,34,18,5); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 11px system-ui';
-    ctx.fillText(sl.val,sl.x+sl.w-17,sl.y+6);
-    // Track
-    const ty=sl.y+22;
-    ctx.fillStyle='#1a2027'; roundRect(ctx,sl.x,ty-4,sl.w,8,4); ctx.fill();
-    const frac=(sl.val-sl.min)/(sl.max-sl.min);
-    ctx.fillStyle=COLORS.orange; roundRect(ctx,sl.x,ty-4,sl.w*frac,8,4); ctx.fill();
-    // Thumb
-    ctx.fillStyle=COLORS.orange; ctx.beginPath(); ctx.arc(sl.x+sl.w*frac,ty,9,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(sl.x+sl.w*frac,ty,4,0,Math.PI*2); ctx.fill();
-  }
-
-  // ── Algo-Schritte ──
-  const stepDefs=[
-    {t:'Punkt auswählen',  d:'Unbesuchten Punkt wählen'},
-    {t:'Nachbarn finden',  d:'Alle im ε-Radius zählen'},
-    {t:'Klassifizieren',   d:'Kern wenn ≥ MinPts Nachbarn'},
-    {t:'Cluster erweitern',d:'Dichte-erreichbare Punkte'},
-  ];
-  let stepY=sliders[1].y+50;
-  for(let i=0;i<4;i++){
-    const s=stepDefs[i], sy2=stepY+i*50, active=algoStep===i+1;
-    ctx.fillStyle=active?'rgba(52,211,153,0.12)':COLORS.card;
-    ctx.strokeStyle=active?COLORS.green:COLORS.border; ctx.lineWidth=active?2:1;
-    roundRect(ctx,sx,sy2,sw,42,8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle=active?COLORS.green:COLORS.border;
-    ctx.beginPath(); ctx.arc(sx+16,sy2+21,10,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle=active?COLORS.bg:COLORS.txt2; ctx.font='bold 10px system-ui'; ctx.textAlign='center';
-    ctx.fillText(i+1,sx+16,sy2+25);
-    ctx.fillStyle=active?COLORS.txt:COLORS.txt2; ctx.font=(active?'bold ':'')+'12px system-ui'; ctx.textAlign='left';
-    ctx.fillText(s.t,sx+32,sy2+16);
-    ctx.fillStyle=COLORS.txt2; ctx.font='10px system-ui';
-    ctx.fillText(s.d,sx+32,sy2+31);
-  }
-
-  // ── Erklärungsbox ──
-  const exY=stepY+4*50+10;
-  ctx.fillStyle='#1a2027'; ctx.strokeStyle=COLORS.cyan; ctx.lineWidth=1;
-  roundRect(ctx,sx,exY,sw,82,8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=COLORS.cyan; ctx.fillRect(sx,exY,4,82);
-  ctx.fillStyle=COLORS.cyan; ctx.font='bold 11px system-ui'; ctx.textAlign='left';
-  ctx.fillText(exTitle,sx+10,exY+16);
-  ctx.fillStyle=COLORS.txt2; ctx.font='10px system-ui';
-  wrapText(ctx,exText,sx+10,exY+32,sw-20,14,3);
-
-  // ── Stats ──
-  const statY=exY+90, sw3=(sw-16)/3;
-  const stats=[
-    {v:pts.length,      l:'Punkte'},
-    {v:clusterId,       l:'Cluster'},
-    {v:curPt>=0?curPt+1:'-', l:'Aktuell'},
-  ];
-  for(let i=0;i<3;i++){
-    const sx2=sx+i*(sw3+8);
-    ctx.fillStyle=COLORS.card; roundRect(ctx,sx2,statY,sw3,40,6); ctx.fill();
-    ctx.fillStyle=COLORS.cyan; ctx.font='bold 16px system-ui'; ctx.textAlign='center';
-    ctx.fillText(stats[i].v,sx2+sw3/2,statY+22);
-    ctx.fillStyle=COLORS.txt2; ctx.font='9px system-ui';
-    ctx.fillText(stats[i].l,sx2+sw3/2,statY+35);
-  }
-}
-
-function wrapText(c,text,x,y,maxW,lineH,maxLines){
-  const words=text.split(' '); let line='', lines=[];
-  for(const w of words){
-    const test=line+w+' ';
-    if(c.measureText(test).width>maxW&&line!==''){lines.push(line.trim());line=w+' ';}
-    else line=test;
-  }
-  lines.push(line.trim());
-  lines.slice(0,maxLines).forEach((l,i)=>c.fillText(l,x,y+i*lineH));
-}
-
-// ── Events ────────────────────────────────────────────────────────────────────
-canvas.addEventListener('mousedown',e=>{
-  const mx=e.offsetX, my=e.offsetY;
-
-  // Slider
-  for(const sl of sliders){
-    const ty=sl.y+22;
-    if(mx>=sl.x&&mx<=sl.x+sl.w&&Math.abs(my-ty)<12){
-      dragSl=sl; dragStartX=mx; dragStartVal=sl.val; return;
-    }
-  }
-
-  // Buttons
-  for(const b of btns){
-    if(mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h){
-      if(running) return;
-      if(b.id==='random') generateRandom();
-      if(b.id==='clear')  clearAll();
-      if(b.id==='step')   stepAlgo();
-      if(b.id==='run')    runFull();
-      return;
-    }
-  }
-
-  // Punkt setzen
-  if(mx>DATA_X&&mx<DATA_X+DATA_W&&my>DATA_Y&&my<DATA_Y+DATA_H){
-    pts.push({x:mx,y:my}); pType.push(UNV); cId.push(-1); vis.push(false);
-    if(algoStep>0) resetAlgo();
-    redraw();
-  }
-});
-
-canvas.addEventListener('mousemove',e=>{
-  const mx=e.offsetX, my=e.offsetY;
-
-  if(dragSl){
-    const frac=Math.max(0,Math.min(1,(mx-dragSl.x)/dragSl.w));
-    dragSl.val=Math.round(dragSl.min+frac*(dragSl.max-dragSl.min));
-    if(dragSl.id==='eps') epsilon=dragSl.val;
-    if(dragSl.id==='min') minPts=dragSl.val;
-    if(algoStep>0) resetAlgo();
-    redraw(); return;
-  }
-
-  hovered=-1;
-  for(let i=0;i<pts.length;i++){
-    if(Math.hypot(mx-pts[i].x,my-pts[i].y)<14){ hovered=i; break; }
-  }
-  redraw();
-});
-
-canvas.addEventListener('mouseup',()=>{ dragSl=null; });
-canvas.addEventListener('mouseleave',()=>{ hovered=-1; dragSl=null; redraw(); });
-window.addEventListener('resize',resize);
-
-// ── Start ─────────────────────────────────────────────────────────────────────
-resize();
-</script>
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('dbscan_theme') || 'light'; } catch (_) {}
+      loadPreset('moons');
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      resizeCanvas();
+    })();
+  </script>
 </body>
 </html>

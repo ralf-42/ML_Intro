@@ -1,389 +1,874 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assoziationsanalyse</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
-    <style>
-        body {
-            margin: 0;
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background-color: #f0f0f0;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assoziationsanalyse – Support, Confidence &amp; Lift</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #38bdf8;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.1);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --sky: #0284c7;
+    }
 
-        .input-section {
-            margin-bottom: 20px;
-            display: flex;
-            gap: 10px;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
 
-        #transactionInput {
-            flex-grow: 1;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 14px;
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
 
-        #addButton {
-            padding: 8px 16px;
-            background-color: #8884d8;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
 
-        #addButton:hover {
-            background-color: #7673b8;
-        }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
 
-        .transactions-section {
-            background: white;
-            padding: 15px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-        .transaction-item {
-            padding: 5px;
-            background-color: #f8f8f8;
-            margin: 5px 0;
-            border-radius: 3px;
-        }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.92rem; font-weight: 800; }
 
-        #canvas-container {
-            background: white;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 10px;
-        }
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .top-grid { grid-template-columns: 1fr; } }
 
-        .explanation-section {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin-top: 20px;
-        }
+    .tx-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tx-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .tx-input:focus { outline: none; border-color: var(--indigo); }
 
-        .explanation-box {
-            background: white;
-            padding: 15px;
-            border-radius: 4px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .tx-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .tx-num {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 24px;
+    }
+    .chip {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .tx-del {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .tx-del:hover { color: var(--rose); border-color: var(--rose); background: var(--rose-soft); }
 
-        .explanation-box h3 {
-            margin-top: 0;
-            color: #333;
-        }
+    .filter-stack { display: flex; flex-direction: column; gap: 12px; }
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .slider-val { font-family: var(--font-mono); color: var(--indigo); font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; }
 
-        .example {
-            background-color: #f8f8f8;
-            padding: 10px;
-            border-radius: 4px;
-            margin-top: 10px;
-        }
-    </style>
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-stat {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+    .mini-val { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--indigo); }
+    .mini-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .svg-wrap { width: 100%; overflow-x: auto; }
+    svg.bar-chart { display: block; width: 100%; height: auto; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th:hover { color: var(--indigo); }
+    th.sorted { color: var(--indigo); }
+    td.mono { font-family: var(--font-mono); font-weight: 700; }
+    tbody tr:hover { background: var(--bg-subtle); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag-pos { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-neu { background: var(--amber-soft); color: var(--amber); }
+    .tag-neg { background: var(--rose-soft); color: var(--rose); }
+
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 860px) { .explain-grid { grid-template-columns: 1fr; } }
+    .explain-card h3 { font-size: 0.88rem; font-weight: 800; margin-bottom: 6px; }
+    .explain-card p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+    .formula-mini {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--indigo);
+      margin-bottom: 8px;
+    }
+    .example-box {
+      font-size: 0.78rem;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--emerald);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--text-main);
+    }
+
+    .empty-msg {
+      padding: 22px 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="input-section">
-            <input type="text" id="transactionInput" placeholder="Neue Transaktion (Items durch Komma getrennt)">
-            <button id="addButton">Hinzufügen</button>
-        </div>
-        
-        <div class="transactions-section">
-            <h3>Aktuelle Transaktionen:</h3>
-            <div id="transactionsList"></div>
-        </div>
-
-        <div id="canvas-container"></div>
-        
-        <div class="explanation-section">
-            <div class="explanation-box">
-                <h3>Was ist Support?</h3>
-                <p>Support gibt an, wie häufig ein Item im Verhältnis zu allen Transaktionen vorkommt.</p>
-                <div id="supportExample" class="example"></div>
-            </div>
-            
-            <div class="explanation-box">
-                <h3>Was ist Confidence?</h3>
-                <p>Confidence zeigt die Wahrscheinlichkeit, dass Item B gekauft wird, wenn Item A gekauft wurde.</p>
-                <div id="confidenceExample" class="example"></div>
-            </div>
-            
-            <div class="explanation-box">
-                <h3>Was ist Lift?</h3>
-                <p>Lift zeigt, wie viel häufiger Items zusammen gekauft werden als bei einer zufälligen Verteilung zu erwarten wäre.</p>
-                <div id="liftExample" class="example"></div>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🛒 Assoziationsanalyse (Warenkorbanalyse)</h1>
+        <p>Support, Confidence und Lift für gerichtete Assoziationsregeln A → B interaktiv erkunden</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        let transactions = [
-            ['Brot', 'Milch', 'Butter'],
-            ['Brot', 'Butter'],
-            ['Milch', 'Butter'],
-            ['Brot', 'Milch'],
-            ['Brot', 'Milch', 'Butter', 'Käse'],
-            ['Milch', 'Butter', 'Käse']
-        ];
+  <main>
+    <section class="top-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🧺 Warenkörbe (Transaktionen)</div>
+          <div class="btn-row" id="presetBtns">
+            <button class="btn active" data-preset="supermarket" type="button" onclick="loadPreset('supermarket')">Supermarkt</button>
+            <button class="btn" data-preset="cafe" type="button" onclick="loadPreset('cafe')">Café</button>
+            <button class="btn" data-preset="electronics" type="button" onclick="loadPreset('electronics')">Elektronik-Shop</button>
+          </div>
+        </div>
 
-        // Canvas-Konstanten
-        const CANVAS_WIDTH = 800;
-        const CANVAS_HEIGHT = 500;
-        const MARGIN = 50;
-        const CHART_WIDTH = 200;
-        const CHART_HEIGHT = 250;
+        <form class="tx-form" id="txForm">
+          <input type="text" class="tx-input" id="txInput" placeholder="Neuen Warenkorb eingeben, z. B.: Brot, Milch, Käse (Enter zum Hinzufügen)" autocomplete="off">
+          <button class="btn btn-primary" type="submit">+ Hinzufügen</button>
+        </form>
 
-        function setup() {
-            const canvas = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-            canvas.parent('canvas-container');
-            textAlign(LEFT, CENTER);
-            
-            // Event Listener einrichten
-            const addButton = document.getElementById('addButton');
-            if (addButton) {
-                addButton.addEventListener('click', handleAddTransaction);
-            }
-            
-            updateTransactionsList();
-            updateExamples();
+        <div class="tx-list" id="txList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎚️ Schwellenwerte (Filter)</div>
+        </div>
+        <div class="filter-stack">
+          <div class="slider-box">
+            <div class="slider-head">
+              <span>Min. Support P(A ∪ B)</span>
+              <span class="slider-val" id="minSupVal">15%</span>
+            </div>
+            <input type="range" id="minSupSlider" min="0" max="100" step="5" value="15">
+          </div>
+          <div class="slider-box">
+            <div class="slider-head">
+              <span>Min. Confidence P(B | A)</span>
+              <span class="slider-val" id="minConfVal">40%</span>
+            </div>
+            <input type="range" id="minConfSlider" min="0" max="100" step="5" value="40">
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div class="mini-stat">
+            <div class="mini-val" id="statTx">0</div>
+            <div class="mini-lbl">Warenkörbe</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-val" id="statItems">0</div>
+            <div class="mini-lbl">Artikel</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-val" id="statRules">0</div>
+            <div class="mini-lbl">Regeln (gefiltert)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📊 Item-Support P(Item)</div>
+        </div>
+        <div class="svg-wrap" id="supportChartWrap"></div>
+        <p class="chart-note">Anteil der Warenkörbe, in denen das jeweilige Item mindestens einmal vorkommt (Duplikate je Warenkorb werden als Menge bereinigt).</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📈 Top-Regeln nach Lift (absteigend sortiert)</div>
+        </div>
+        <div class="svg-wrap" id="liftChartWrap"></div>
+        <p class="chart-note">
+          <strong>Referenzlinie bei Lift = 1.0:</strong> statistische Unabhängigkeit.
+          <span style="color:var(--emerald); font-weight:700;">Lift &gt; 1.0</span> = positiver Zusammenhang (häufiger gemeinsam gekauft als zufällig),
+          <span style="color:var(--rose); font-weight:700;">Lift &lt; 1.0</span> = negativer Zusammenhang (Substitutions- oder Vermeidungseffekt).
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📋 Assoziationsregeln (beide Richtungen A → B &amp; B → A)</div>
+        <span style="font-size:0.75rem; color:var(--text-muted);">Klick auf Spaltenkopf zum Sortieren</span>
+      </div>
+      <div class="table-wrap" id="rulesTableWrap"></div>
+    </section>
+
+    <section class="explain-grid">
+      <div class="card explain-card">
+        <h3>Was ist Support?</h3>
+        <p>Gibt an, in welchem Anteil aller Warenkörbe ein Item oder eine Kombination A ∪ B gemeinsam vorkommt.</p>
+        <div class="formula-mini">Support(A → B) = P(A ∪ B) = count(A ∪ B) / N</div>
+        <div class="example-box" id="exSupport">—</div>
+      </div>
+      <div class="card explain-card">
+        <h3>Was ist Confidence?</h3>
+        <p>Bedingte Wahrscheinlichkeit: Wenn A im Warenkorb liegt, wie oft wird dann auch B gekauft? Richtungsabhängig!</p>
+        <div class="formula-mini">Confidence(A → B) = P(B | A) = P(A ∪ B) / P(A)</div>
+        <div class="example-box" id="exConfidence">—</div>
+      </div>
+      <div class="card explain-card">
+        <h3>Was ist Lift?</h3>
+        <p>Misst die Stärke über den Zufall hinaus. Lift = 1.0 bedeutet Unabhängigkeit, &gt; 1.0 positiven, &lt; 1.0 negativen Zusammenhang.</p>
+        <div class="formula-mini">Lift(A → B) = Confidence(A → B) / P(B)</div>
+        <div class="example-box" id="exLift">—</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // Assoziationsanalyse – Reaktive SVG/DOM-Visualisierung (ohne 60-FPS-Loop)
+    // =========================================================================
+
+    const PRESETS = {
+      supermarket: [
+        ['Brot', 'Milch', 'Butter'],
+        ['Brot', 'Butter'],
+        ['Milch', 'Butter', 'Käse'],
+        ['Brot', 'Milch'],
+        ['Brot', 'Milch', 'Butter', 'Käse'],
+        ['Kaffee', 'Milch', 'Zucker'],
+        ['Kaffee', 'Zucker'],
+        ['Brot', 'Käse', 'Butter'],
+        ['Kaffee', 'Milch'],
+        ['Tee', 'Zucker']
+      ],
+      cafe: [
+        ['Espresso', 'Croissant'],
+        ['Cappuccino', 'Croissant', 'Kuchen'],
+        ['Latte', 'Kuchen'],
+        ['Cappuccino', 'Croissant'],
+        ['Espresso', 'Wasser'],
+        ['Latte', 'Muffin'],
+        ['Tee', 'Kuchen'],
+        ['Cappuccino', 'Muffin'],
+        ['Espresso', 'Wasser', 'Croissant'],
+        ['Tee', 'Muffin']
+      ],
+      electronics: [
+        ['Laptop', 'Maus', 'Laptoptasche'],
+        ['Laptop', 'USB-C Hub', 'Maus'],
+        ['Smartphone', 'Schutzhülle', 'Ladekabel'],
+        ['Smartphone', 'Schutzhülle'],
+        ['Laptop', 'Laptoptasche'],
+        ['Monitor', 'HDMI-Kabel', 'Maus'],
+        ['Smartphone', 'Ladekabel', 'Kopfhörer'],
+        ['Laptop', 'USB-C Hub', 'Laptoptasche'],
+        ['Monitor', 'HDMI-Kabel'],
+        ['Kopfhörer', 'Ladekabel']
+      ]
+    };
+
+    const state = {
+      transactions: [],
+      minSupport: 0.15,
+      minConfidence: 0.40,
+      sortBy: 'lift',
+      sortDir: 'desc',
+      preset: 'supermarket'
+    };
+
+    // Transaktion als bereinigtes Set (Trimmen, Leereinträge & Duplikate entfernen)
+    function sanitizeTransaction(rawItems) {
+      const seen = new Set();
+      const cleaned = [];
+      for (const item of rawItems) {
+        const t = String(item).trim();
+        if (t && !seen.has(t)) {
+          seen.add(t);
+          cleaned.push(t);
         }
+      }
+      return cleaned;
+    }
 
-        function draw() {
-            background(255);
-            drawCharts();
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Berechnungen (symmetrische Paare + beide Richtungen A→B & B→A) ───────
+    function computeAnalytics() {
+      const n = state.transactions.length;
+      if (n === 0) return { items: [], rules: [], allRules: [] };
+
+      const itemCounts = new Map();
+      const pairCounts = new Map();
+
+      for (const tx of state.transactions) {
+        const unique = sanitizeTransaction(tx);
+        for (const item of unique) {
+          itemCounts.set(item, (itemCounts.get(item) || 0) + 1);
         }
-
-        function drawCharts() {
-            // Titel mit mehr Abstand zu den Diagrammen
-            push();
-            textSize(20);
-            textAlign(CENTER);
-            text('Assoziationsanalyse Visualisierung', width/2, 30);
-            pop();
-
-            // Startposition der Diagramme wurde von 100 auf 150 erhöht
-            const startY = 150;  // Vorher war es 100
-            drawSupportChart(MARGIN, startY);
-            drawConfidenceChart(MARGIN + CHART_WIDTH + MARGIN, startY);
-            drawLiftChart(MARGIN + 2 * (CHART_WIDTH + MARGIN), startY);
-                }
-
-        function drawSupportChart(x, y) {
-            const data = calculateSupport();
-            
-            // Titel
-            push();
-            textSize(16);
-            textAlign(CENTER);
-            text('Support pro Item', x + CHART_WIDTH/2, y - 30);
-            pop();
-            
-            // Achsen
-            line(x, y, x, y + CHART_HEIGHT);
-            line(x, y + CHART_HEIGHT, x + CHART_WIDTH, y + CHART_HEIGHT);
-            
-            // Balken
-            const barWidth = CHART_WIDTH / (data.length * 2);
-            data.forEach((item, i) => {
-                const barHeight = map(parseFloat(item.support), 0, 100, 0, CHART_HEIGHT);
-                fill('#8884d8');
-                rect(x + i * (barWidth * 2), y + CHART_HEIGHT - barHeight, barWidth, barHeight);
-                
-                // Labels
-                push();
-                textSize(12);
-                translate(x + i * (barWidth * 2), y + CHART_HEIGHT + 10);
-                rotate(PI/4);
-                text(item.item, 0, 0);
-                pop();
-                
-                // Werte
-                textSize(10);
-                text(item.support + '%', x + i * (barWidth * 2), y + CHART_HEIGHT - barHeight - 10);
-            });
+        // Symmetrische Paarzählung über kanonischen Schlüssel (alphabetisch sortiert)
+        for (let i = 0; i < unique.length; i++) {
+          for (let j = i + 1; j < unique.length; j++) {
+            const a = unique[i];
+            const b = unique[j];
+            const key = a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`;
+            pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+          }
         }
+      }
 
-        function drawConfidenceChart(x, y) {
-            const data = calculateMetrics().slice(0, 5);  // Top 5
-            
-            // Titel
-            push();
-            textSize(16);
-            textAlign(CENTER);
-            text('Confidence (Top 5)', x + CHART_WIDTH/2, y - 30);
-            pop();
-            
-            // Achsen
-            line(x, y, x, y + CHART_HEIGHT);
-            line(x, y + CHART_HEIGHT, x + CHART_WIDTH, y + CHART_HEIGHT);
-            
-            // Balken
-            const barWidth = CHART_WIDTH / (data.length * 2);
-            data.forEach((item, i) => {
-                const barHeight = map(parseFloat(item.confidence), 0, 100, 0, CHART_HEIGHT);
-                fill('#82ca9d');
-                rect(x + i * (barWidth * 2), y + CHART_HEIGHT - barHeight, barWidth, barHeight);
-                
-                // Labels
-                push();
-                textSize(10);
-                translate(x + i * (barWidth * 2), y + CHART_HEIGHT + 10);
-                rotate(PI/4);
-                text(item.pair, 0, 0);
-                pop();
-                
-                // Werte
-                textSize(10);
-                text(item.confidence + '%', x + i * (barWidth * 2), y + CHART_HEIGHT - barHeight - 10);
-            });
-        }
+      const items = Array.from(itemCounts.entries())
+        .map(([item, count]) => ({
+          item,
+          count,
+          support: count / n
+        }))
+        .sort((a, b) => b.support - a.support || a.item.localeCompare(b.item, 'de'));
 
-        function drawLiftChart(x, y) {
-            const data = calculateMetrics().slice(0, 5);  // Top 5
-            const maxLift = Math.max(...data.map(d => parseFloat(d.lift)));
-            
-            // Titel
-            push();
-            textSize(16);
-            textAlign(CENTER);
-            text('Lift (Top 5)', x + CHART_WIDTH/2, y - 30);
-            pop();
-            
-            // Achsen
-            line(x, y, x, y + CHART_HEIGHT);
-            line(x, y + CHART_HEIGHT, x + CHART_WIDTH, y + CHART_HEIGHT);
-            
-            // Balken
-            const barWidth = CHART_WIDTH / (data.length * 2);
-            data.forEach((item, i) => {
-                const barHeight = map(parseFloat(item.lift), 0, maxLift, 0, CHART_HEIGHT);
-                fill('#ffa726');
-                rect(x + i * (barWidth * 2), y + CHART_HEIGHT - barHeight, barWidth, barHeight);
-                
-                // Labels
-                push();
-                textSize(10);
-                translate(x + i * (barWidth * 2), y + CHART_HEIGHT + 10);
-                rotate(PI/4);
-                text(item.pair, 0, 0);
-                pop();
-                
-                // Werte
-                textSize(10);
-                text(item.lift, x + i * (barWidth * 2), y + CHART_HEIGHT - barHeight - 10);
-            });
-        }
+      const allRules = [];
+      for (const [key, pairCount] of pairCounts.entries()) {
+        const [itemA, itemB] = key.split('\u0000');
+        const supAB = pairCount / n;
+        const supA = itemCounts.get(itemA) / n;
+        const supB = itemCounts.get(itemB) / n;
 
-        function calculateSupport() {
-            const totalTransactions = transactions.length;
-            const itemCounts = {};
-            
-            transactions.forEach(transaction => {
-                transaction.forEach(item => {
-                    itemCounts[item] = (itemCounts[item] || 0) + 1;
-                });
-            });
-            
-            return Object.entries(itemCounts).map(([item, count]) => ({
-                item: item,
-                support: (count / totalTransactions * 100).toFixed(1)
-            }));
-        }
+        // Richtung 1: A → B
+        const confAB = pairCount / itemCounts.get(itemA);
+        const liftAB = supB > 0 ? confAB / supB : 0;
+        allRules.push({
+          from: itemA,
+          to: itemB,
+          label: `${itemA} → ${itemB}`,
+          count: pairCount,
+          support: supAB,
+          confidence: confAB,
+          lift: liftAB
+        });
 
-        function calculateMetrics() {
-            const totalTransactions = transactions.length;
-            const itemCounts = {};
-            const pairCounts = {};
-            
-            transactions.forEach(transaction => {
-                transaction.forEach(item => {
-                    itemCounts[item] = (itemCounts[item] || 0) + 1;
-                });
-                
-                for (let i = 0; i < transaction.length; i++) {
-                    for (let j = i + 1; j < transaction.length; j++) {
-                        const pair = `${transaction[i]}->${transaction[j]}`;
-                        pairCounts[pair] = (pairCounts[pair] || 0) + 1;
-                    }
-                }
-            });
+        // Richtung 2: B → A
+        const confBA = pairCount / itemCounts.get(itemB);
+        const liftBA = supA > 0 ? confBA / supA : 0;
+        allRules.push({
+          from: itemB,
+          to: itemA,
+          label: `${itemB} → ${itemA}`,
+          count: pairCount,
+          support: supAB,
+          confidence: confBA,
+          lift: liftBA
+        });
+      }
 
-            return Object.entries(pairCounts)
-                .map(([pair, count]) => {
-                    const [item1, item2] = pair.split('->');
-                    const confidence = count / itemCounts[item1];
-                    const supportB = itemCounts[item2] / totalTransactions;
-                    
-                    return {
-                        pair: `${item1}->${item2}`,
-                        confidence: (confidence * 100).toFixed(1),
-                        lift: (confidence / supportB).toFixed(2)
-                    };
-                })
-                .sort((a, b) => parseFloat(b.confidence) - parseFloat(a.confidence));
-        }
+      const rules = allRules.filter(
+        r => r.support + 1e-9 >= state.minSupport && r.confidence + 1e-9 >= state.minConfidence
+      );
 
-        function handleAddTransaction() {
-            const input = document.getElementById('transactionInput');
-            const newTransaction = input.value.trim();
-            
-            if (newTransaction) {
-                const items = newTransaction.split(',').map(item => item.trim());
-                transactions.push(items);
-                input.value = '';
-                updateTransactionsList();
-                updateExamples();
-            }
-        }
+      return { items, rules, allRules };
+    }
 
-        function updateTransactionsList() {
-            const list = document.getElementById('transactionsList');
-            list.innerHTML = transactions.map((transaction, idx) => 
-                `<div class="transaction-item">#${idx + 1}: ${transaction.join(', ')}</div>`
-            ).join('');
-        }
+    function interpretLift(lift) {
+      if (lift >= 1.35) return { text: 'Starker positiver Zusammenhang', cls: 'tag-pos' };
+      if (lift > 1.05) return { text: 'Positiver Zusammenhang', cls: 'tag-pos' };
+      if (lift >= 0.95) return { text: 'Nahezu unabhängig', cls: 'tag-neu' };
+      return { text: 'Negativer Zusammenhang', cls: 'tag-neg' };
+    }
 
-        function updateExamples() {
-            updateSupportExample();
-            updateConfidenceExample();
-            updateLiftExample();
-        }
+    // ── SVG-Charts rendern ───────────────────────────────────────────────────
+    function renderSupportChart(items) {
+      const wrap = document.getElementById('supportChartWrap');
+      if (items.length === 0) {
+        wrap.innerHTML = '<div class="empty-msg">Keine Artikel vorhanden.</div>';
+        return;
+      }
 
-        function updateSupportExample() {
-            const support = calculateSupport();
-            const example = document.getElementById('supportExample');
-            const item = support[0];
-            example.textContent = `${item.item} hat einen Support von ${item.support}%, d.h. es kommt in ${item.support}% aller Transaktionen vor.`;
-        }
+      const top = items.slice(0, 10);
+      const rowH = 30;
+      const padL = 112;
+      const padR = 54;
+      const padT = 10;
+      const padB = 22;
+      const W = 460;
+      const H = padT + top.length * rowH + padB;
+      const barAreaW = W - padL - padR;
 
-        function updateConfidenceExample() {
-            const metrics = calculateMetrics();
-            const example = document.getElementById('confidenceExample');
-            const item = metrics[0];
-            example.textContent = `Bei der Regel "${item.pair}" beträgt die Confidence ${item.confidence}%, d.h. wenn das erste Produkt gekauft wurde, wurde in ${item.confidence}% der Fälle auch das zweite Produkt gekauft.`;
-        }
+      let svg = `<svg class="bar-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Support je Item">`;
 
-        function updateLiftExample() {
-            const metrics = calculateMetrics();
-            const example = document.getElementById('liftExample');
-            const item = metrics[0];
-            example.textContent = `Die Regel "${item.pair}" hat einen Lift von ${item.lift}, d.h. diese Kombination tritt ${item.lift}x häufiger auf als bei zufälliger Verteilung zu erwarten wäre.`;
-        }
-    </script>
+      // Gitterlinien 0%, 50%, 100%
+      [0, 0.5, 1].forEach(frac => {
+        const x = padL + frac * barAreaW;
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        svg += `<text x="${x}" y="${H - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">${Math.round(frac * 100)}%</text>`;
+      });
+
+      top.forEach((d, idx) => {
+        const y = padT + idx * rowH;
+        const bw = Math.max(2, d.support * barAreaW);
+        const label = d.item.length > 14 ? d.item.slice(0, 13) + '…' : d.item;
+        svg += `<text x="${padL - 8}" y="${y + 16}" text-anchor="end" fill="var(--text-main)" font-size="11.5" font-weight="600">${escapeHtml(label)}</text>`;
+        svg += `<rect x="${padL}" y="${y + 5}" width="${bw}" height="18" rx="4" fill="var(--indigo)" opacity="0.88" />`;
+        svg += `<text x="${padL + bw + 6}" y="${y + 17}" fill="var(--text-main)" font-size="11" font-weight="700" font-family="var(--font-mono)">${(d.support * 100).toFixed(0)}%</text>`;
+      });
+
+      svg += '</svg>';
+      wrap.innerHTML = svg;
+    }
+
+    function renderLiftChart(rules) {
+      const wrap = document.getElementById('liftChartWrap');
+      if (rules.length === 0) {
+        wrap.innerHTML = '<div class="empty-msg">Keine Regeln erfüllen die aktuellen Filter. Senke Min. Support oder Min. Confidence.</div>';
+        return;
+      }
+
+      // Wirklich nach Lift absteigend sortieren!
+      const top = [...rules]
+        .sort((a, b) => b.lift - a.lift || b.confidence - a.confidence)
+        .slice(0, 8);
+
+      const maxLift = Math.max(2.0, ...top.map(r => r.lift)) * 1.12;
+      const rowH = 32;
+      const padL = 158;
+      const padR = 48;
+      const padT = 22;
+      const padB = 24;
+      const W = 540;
+      const H = padT + top.length * rowH + padB;
+      const barAreaW = W - padL - padR;
+
+      const xRef = padL + (1.0 / maxLift) * barAreaW;
+
+      let svg = `<svg class="bar-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-Regeln nach Lift">`;
+
+      // Achse unten + Skala
+      const tickMax = Math.ceil(maxLift);
+      for (let t = 0; t <= tickMax; t += (tickMax > 4 ? 1 : 0.5)) {
+        if (t > maxLift) break;
+        const x = padL + (t / maxLift) * barAreaW;
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        svg += `<text x="${x}" y="${H - 7}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">${t.toFixed(1)}</text>`;
+      }
+
+      // Balken
+      top.forEach((r, idx) => {
+        const y = padT + idx * rowH;
+        const bw = Math.max(2, (r.lift / maxLift) * barAreaW);
+        const col = r.lift > 1.05 ? 'var(--emerald)' : (r.lift < 0.95 ? 'var(--rose)' : 'var(--amber)');
+        const lbl = r.label.length > 21 ? r.label.slice(0, 20) + '…' : r.label;
+
+        svg += `<text x="${padL - 8}" y="${y + 17}" text-anchor="end" fill="var(--text-main)" font-size="11" font-weight="600">${escapeHtml(lbl)}</text>`;
+        svg += `<rect x="${padL}" y="${y + 6}" width="${bw}" height="18" rx="4" fill="${col}" opacity="0.88" />`;
+        svg += `<text x="${padL + bw + 6}" y="${y + 18}" fill="var(--text-main)" font-size="11" font-weight="700" font-family="var(--font-mono)">${r.lift.toFixed(2)}</text>`;
+      });
+
+      // Referenzlinie bei Lift = 1.0 (über den Balken deutlich sichtbar)
+      svg += `<line x1="${xRef}" y1="${padT - 4}" x2="${xRef}" y2="${H - padB}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5,4" />`;
+      svg += `<text x="${xRef}" y="13" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">Lift = 1.0 (Unabhängigkeit)</text>`;
+
+      svg += '</svg>';
+      wrap.innerHTML = svg;
+    }
+
+    // ── Sortierbare Regeltabelle ─────────────────────────────────────────────
+    function renderRulesTable(rules) {
+      const wrap = document.getElementById('rulesTableWrap');
+      if (rules.length === 0) {
+        wrap.innerHTML = '<div class="empty-msg">Keine Assoziationsregeln für die aktuellen Filter gefunden.</div>';
+        return;
+      }
+
+      const sorted = [...rules].sort((a, b) => {
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        if (state.sortBy === 'label') return dir * a.label.localeCompare(b.label, 'de');
+        return dir * (a[state.sortBy] - b[state.sortBy]);
+      });
+
+      const arrow = (col) => state.sortBy === col ? (state.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+      const cls = (col) => state.sortBy === col ? 'sorted' : '';
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th class="${cls('label')}" onclick="setSort('label')">Regel (A → B)${arrow('label')}</th>
+              <th class="${cls('support')}" onclick="setSort('support')">Support${arrow('support')}</th>
+              <th class="${cls('confidence')}" onclick="setSort('confidence')">Confidence${arrow('confidence')}</th>
+              <th class="${cls('lift')}" onclick="setSort('lift')">Lift${arrow('lift')}</th>
+              <th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      for (const r of sorted) {
+        const interp = interpretLift(r.lift);
+        html += `
+          <tr>
+            <td><strong>${escapeHtml(r.from)}</strong> → <strong>${escapeHtml(r.to)}</strong></td>
+            <td class="mono">${(r.support * 100).toFixed(1)}%</td>
+            <td class="mono">${(r.confidence * 100).toFixed(1)}%</td>
+            <td class="mono">${r.lift.toFixed(2)}</td>
+            <td><span class="tag ${interp.cls}">${interp.text}</span></td>
+          </tr>
+        `;
+      }
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function setSort(col) {
+      if (state.sortBy === col) {
+        state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.sortBy = col;
+        state.sortDir = col === 'label' ? 'asc' : 'desc';
+      }
+      renderAll();
+    }
+
+    // ── Warenkorbliste & Beispiele ───────────────────────────────────────────
+    function renderTransactions() {
+      const list = document.getElementById('txList');
+      if (state.transactions.length === 0) {
+        list.innerHTML = '<div class="empty-msg">Noch keine Warenkörbe vorhanden. Füge oben einen hinzu oder wähle ein Preset.</div>';
+        return;
+      }
+
+      list.innerHTML = state.transactions.map((tx, idx) => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <span class="tx-num">#${idx + 1}</span>
+            ${tx.map(item => `<span class="chip">${escapeHtml(item)}</span>`).join('')}
+          </div>
+          <button type="button" class="tx-del" onclick="removeTransaction(${idx})" title="Warenkorb löschen" aria-label="Warenkorb ${idx + 1} löschen">×</button>
+        </div>
+      `).join('');
+    }
+
+    function renderExamples(items, rules) {
+      const exSup = document.getElementById('exSupport');
+      const exConf = document.getElementById('exConfidence');
+      const exLift = document.getElementById('exLift');
+
+      if (items.length > 0) {
+        const topItem = items[0];
+        exSup.innerHTML = `<strong>${escapeHtml(topItem.item)}</strong> kommt in ${topItem.count} von ${state.transactions.length} Warenkörben vor → Support = <strong>${(topItem.support * 100).toFixed(1)}%</strong>.`;
+      } else {
+        exSup.textContent = 'Füge Warenkörbe hinzu, um ein Beispiel zu sehen.';
+      }
+
+      if (rules.length > 0) {
+        const bestConf = [...rules].sort((a, b) => b.confidence - a.confidence)[0];
+        const bestLift = [...rules].sort((a, b) => b.lift - a.lift)[0];
+
+        exConf.innerHTML = `Bei <strong>${escapeHtml(bestConf.label)}</strong> liegt die Confidence bei <strong>${(bestConf.confidence * 100).toFixed(1)}%</strong>: Wenn „${escapeHtml(bestConf.from)}“ gekauft wurde, landete meist auch „${escapeHtml(bestConf.to)}“ im Korb.`;
+        exLift.innerHTML = `Die Regel <strong>${escapeHtml(bestLift.label)}</strong> erreicht einen Lift von <strong>${bestLift.lift.toFixed(2)}</strong> (${bestLift.lift >= 1 ? `${bestLift.lift.toFixed(2)}× häufiger als zufällig erwartet` : 'seltener als zufällig erwartet'}).`;
+      } else {
+        exConf.textContent = 'Aktuell erfüllt keine Regel die Filterwerte.';
+        exLift.textContent = 'Aktuell erfüllt keine Regel die Filterwerte.';
+      }
+    }
+
+    function renderAll() {
+      renderTransactions();
+      const { items, rules } = computeAnalytics();
+
+      document.getElementById('statTx').textContent = String(state.transactions.length);
+      document.getElementById('statItems').textContent = String(items.length);
+      document.getElementById('statRules').textContent = String(rules.length);
+
+      renderSupportChart(items);
+      renderLiftChart(rules);
+      renderRulesTable(rules);
+      renderExamples(items, rules);
+    }
+
+    // ── Aktionen ─────────────────────────────────────────────────────────────
+    function loadPreset(name) {
+      state.preset = name;
+      state.transactions = (PRESETS[name] || []).map(tx => sanitizeTransaction(tx));
+      document.querySelectorAll('#presetBtns .btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === name);
+      });
+      renderAll();
+    }
+
+    function removeTransaction(idx) {
+      state.transactions.splice(idx, 1);
+      renderAll();
+    }
+
+    document.getElementById('txForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('txInput');
+      const cleaned = sanitizeTransaction(input.value.split(','));
+      if (cleaned.length > 0) {
+        state.transactions.push(cleaned);
+        input.value = '';
+        renderAll();
+      }
+    });
+
+    document.getElementById('minSupSlider').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      state.minSupport = pct / 100;
+      document.getElementById('minSupVal').textContent = pct + '%';
+      renderAll();
+    });
+
+    document.getElementById('minConfSlider').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      state.minConfidence = pct / 100;
+      document.getElementById('minConfVal').textContent = pct + '%';
+      renderAll();
+    });
+
+    // ── Theme-Verwaltung ─────────────────────────────────────────────────────
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('association_analysis_theme', theme); } catch (_) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    // ── Initialisierung ──────────────────────────────────────────────────────
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('association_analysis_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      loadPreset('supermarket');
+    })();
+  </script>
 </body>
 </html>

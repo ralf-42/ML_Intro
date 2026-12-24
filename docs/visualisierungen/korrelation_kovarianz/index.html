@@ -1,27 +1,85 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Korrelation & Kovarianz – ML Einsteigerkurs</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Korrelation &amp; Kovarianz – ML Einsteigerkurs</title>
     <style>
         :root {
-            --bg-primary: #0a0f1a;
-            --bg-secondary: #111827;
-            --bg-card: #1a2234;
-            --accent-blue: #3b82f6;
-            --accent-cyan: #06b6d4;
-            --accent-purple: #8b5cf6;
-            --accent-pink: #ec4899;
-            --accent-orange: #f97316;
-            --accent-green: #10b981;
-            --accent-yellow: #eab308;
-            --accent-red: #ef4444;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --border: #2d3a4f;
+            --bg-page: #080c14;
+            --bg-header: rgba(12, 18, 32, 0.94);
+            --bg-card: #0f172a;
+            --bg-subtle: #111b2e;
+            --border: #1e293b;
+            --border-strong: #334155;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --indigo: #818cf8;
+            --indigo-soft: rgba(129, 140, 248, 0.16);
+            --cyan: #22d3ee;
+            --cyan-soft: rgba(34, 211, 238, 0.15);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.15);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --rose: #f43f5e;
+            --rose-soft: rgba(244, 63, 94, 0.15);
+            --violet: #a78bfa;
+            --violet-soft: rgba(167, 139, 250, 0.16);
+
+            --canvas-bg: #0b1220;
+            --canvas-grid: rgba(148, 163, 184, 0.14);
+            --canvas-axis: #64748b;
+            --canvas-text: #cbd5e1;
+            --canvas-muted: #94a3b8;
+            --canvas-point: #818cf8;
+            --canvas-point-hover: #a5b4fc;
+            --canvas-point-stroke: #e0e7ff;
+            --canvas-regression: #f59e0b;
+            --canvas-mean: rgba(34, 211, 238, 0.78);
+            --canvas-residual: rgba(244, 63, 94, 0.65);
+
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+        }
+
+        html[data-theme="light"] {
+            --bg-page: #f4f7fb;
+            --bg-header: rgba(255, 255, 255, 0.94);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+
+            --indigo: #4f46e5;
+            --indigo-soft: rgba(79, 70, 229, 0.1);
+            --cyan: #0284c7;
+            --cyan-soft: rgba(2, 132, 199, 0.1);
+            --emerald: #047857;
+            --emerald-soft: rgba(4, 120, 87, 0.1);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.1);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.1);
+            --violet: #7c3aed;
+            --violet-soft: rgba(124, 58, 237, 0.1);
+
+            --canvas-bg: #f8fafc;
+            --canvas-grid: rgba(100, 116, 139, 0.16);
+            --canvas-axis: #475569;
+            --canvas-text: #1e293b;
+            --canvas-muted: #64748b;
+            --canvas-point: #4f46e5;
+            --canvas-point-hover: #4338ca;
+            --canvas-point-stroke: #ffffff;
+            --canvas-regression: #d97706;
+            --canvas-mean: rgba(2, 132, 199, 0.78);
+            --canvas-residual: rgba(225, 29, 72, 0.65);
         }
 
         * {
@@ -31,65 +89,70 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            font-family: var(--font-sans);
+            background: var(--bg-page);
+            color: var(--text-main);
             min-height: 100vh;
+            line-height: 1.5;
             overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
         header {
-            text-align: center;
-            margin-bottom: 2rem;
-            position: relative;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
         }
 
-        header::before {
-            content: '';
-            position: absolute;
-            top: -100px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 600px;
-            height: 400px;
-            background: radial-gradient(ellipse, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
-            pointer-events: none;
+        @media (max-width: 760px) {
+            header { position: static; }
         }
 
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink), var(--accent-orange));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-            position: relative;
+        .header-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 20px 20px 44px;
         }
 
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 380px;
-            gap: 2rem;
+            grid-template-columns: 1fr 390px;
+            gap: 20px;
             align-items: start;
         }
 
-        .canvas-section {
+        .card {
             background: var(--bg-card);
-            border-radius: 20px;
-            padding: 1.5rem;
+            border-radius: 16px;
+            padding: 18px;
             border: 1px solid var(--border);
+        }
+
+        .canvas-section {
             position: relative;
             overflow: hidden;
         }
@@ -101,225 +164,183 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink), var(--accent-orange));
+            background: linear-gradient(90deg, var(--indigo), var(--rose), var(--amber));
         }
 
         .canvas-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .canvas-title {
-            font-size: 1rem;
-            font-weight: 600;
+            font-size: 0.92rem;
+            font-weight: 700;
             color: var(--text-secondary);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
         }
 
-        .canvas-title span {
+        .canvas-title .dot {
             width: 8px;
             height: 8px;
-            background: var(--accent-purple);
+            background: var(--indigo);
             border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
         }
 
         .controls {
             display: flex;
-            gap: 0.5rem;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
-        button {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .btn-primary {
-            background: var(--accent-purple);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #7c3aed;
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: var(--bg-secondary);
-            color: var(--text-secondary);
+        .btn {
+            font-family: inherit;
+            padding: 6px 11px;
+            border-radius: 9px;
             border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.78rem;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
         }
 
-        .btn-secondary:hover {
-            background: var(--border);
-            color: var(--text-primary);
+        .btn:hover {
+            border-color: var(--indigo);
         }
 
-        .btn-danger {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .btn-danger:hover {
-            background: rgba(239, 68, 68, 0.3);
-        }
-
-        .btn-preset {
-            background: rgba(6, 182, 212, 0.2);
-            color: var(--accent-cyan);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-        }
-
-        .btn-preset:hover {
-            background: rgba(6, 182, 212, 0.3);
+        .btn:active {
+            transform: translateY(1px);
         }
 
         .btn-positive {
-            background: rgba(16, 185, 129, 0.2);
-            color: var(--accent-green);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border-color: transparent;
         }
 
+        .btn-positive:hover { border-color: var(--emerald); }
+
         .btn-negative {
-            background: rgba(239, 68, 68, 0.2);
-            color: var(--accent-red);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: var(--rose-soft);
+            color: var(--rose);
+            border-color: transparent;
+        }
+
+        .btn-negative:hover { border-color: var(--rose); }
+
+        .btn-preset {
+            background: var(--cyan-soft);
+            color: var(--cyan);
+            border-color: transparent;
+        }
+
+        .btn-preset:hover { border-color: var(--cyan); }
+
+        .btn-amber {
+            background: var(--amber-soft);
+            color: var(--amber);
+            border-color: transparent;
+        }
+
+        .btn-amber:hover { border-color: var(--amber); }
+
+        .btn-danger {
+            background: var(--rose-soft);
+            color: var(--rose);
+            border-color: transparent;
+        }
+
+        .btn-danger:hover { border-color: var(--rose); }
+
+        .canvas-wrap {
+            width: 100%;
+            height: 500px;
+            position: relative;
         }
 
         #canvas {
             width: 100%;
-            height: 500px;
-            background: var(--bg-secondary);
+            height: 100%;
+            background: var(--canvas-bg);
             border-radius: 12px;
+            border: 1px solid var(--border);
             cursor: crosshair;
             display: block;
+            touch-action: none;
         }
 
         .hint {
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            padding: 0.75rem;
-            background: rgba(139, 92, 246, 0.1);
-            border-radius: 8px;
-            border: 1px dashed var(--border);
+            font-size: 0.82rem;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            border-radius: 10px;
+            border: 1px dashed var(--border-strong);
         }
 
         .sidebar {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 16px;
         }
 
-        .stats-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .stats-card h3 {
-            font-size: 0.85rem;
+        .card h3 {
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: var(--text-muted);
-            margin-bottom: 1rem;
+            margin-bottom: 12px;
         }
 
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.6rem 0;
-            border-bottom: 1px solid var(--border);
+        .corr-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
         }
 
-        .stat-row:last-child {
-            border-bottom: none;
-        }
-
-        .stat-label {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .stat-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 600;
-        }
-
-        .stat-name {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .stat-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .correlation-display {
-            background: var(--bg-secondary);
+        .corr-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 12px 10px;
             text-align: center;
-            margin-bottom: 1rem;
         }
 
-        .correlation-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.5rem;
-        }
-
-        .correlation-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 3rem;
+        .corr-box-label {
+            font-size: 0.74rem;
             font-weight: 700;
-            transition: color 0.3s ease;
+            color: var(--text-muted);
+            margin-bottom: 2px;
         }
 
-        .correlation-interpretation {
-            font-size: 0.9rem;
-            margin-top: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 6px;
+        .corr-box-value {
+            font-family: var(--font-mono);
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .corr-box-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
         }
 
         .correlation-bar {
             height: 8px;
-            background: linear-gradient(90deg, var(--accent-red), var(--text-muted), var(--accent-green));
+            background: linear-gradient(90deg, var(--rose), var(--border-strong), var(--emerald));
             border-radius: 4px;
-            margin: 1rem 0 0.5rem;
+            margin: 10px 0 6px;
             position: relative;
         }
 
@@ -328,44 +349,92 @@
             top: -4px;
             width: 16px;
             height: 16px;
-            background: white;
+            background: var(--bg-card);
+            border: 3px solid var(--indigo);
             border-radius: 50%;
             transform: translateX(-50%);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            transition: left 0.3s ease;
+            transition: left 0.2s ease;
         }
 
         .correlation-scale {
             display: flex;
             justify-content: space-between;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono);
         }
 
-        .formula-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
+        .correlation-interpretation {
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            text-align: center;
         }
 
-        .formula-card h3 {
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            font-weight: 700;
+        }
+
+        .stat-name {
             font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .note-box {
+            margin-top: 10px;
+            padding: 9px 11px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 0.76rem;
             color: var(--text-muted);
-            margin-bottom: 1rem;
+            line-height: 1.48;
         }
 
         .formula {
-            background: var(--bg-secondary);
+            background: var(--bg-subtle);
             border-radius: 10px;
-            padding: 1rem;
-            margin-bottom: 0.75rem;
-            font-family: 'JetBrains Mono', monospace;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
             font-size: 0.8rem;
-            border-left: 3px solid var(--accent-purple);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--indigo);
         }
 
         .formula:last-child {
@@ -373,51 +442,32 @@
         }
 
         .formula-name {
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
-            margin-bottom: 0.5rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin-bottom: 4px;
+            font-family: var(--font-sans);
+            font-weight: 600;
         }
 
         .formula-content {
-            color: var(--text-primary);
-            line-height: 1.6;
+            color: var(--text-main);
+            line-height: 1.5;
         }
 
-        .formula-content .symbol {
-            color: var(--accent-purple);
-        }
-
-        .formula-content .operator {
-            color: var(--accent-pink);
-        }
-
-        .legend-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .legend-card h3 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
+        .formula-content .symbol { color: var(--indigo); font-weight: 700; }
+        .formula-content .operator { color: var(--rose); font-weight: 700; }
 
         .legend-items {
             display: flex;
             flex-direction: column;
-            gap: 0.6rem;
+            gap: 8px;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            font-size: 0.85rem;
+            gap: 10px;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
@@ -425,20 +475,22 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .legend-line {
-            width: 24px;
+            width: 22px;
             height: 3px;
             border-radius: 2px;
+            flex-shrink: 0;
         }
 
         .toggle-container {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 14px;
             border-top: 1px solid var(--border);
         }
 
@@ -446,27 +498,29 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
 
         .toggle-label {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
         .toggle {
             position: relative;
-            width: 44px;
+            width: 42px;
             height: 24px;
-            background: var(--bg-secondary);
+            background: var(--bg-subtle);
             border-radius: 12px;
             cursor: pointer;
-            border: 1px solid var(--border);
-            transition: all 0.2s ease;
+            border: 1px solid var(--border-strong);
+            transition: background 0.18s ease, border-color 0.18s ease;
+            flex-shrink: 0;
         }
 
         .toggle.active {
-            background: var(--accent-purple);
-            border-color: var(--accent-purple);
+            background: var(--indigo);
+            border-color: var(--indigo);
         }
 
         .toggle::after {
@@ -476,26 +530,27 @@
             left: 2px;
             width: 18px;
             height: 18px;
-            background: white;
+            background: #ffffff;
             border-radius: 50%;
-            transition: all 0.2s ease;
+            transition: left 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
         }
 
         .toggle.active::after {
-            left: 22px;
+            left: 20px;
         }
 
         .explanation-section {
-            margin-top: 2rem;
+            margin-top: 20px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
+            gap: 16px;
         }
 
         .explanation-card {
             background: var(--bg-card);
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 18px;
             border: 1px solid var(--border);
             position: relative;
             overflow: hidden;
@@ -510,177 +565,220 @@
             height: 100%;
         }
 
-        .explanation-card.correlation::before { background: var(--accent-purple); }
-        .explanation-card.covariance::before { background: var(--accent-pink); }
-        .explanation-card.regression::before { background: var(--accent-orange); }
+        .explanation-card.correlation::before { background: var(--indigo); }
+        .explanation-card.covariance::before { background: var(--rose); }
+        .explanation-card.regression::before { background: var(--amber); }
 
         .explanation-card h4 {
             font-size: 1rem;
-            margin-bottom: 0.75rem;
+            margin-bottom: 8px;
         }
 
-        .explanation-card.correlation h4 { color: var(--accent-purple); }
-        .explanation-card.covariance h4 { color: var(--accent-pink); }
-        .explanation-card.regression h4 { color: var(--accent-orange); }
+        .explanation-card.correlation h4 { color: var(--indigo); }
+        .explanation-card.covariance h4 { color: var(--rose); }
+        .explanation-card.regression h4 { color: var(--amber); }
 
         .explanation-card p {
             color: var(--text-secondary);
-            font-size: 0.85rem;
-            line-height: 1.5;
+            font-size: 0.86rem;
+            line-height: 1.55;
         }
 
         .ml-hint {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+            background: var(--indigo-soft);
             border-radius: 8px;
-            padding: 0.75rem;
-            margin-top: 0.75rem;
-            font-size: 0.75rem;
-            color: var(--accent-purple);
-            border: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 10px 12px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
         }
 
         .ml-hint strong {
-            color: var(--accent-pink);
+            color: var(--indigo);
         }
 
-        @media (max-width: 1200px) {
+        @media (max-width: 1120px) {
             .main-grid {
                 grid-template-columns: 1fr;
             }
-            
             .explanation-section {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 720px) {
             .container {
-                padding: 1rem;
+                padding: 14px 12px 32px;
             }
-            
-            h1 {
-                font-size: 1.75rem;
-            }
-
-            .controls {
-                justify-content: center;
+            .canvas-wrap {
+                height: 400px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🔗 Korrelation & Kovarianz</h1>
-            <p class="subtitle">Beziehungen zwischen Variablen verstehen</p>
-        </header>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>🔗 Korrelation &amp; Kovarianz</h1>
+                <p>Lineare vs. monotone Zusammenhänge, Hebelpunkte und lineare Regression verstehen</p>
+            </div>
+            <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+            </button>
+        </div>
+    </header>
 
+    <div class="container">
         <div class="main-grid">
-            <div class="canvas-section">
+            <div class="card canvas-section">
                 <div class="canvas-header">
                     <div class="canvas-title">
-                        <span></span>
-                        Scatter-Plot mit Regressionslinie
+                        <span class="dot"></span>
+                        Streudiagramm mit Regressionsgerade
                     </div>
                     <div class="controls">
-                        <button class="btn-positive" onclick="loadPreset('positive')">r ≈ +0.9</button>
-                        <button class="btn-negative" onclick="loadPreset('negative')">r ≈ −0.9</button>
-                        <button class="btn-preset" onclick="loadPreset('none')">r ≈ 0</button>
-                        <button class="btn-preset" onclick="loadPreset('nonlinear')">Nicht-linear</button>
-                        <button class="btn-danger" onclick="clearPoints()">Reset</button>
+                        <button class="btn btn-positive" type="button" onclick="loadPreset('positive')">r ≈ +0,9</button>
+                        <button class="btn btn-negative" type="button" onclick="loadPreset('negative')">r ≈ −0,9</button>
+                        <button class="btn btn-preset" type="button" onclick="loadPreset('none')">r ≈ 0</button>
+                        <button class="btn btn-amber" type="button" onclick="loadPreset('monotonic')">Monoton (x³)</button>
+                        <button class="btn btn-preset" type="button" onclick="loadPreset('nonlinear')">Parabel</button>
+                        <button class="btn btn-danger" type="button" onclick="clearPoints()">Zurücksetzen</button>
                     </div>
                 </div>
-                <canvas id="canvas"></canvas>
-                <p class="hint">💡 Klicke ins Diagramm um Datenpunkte (x, y) hinzuzufügen. Beobachte wie sich Korrelation und Regressionslinie ändern.</p>
+                <div class="canvas-wrap">
+                    <canvas id="canvas"></canvas>
+                </div>
+                <p class="hint">
+                    💡 <strong>Klick</strong> fügt einen Punkt hinzu · <strong>Ziehen</strong> (Maus &amp; Touch) verschiebt Punkte und zeigt Hebelwirkungen · <strong>Rechtsklick / Doppelklick</strong> löscht einen Punkt.
+                </p>
             </div>
 
             <div class="sidebar">
-                <div class="stats-card">
-                    <h3>📊 Korrelationskoeffizient (Pearson)</h3>
-                    <div class="correlation-display">
-                        <div class="correlation-label">r =</div>
-                        <div class="correlation-value" id="correlation">–</div>
-                        <div class="correlation-bar">
-                            <div class="correlation-marker" id="corrMarker" style="left: 50%;"></div>
+                <div class="card">
+                    <h3>📊 Korrelationskoeffizienten</h3>
+                    <div class="corr-grid">
+                        <div class="corr-box">
+                            <div class="corr-box-label">Pearson r (linear)</div>
+                            <div class="corr-box-value" id="correlation">–</div>
+                            <div class="corr-box-sub">Werte direkt</div>
                         </div>
-                        <div class="correlation-scale">
-                            <span>−1</span>
-                            <span>0</span>
-                            <span>+1</span>
+                        <div class="corr-box">
+                            <div class="corr-box-label">Spearman ρ (monoton)</div>
+                            <div class="corr-box-value" id="spearman">–</div>
+                            <div class="corr-box-sub">Rangkorrelation</div>
                         </div>
-                        <div class="correlation-interpretation" id="corrInterpretation">
-                            Mind. 2 Punkte benötigt
-                        </div>
+                    </div>
+                    <div class="correlation-bar">
+                        <div class="correlation-marker" id="corrMarker" style="left: 50%;"></div>
+                    </div>
+                    <div class="correlation-scale">
+                        <span>−1</span>
+                        <span>0</span>
+                        <span>+1</span>
+                    </div>
+                    <div class="correlation-interpretation" id="corrInterpretation">
+                        Mind. 2 Punkte benötigt
                     </div>
                 </div>
 
-                <div class="stats-card">
+                <div class="card">
                     <h3>📈 Weitere Kennzahlen</h3>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(236, 72, 153, 0.2); color: var(--accent-pink);">Cov</div>
-                            <span class="stat-name">Kovarianz</span>
+                            <div class="stat-icon" style="background: var(--rose-soft); color: var(--rose);">Cov</div>
+                            <span class="stat-name">Stichproben-Kovarianz (n−1)</span>
                         </div>
-                        <span class="stat-value" id="covariance" style="color: var(--accent-pink);">–</span>
+                        <span class="stat-value" id="covariance" style="color: var(--rose);">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange);">R²</div>
+                            <div class="stat-icon" style="background: var(--amber-soft); color: var(--amber);">R²</div>
                             <span class="stat-name">Bestimmtheitsmaß</span>
                         </div>
-                        <span class="stat-value" id="rSquared" style="color: var(--accent-orange);">–</span>
+                        <span class="stat-value" id="rSquared" style="color: var(--amber);">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan);">m</div>
+                            <div class="stat-icon" style="background: var(--cyan-soft); color: var(--cyan);">m</div>
                             <span class="stat-name">Steigung</span>
                         </div>
-                        <span class="stat-value" id="slope" style="color: var(--accent-cyan);">–</span>
+                        <span class="stat-value" id="slope" style="color: var(--cyan);">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.2); color: var(--accent-green);">b</div>
+                            <div class="stat-icon" style="background: var(--emerald-soft); color: var(--emerald);">b</div>
                             <span class="stat-name">Y-Achsenabschnitt</span>
                         </div>
-                        <span class="stat-value" id="intercept" style="color: var(--accent-green);">–</span>
+                        <span class="stat-value" id="intercept" style="color: var(--emerald);">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.2); color: var(--accent-blue);">n</div>
+                            <div class="stat-icon" style="background: var(--indigo-soft); color: var(--indigo);">n</div>
                             <span class="stat-name">Anzahl Punkte</span>
                         </div>
-                        <span class="stat-value" id="count" style="color: var(--accent-blue);">0</span>
+                        <span class="stat-value" id="count" style="color: var(--indigo);">0</span>
+                    </div>
+                    <div class="note-box">
+                        <strong>Hinweis:</strong> Stichproben-Kovarianz teilt durch <code>n − 1</code> (Populations-Kovarianz durch <code>n</code>) – für Pearson-<code>r</code> kürzt sich der Faktor heraus. <strong>R² = r²</strong> gilt nur bei <em>einfacher linearer Regression</em> (mit Achsenabschnitt).
                     </div>
                 </div>
 
-                <div class="legend-card">
-                    <h3>🎨 Legende</h3>
+                <div class="card">
+                    <h3>📐 Formeln</h3>
+                    <div class="formula">
+                        <div class="formula-name">Stichproben-Kovarianz</div>
+                        <div class="formula-content">
+                            <span class="symbol">Cov(X,Y)</span> <span class="operator">=</span> Σ(xᵢ <span class="operator">−</span> x̄)(yᵢ <span class="operator">−</span> ȳ) <span class="operator">/</span> (n <span class="operator">−</span> 1)
+                        </div>
+                    </div>
+                    <div class="formula">
+                        <div class="formula-name">Pearson-Korrelation (normierte Kovarianz)</div>
+                        <div class="formula-content">
+                            <span class="symbol">r</span> <span class="operator">=</span> Cov(X,Y) <span class="operator">/</span> (sₓ · sᵧ)
+                        </div>
+                    </div>
+                    <div class="formula">
+                        <div class="formula-name">Spearman-Rangkorrelation</div>
+                        <div class="formula-content">
+                            <span class="symbol">ρ</span> <span class="operator">=</span> Pearson-r( Rang(X), Rang(Y) )
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🎨 Legende &amp; Ebenen</h3>
                     <div class="legend-items">
                         <div class="legend-item">
-                            <div class="legend-dot" style="background: var(--accent-purple);"></div>
+                            <div class="legend-dot" style="background: var(--indigo);"></div>
                             Datenpunkte (xᵢ, yᵢ)
                         </div>
                         <div class="legend-item">
-                            <div class="legend-line" style="background: var(--accent-orange);"></div>
-                            Regressionslinie
+                            <div class="legend-line" style="background: var(--amber);"></div>
+                            Regressionsgerade (y = mx + b)
                         </div>
                         <div class="legend-item">
-                            <div class="legend-line" style="background: var(--accent-cyan); opacity: 0.5;"></div>
+                            <div class="legend-line" style="background: var(--cyan);"></div>
                             Mittelwert-Linien (x̄, ȳ)
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-line" style="background: var(--rose);"></div>
+                            Residuen (yᵢ − ŷᵢ)
                         </div>
                     </div>
                     <div class="toggle-container">
                         <div class="toggle-item">
-                            <span class="toggle-label">Regressionslinie</span>
-                            <div class="toggle active" id="toggleRegression"></div>
+                            <span class="toggle-label">Regressionsgerade</span>
+                            <button type="button" class="toggle active" id="toggleRegression" aria-label="Regressionsgerade umschalten" onclick="toggleOption('showRegression', this)"></button>
                         </div>
                         <div class="toggle-item">
-                            <span class="toggle-label">Mittelwerte</span>
-                            <div class="toggle active" id="toggleMeans"></div>
+                            <span class="toggle-label">Mittelwert-Linien (x̄, ȳ)</span>
+                            <button type="button" class="toggle active" id="toggleMeans" aria-label="Mittelwert-Linien umschalten" onclick="toggleOption('showMeans', this)"></button>
                         </div>
                         <div class="toggle-item">
-                            <span class="toggle-label">Residuen</span>
-                            <div class="toggle" id="toggleResiduals"></div>
+                            <span class="toggle-label">Residuen anzeigen</span>
+                            <button type="button" class="toggle" id="toggleResiduals" aria-label="Residuen umschalten" onclick="toggleOption('showResiduals', this)"></button>
                         </div>
                     </div>
                 </div>
@@ -689,24 +787,24 @@
 
         <div class="explanation-section">
             <div class="explanation-card correlation">
-                <h4>📐 Korrelation (r)</h4>
-                <p>Misst die <strong>Stärke und Richtung</strong> des linearen Zusammenhangs zwischen zwei Variablen. Wertebereich: −1 bis +1. Bei ±1 liegen alle Punkte exakt auf einer Geraden.</p>
+                <h4>📐 Pearson r vs. Spearman ρ</h4>
+                <p><strong>Pearson r</strong> misst nur den <em>linearen</em> Zusammenhang und reagiert empfindlich auf Ausreißer. <strong>Spearman ρ</strong> korreliert die Ränge und erkennt auch nicht-lineare, aber monotone Beziehungen (z. B. Preset <em>„Monoton (x³)“</em>).</p>
                 <div class="ml-hint">
-                    <strong>ML:</strong> Feature Selection – stark korrelierte Features sind redundant. Multikollinearität vermeiden!
+                    <strong>ML-Relevanz:</strong> Feature-Selektion &amp; Multikollinearität prüfen – bei schiefen Verteilungen zusätzlich Spearman betrachten.
                 </div>
             </div>
             <div class="explanation-card covariance">
                 <h4>📊 Kovarianz</h4>
-                <p>Zeigt ob Variablen <strong>gemeinsam variieren</strong>. Positiv = beide steigen zusammen. Negativ = eine steigt, andere fällt. Problem: Nicht normiert, schwer interpretierbar.</p>
+                <p>Zeigt die gemeinsame Bewegungsrichtung zweier Variablen, hängt aber von deren Skalierung ab. Erst durch Division mit <em>sₓ · sᵧ</em> entsteht der dimensionslose Korrelationskoeffizient r ∈ [−1, +1].</p>
                 <div class="ml-hint">
-                    <strong>ML:</strong> Basis für PCA – die Kovarianzmatrix zeigt Beziehungen zwischen allen Features.
+                    <strong>ML-Relevanz:</strong> Die Kovarianzmatrix ist die Grundlage der Hauptkomponentenanalyse (PCA).
                 </div>
             </div>
             <div class="explanation-card regression">
-                <h4>📈 Lineare Regression</h4>
-                <p>Findet die <strong>beste Gerade</strong> (y = mx + b), die den quadratischen Fehler minimiert. R² zeigt, wie viel Varianz erklärt wird (0-100%).</p>
+                <h4>📈 Lineare Regression &amp; Hebelpunkte</h4>
+                <p>Die Regressionsgerade <em>y = mx + b</em> minimiert die Summe der quadrierten Residuen. Ziehe einen einzelnen Punkt weit nach außen, um zu sehen, wie stark ein <strong>Hebelpunkt</strong> Gerade und r kippen kann.</p>
                 <div class="ml-hint">
-                    <strong>ML:</strong> Einfachster überwachter Lernalgorithmus. Basis für viele komplexere Modelle.
+                    <strong>ML-Relevanz:</strong> Kleinste-Quadrate-Schätzung (OLS) ist empfindlich gegenüber Ausreißern – Alternative: Huber- oder RANSAC-Regression.
                 </div>
             </div>
         </div>
@@ -715,37 +813,72 @@
     <script>
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
-        
-        let points = []; // Array of {x, y}
-        let options = {
+
+        let points = [];
+        let activePointerId = null;
+        let draggedPoint = null;
+        let hoveredPoint = -1;
+        let canvasWidth = 600;
+        let canvasHeight = 500;
+
+        const options = {
             showRegression: true,
             showMeans: true,
             showResiduals: false
         };
 
-        const colors = {
-            point: '#8b5cf6',
-            pointBorder: '#6d28d9',
-            regression: '#f97316',
-            meanLine: 'rgba(6, 182, 212, 0.5)',
-            residual: 'rgba(239, 68, 68, 0.5)',
-            grid: 'rgba(45, 58, 79, 0.5)',
-            axis: '#64748b',
-            text: '#94a3b8',
-            positive: '#10b981',
-            negative: '#ef4444',
-            neutral: '#64748b'
-        };
+        function getThemeColors() {
+            const s = getComputedStyle(document.documentElement);
+            const get = (v) => s.getPropertyValue(v).trim();
+            return {
+                bg: get('--canvas-bg'),
+                grid: get('--canvas-grid'),
+                axis: get('--canvas-axis'),
+                text: get('--canvas-text'),
+                muted: get('--canvas-muted'),
+                point: get('--canvas-point'),
+                pointHover: get('--canvas-point-hover'),
+                pointStroke: get('--canvas-point-stroke'),
+                regression: get('--canvas-regression'),
+                meanLine: get('--canvas-mean'),
+                residual: get('--canvas-residual'),
+                positive: get('--emerald'),
+                negative: get('--rose'),
+                neutral: get('--text-muted'),
+                posSoft: get('--emerald-soft'),
+                negSoft: get('--rose-soft'),
+                subtle: get('--bg-subtle')
+            };
+        }
 
-        function resizeCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            ctx.scale(dpr, dpr);
-            canvas.style.width = rect.width + 'px';
-            canvas.style.height = rect.height + 'px';
-            draw();
+        function getLayout() {
+            const padLeft = 52;
+            const padRight = 24;
+            const padTop = 34;
+            const padBottom = 50;
+            const dataWidth = Math.max(80, canvasWidth - padLeft - padRight);
+            const dataHeight = Math.max(80, canvasHeight - padTop - padBottom);
+            return { padLeft, padRight, padTop, padBottom, dataWidth, dataHeight };
+        }
+
+        function valueToCanvasX(v) {
+            const { padLeft, dataWidth } = getLayout();
+            return padLeft + (v / 100) * dataWidth;
+        }
+
+        function valueToCanvasY(v) {
+            const { padTop, dataHeight } = getLayout();
+            return padTop + ((100 - v) / 100) * dataHeight;
+        }
+
+        function canvasToValueX(x) {
+            const { padLeft, dataWidth } = getLayout();
+            return Math.max(0, Math.min(100, ((x - padLeft) / dataWidth) * 100));
+        }
+
+        function canvasToValueY(y) {
+            const { padTop, dataHeight } = getLayout();
+            return Math.max(0, Math.min(100, 100 - ((y - padTop) / dataHeight) * 100));
         }
 
         function getCanvasCoords(e) {
@@ -756,308 +889,447 @@
             };
         }
 
-        function valueToCanvasX(value, padding, width) {
-            return padding + (value / 100) * width;
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
         }
 
-        function valueToCanvasY(value, padding, height) {
-            return padding + ((100 - value) / 100) * height;
+        function computeAverageRanks(values) {
+            const indexed = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+            const ranks = new Array(values.length);
+            let i = 0;
+            while (i < indexed.length) {
+                let j = i;
+                while (j + 1 < indexed.length && indexed[j + 1].v === indexed[i].v) {
+                    j++;
+                }
+                const avgRank = (i + j) / 2 + 1;
+                for (let k = i; k <= j; k++) {
+                    ranks[indexed[k].i] = avgRank;
+                }
+                i = j + 1;
+            }
+            return ranks;
         }
 
-        function canvasToValueX(x, padding, width) {
-            return Math.max(0, Math.min(100, ((x - padding) / width) * 100));
-        }
-
-        function canvasToValueY(y, padding, height) {
-            return Math.max(0, Math.min(100, 100 - ((y - padding) / height) * 100));
+        function pearsonFromArrays(xs, ys) {
+            const n = xs.length;
+            if (n < 2) return null;
+            const mx = xs.reduce((a, b) => a + b, 0) / n;
+            const my = ys.reduce((a, b) => a + b, 0) / n;
+            let sxy = 0, sx2 = 0, sy2 = 0;
+            for (let i = 0; i < n; i++) {
+                const dx = xs[i] - mx;
+                const dy = ys[i] - my;
+                sxy += dx * dy;
+                sx2 += dx * dx;
+                sy2 += dy * dy;
+            }
+            if (sx2 === 0 || sy2 === 0) return 0;
+            return Math.max(-1, Math.min(1, sxy / Math.sqrt(sx2 * sy2)));
         }
 
         function calculateStats() {
             if (points.length < 2) {
-                return { correlation: null, covariance: null, slope: null, intercept: null, rSquared: null, meanX: null, meanY: null };
+                return {
+                    correlation: null,
+                    spearman: null,
+                    covariance: null,
+                    slope: null,
+                    intercept: null,
+                    rSquared: null,
+                    meanX: points.length === 1 ? points[0].x : null,
+                    meanY: points.length === 1 ? points[0].y : null
+                };
             }
 
             const n = points.length;
-            const meanX = points.reduce((sum, p) => sum + p.x, 0) / n;
-            const meanY = points.reduce((sum, p) => sum + p.y, 0) / n;
+            const xs = points.map((p) => p.x);
+            const ys = points.map((p) => p.y);
+            const meanX = xs.reduce((a, b) => a + b, 0) / n;
+            const meanY = ys.reduce((a, b) => a + b, 0) / n;
 
             let sumXY = 0, sumX2 = 0, sumY2 = 0;
-            points.forEach(p => {
-                const dx = p.x - meanX;
-                const dy = p.y - meanY;
+            for (let i = 0; i < n; i++) {
+                const dx = xs[i] - meanX;
+                const dy = ys[i] - meanY;
                 sumXY += dx * dy;
                 sumX2 += dx * dx;
                 sumY2 += dy * dy;
-            });
-
-            const covariance = sumXY / n;
-            const stdX = Math.sqrt(sumX2 / n);
-            const stdY = Math.sqrt(sumY2 / n);
-            
-            let correlation = 0;
-            if (stdX > 0 && stdY > 0) {
-                correlation = covariance / (stdX * stdY);
             }
 
-            // Linear regression
-            let slope = 0, intercept = meanY;
+            const covariance = sumXY / (n - 1);
+            const correlation = (sumX2 > 0 && sumY2 > 0)
+                ? Math.max(-1, Math.min(1, sumXY / Math.sqrt(sumX2 * sumY2)))
+                : 0;
+            const spearman = pearsonFromArrays(computeAverageRanks(xs), computeAverageRanks(ys));
+
+            let slope = 0;
+            let intercept = meanY;
             if (sumX2 > 0) {
                 slope = sumXY / sumX2;
                 intercept = meanY - slope * meanX;
             }
 
-            // R-squared
             const rSquared = correlation * correlation;
+            return { correlation, spearman, covariance, slope, intercept, rSquared, meanX, meanY };
+        }
 
-            return { correlation, covariance, slope, intercept, rSquared, meanX, meanY, stdX, stdY };
+        function colorForCorr(val, c) {
+            if (val === null) return c.neutral;
+            if (val > 0.3) return c.positive;
+            if (val < -0.3) return c.negative;
+            return c.neutral;
         }
 
         function updateDisplay() {
+            const c = getThemeColors();
             const stats = calculateStats();
-            
             document.getElementById('count').textContent = points.length;
+
+            const corrEl = document.getElementById('correlation');
+            const spearEl = document.getElementById('spearman');
+            const interpEl = document.getElementById('corrInterpretation');
 
             if (stats.correlation !== null) {
                 const r = stats.correlation;
-                document.getElementById('correlation').textContent = r.toFixed(3);
+                const rho = stats.spearman;
+                corrEl.textContent = r.toFixed(3);
+                corrEl.style.color = colorForCorr(r, c);
+
+                spearEl.textContent = rho !== null ? rho.toFixed(3) : '–';
+                spearEl.style.color = colorForCorr(rho, c);
+
                 document.getElementById('covariance').textContent = stats.covariance.toFixed(2);
-                document.getElementById('rSquared').textContent = (stats.rSquared * 100).toFixed(1) + '%';
+                document.getElementById('rSquared').textContent = (stats.rSquared * 100).toFixed(1) + ' %';
                 document.getElementById('slope').textContent = stats.slope.toFixed(3);
                 document.getElementById('intercept').textContent = stats.intercept.toFixed(2);
 
-                // Update correlation marker
                 const markerPos = ((r + 1) / 2) * 100;
                 document.getElementById('corrMarker').style.left = markerPos + '%';
 
-                // Update correlation color and interpretation
-                const corrEl = document.getElementById('correlation');
-                const interpEl = document.getElementById('corrInterpretation');
-                
-                let color, interpretation, bgColor;
+                let text, color, bg;
                 if (r > 0.7) {
-                    color = colors.positive;
-                    interpretation = 'Starke positive Korrelation';
-                    bgColor = 'rgba(16, 185, 129, 0.15)';
+                    text = 'Starke positive lineare Korrelation';
+                    color = c.positive;
+                    bg = c.posSoft;
                 } else if (r > 0.3) {
-                    color = colors.positive;
-                    interpretation = 'Moderate positive Korrelation';
-                    bgColor = 'rgba(16, 185, 129, 0.1)';
+                    text = 'Moderate positive lineare Korrelation';
+                    color = c.positive;
+                    bg = c.posSoft;
                 } else if (r > -0.3) {
-                    color = colors.neutral;
-                    interpretation = 'Keine/schwache Korrelation';
-                    bgColor = 'rgba(100, 116, 139, 0.1)';
+                    text = 'Keine oder schwache lineare Korrelation';
+                    color = c.neutral;
+                    bg = c.subtle;
                 } else if (r > -0.7) {
-                    color = colors.negative;
-                    interpretation = 'Moderate negative Korrelation';
-                    bgColor = 'rgba(239, 68, 68, 0.1)';
+                    text = 'Moderate negative lineare Korrelation';
+                    color = c.negative;
+                    bg = c.negSoft;
                 } else {
-                    color = colors.negative;
-                    interpretation = 'Starke negative Korrelation';
-                    bgColor = 'rgba(239, 68, 68, 0.15)';
+                    text = 'Starke negative lineare Korrelation';
+                    color = c.negative;
+                    bg = c.negSoft;
                 }
 
-                corrEl.style.color = color;
-                interpEl.textContent = interpretation;
-                interpEl.style.background = bgColor;
+                if (rho !== null && Math.abs(rho) - Math.abs(r) > 0.12) {
+                    text += ' (aber stark monoton!)';
+                }
+
+                interpEl.textContent = text;
                 interpEl.style.color = color;
+                interpEl.style.background = bg;
             } else {
-                document.getElementById('correlation').textContent = '–';
+                corrEl.textContent = '–';
+                corrEl.style.color = c.neutral;
+                spearEl.textContent = '–';
+                spearEl.style.color = c.neutral;
                 document.getElementById('covariance').textContent = '–';
                 document.getElementById('rSquared').textContent = '–';
                 document.getElementById('slope').textContent = '–';
                 document.getElementById('intercept').textContent = '–';
                 document.getElementById('corrMarker').style.left = '50%';
-                document.getElementById('correlation').style.color = colors.neutral;
-                document.getElementById('corrInterpretation').textContent = 'Mind. 2 Punkte benötigt';
-                document.getElementById('corrInterpretation').style.background = 'transparent';
-                document.getElementById('corrInterpretation').style.color = colors.neutral;
+                interpEl.textContent = 'Mind. 2 Punkte benötigt';
+                interpEl.style.color = c.neutral;
+                interpEl.style.background = c.subtle;
             }
         }
 
         function draw() {
-            const rect = canvas.getBoundingClientRect();
-            const width = rect.width;
-            const height = rect.height;
-            const padding = 50;
-            const dataWidth = width - padding * 2;
-            const dataHeight = height - padding * 2;
+            const c = getThemeColors();
+            const { padLeft, padTop, dataWidth, dataHeight } = getLayout();
+            const plotRight = padLeft + dataWidth;
+            const plotBottom = padTop + dataHeight;
 
-            ctx.clearRect(0, 0, width, height);
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            ctx.fillStyle = c.bg;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
             // Grid
-            ctx.strokeStyle = colors.grid;
+            ctx.strokeStyle = c.grid;
             ctx.lineWidth = 1;
             for (let i = 0; i <= 10; i++) {
-                const x = padding + (i / 10) * dataWidth;
-                const y = padding + (i / 10) * dataHeight;
-                
+                const x = padLeft + (i / 10) * dataWidth;
+                const y = padTop + (i / 10) * dataHeight;
                 ctx.beginPath();
-                ctx.moveTo(x, padding);
-                ctx.lineTo(x, height - padding);
+                ctx.moveTo(x, padTop);
+                ctx.lineTo(x, plotBottom);
                 ctx.stroke();
-                
+
                 ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(width - padding, y);
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(plotRight, y);
                 ctx.stroke();
             }
 
             // Axes
-            ctx.strokeStyle = colors.axis;
+            ctx.strokeStyle = c.axis;
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(padding, height - padding);
-            ctx.lineTo(width - padding, height - padding);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(padding, padding);
-            ctx.lineTo(padding, height - padding);
+            ctx.moveTo(padLeft, padTop);
+            ctx.lineTo(padLeft, plotBottom);
+            ctx.lineTo(plotRight, plotBottom);
             ctx.stroke();
 
-            // Axis labels
-            ctx.fillStyle = colors.text;
-            ctx.font = '12px JetBrains Mono';
+            // Tick labels
+            ctx.fillStyle = c.muted;
+            ctx.font = '12px JetBrains Mono, ui-monospace, monospace';
             ctx.textAlign = 'center';
             for (let i = 0; i <= 10; i += 2) {
-                const x = padding + (i / 10) * dataWidth;
-                ctx.fillText((i * 10).toString(), x, height - padding + 20);
+                const x = padLeft + (i / 10) * dataWidth;
+                ctx.fillText(String(i * 10), x, plotBottom + 18);
             }
             ctx.textAlign = 'right';
             for (let i = 0; i <= 10; i += 2) {
-                const y = padding + ((10 - i) / 10) * dataHeight;
-                ctx.fillText((i * 10).toString(), padding - 10, y + 4);
+                const y = padTop + ((10 - i) / 10) * dataHeight;
+                ctx.fillText(String(i * 10), padLeft - 8, y + 4);
             }
 
             // Axis titles
-            ctx.fillStyle = colors.text;
-            ctx.font = '14px Plus Jakarta Sans';
+            ctx.fillStyle = c.text;
+            ctx.font = '600 13px Inter, Segoe UI, system-ui, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('Variable X', width / 2, height - 10);
+            ctx.fillText('Variable X', padLeft + dataWidth / 2, canvasHeight - 10);
+
             ctx.save();
-            ctx.translate(15, height / 2);
+            ctx.translate(16, padTop + dataHeight / 2);
             ctx.rotate(-Math.PI / 2);
             ctx.fillText('Variable Y', 0, 0);
             ctx.restore();
 
             const stats = calculateStats();
 
+            // Mean lines (x̄, ȳ) with labels safely inside bounds
             if (stats.meanX !== null && options.showMeans) {
-                const meanXCanvas = valueToCanvasX(stats.meanX, padding, dataWidth);
-                const meanYCanvas = valueToCanvasY(stats.meanY, padding, dataHeight);
+                const mx = valueToCanvasX(stats.meanX);
+                const my = valueToCanvasY(stats.meanY);
 
-                ctx.strokeStyle = colors.meanLine;
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = c.meanLine;
+                ctx.lineWidth = 1.75;
                 ctx.setLineDash([5, 5]);
-                
-                // Vertical mean line
                 ctx.beginPath();
-                ctx.moveTo(meanXCanvas, padding);
-                ctx.lineTo(meanXCanvas, height - padding);
+                ctx.moveTo(mx, padTop);
+                ctx.lineTo(mx, plotBottom);
+                ctx.moveTo(padLeft, my);
+                ctx.lineTo(plotRight, my);
                 ctx.stroke();
-                
-                // Horizontal mean line
-                ctx.beginPath();
-                ctx.moveTo(padding, meanYCanvas);
-                ctx.lineTo(width - padding, meanYCanvas);
-                ctx.stroke();
-                
                 ctx.setLineDash([]);
 
-                // Labels
-                ctx.fillStyle = colors.meanLine;
-                ctx.font = '11px JetBrains Mono';
+                ctx.fillStyle = c.meanLine;
+                ctx.font = '700 11px JetBrains Mono, ui-monospace, monospace';
+
+                // x̄ label clamped inside plot width
+                const xLabelX = Math.max(padLeft + 30, Math.min(plotRight - 30, mx));
                 ctx.textAlign = 'center';
-                ctx.fillText('x̄=' + stats.meanX.toFixed(1), meanXCanvas, padding - 8);
-                ctx.textAlign = 'left';
-                ctx.fillText('ȳ=' + stats.meanY.toFixed(1), width - padding + 5, meanYCanvas + 4);
+                ctx.fillText('x̄=' + stats.meanX.toFixed(1), xLabelX, padTop - 10);
+
+                // ȳ label cleanly inside right edge of plot
+                const yLabelY = my < padTop + 18 ? my + 14 : my - 6;
+                ctx.textAlign = 'right';
+                ctx.fillText('ȳ=' + stats.meanY.toFixed(1), plotRight - 6, yLabelY);
             }
 
-            // Regression line
-            if (stats.slope !== null && options.showRegression && points.length >= 2) {
-                const x1 = 0;
-                const y1 = stats.slope * x1 + stats.intercept;
-                const x2 = 100;
-                const y2 = stats.slope * x2 + stats.intercept;
-
-                const x1Canvas = valueToCanvasX(x1, padding, dataWidth);
-                const y1Canvas = valueToCanvasY(y1, padding, dataHeight);
-                const x2Canvas = valueToCanvasX(x2, padding, dataWidth);
-                const y2Canvas = valueToCanvasY(y2, padding, dataHeight);
-
-                ctx.strokeStyle = colors.regression;
-                ctx.lineWidth = 3;
+            // Clipped plot region for regression line and residuals
+            if (stats.slope !== null && points.length >= 2) {
+                ctx.save();
                 ctx.beginPath();
-                ctx.moveTo(x1Canvas, y1Canvas);
-                ctx.lineTo(x2Canvas, y2Canvas);
-                ctx.stroke();
+                ctx.rect(padLeft, padTop, dataWidth, dataHeight);
+                ctx.clip();
 
-                // Regression equation label
-                ctx.fillStyle = colors.regression;
-                ctx.font = 'bold 12px JetBrains Mono';
-                ctx.textAlign = 'left';
-                const sign = stats.intercept >= 0 ? '+' : '';
-                ctx.fillText(`y = ${stats.slope.toFixed(2)}x ${sign}${stats.intercept.toFixed(1)}`, padding + 10, padding + 20);
-            }
+                if (options.showResiduals) {
+                    ctx.strokeStyle = c.residual;
+                    ctx.lineWidth = 1.8;
+                    points.forEach((p) => {
+                        const px = valueToCanvasX(p.x);
+                        const py = valueToCanvasY(p.y);
+                        const predY = valueToCanvasY(stats.slope * p.x + stats.intercept);
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px, predY);
+                        ctx.stroke();
+                    });
+                }
 
-            // Residuals
-            if (options.showResiduals && stats.slope !== null) {
-                ctx.strokeStyle = colors.residual;
-                ctx.lineWidth = 2;
-                points.forEach(p => {
-                    const predictedY = stats.slope * p.x + stats.intercept;
-                    const xCanvas = valueToCanvasX(p.x, padding, dataWidth);
-                    const yCanvas = valueToCanvasY(p.y, padding, dataHeight);
-                    const predYCanvas = valueToCanvasY(predictedY, padding, dataHeight);
+                if (options.showRegression) {
+                    const x1 = valueToCanvasX(0);
+                    const y1 = valueToCanvasY(stats.intercept);
+                    const x2 = valueToCanvasX(100);
+                    const y2 = valueToCanvasY(stats.slope * 100 + stats.intercept);
 
+                    ctx.strokeStyle = c.regression;
+                    ctx.lineWidth = 3;
                     ctx.beginPath();
-                    ctx.moveTo(xCanvas, yCanvas);
-                    ctx.lineTo(xCanvas, predYCanvas);
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
                     ctx.stroke();
-                });
+                }
+
+                ctx.restore();
+
+                if (options.showRegression) {
+                    const sign = stats.intercept >= 0 ? '+ ' : '− ';
+                    const eq = `ŷ = ${stats.slope.toFixed(2)}x ${sign}${Math.abs(stats.intercept).toFixed(1)}`;
+                    ctx.fillStyle = c.regression;
+                    ctx.font = '700 12px JetBrains Mono, ui-monospace, monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(eq, padLeft + 10, padTop + 18);
+                }
             }
 
             // Data points
-            points.forEach(p => {
-                const xCanvas = valueToCanvasX(p.x, padding, dataWidth);
-                const yCanvas = valueToCanvasY(p.y, padding, dataHeight);
+            points.forEach((p, idx) => {
+                const px = valueToCanvasX(p.x);
+                const py = valueToCanvasY(p.y);
+                const isActive = idx === draggedPoint || idx === hoveredPoint;
+                const r = isActive ? 8.5 : 6.5;
 
-                // Shadow
                 ctx.beginPath();
-                ctx.arc(xCanvas, yCanvas, 10, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(139, 92, 246, 0.3)';
+                ctx.arc(px, py, r + 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = isActive ? 'rgba(99, 102, 241, 0.32)' : 'rgba(99, 102, 241, 0.16)';
                 ctx.fill();
 
-                // Point
                 ctx.beginPath();
-                ctx.arc(xCanvas, yCanvas, 7, 0, Math.PI * 2);
-                ctx.fillStyle = colors.point;
+                ctx.arc(px, py, r, 0, Math.PI * 2);
+                ctx.fillStyle = isActive ? c.pointHover : c.point;
                 ctx.fill();
-                ctx.strokeStyle = colors.pointBorder;
+                ctx.strokeStyle = c.pointStroke;
                 ctx.lineWidth = 2;
                 ctx.stroke();
             });
 
-            // Empty state
             if (points.length === 0) {
-                ctx.fillStyle = colors.text;
-                ctx.font = '16px Plus Jakarta Sans';
+                ctx.fillStyle = c.muted;
+                ctx.font = '15px Inter, Segoe UI, system-ui, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Klicke hier, um Datenpunkte hinzuzufügen', width / 2, height / 2);
+                ctx.fillText('Klicke in das Diagramm, um Datenpunkte hinzuzufügen', padLeft + dataWidth / 2, padTop + dataHeight / 2);
             }
         }
 
-        canvas.addEventListener('click', (e) => {
+        function findPointAt(coords) {
+            let bestIdx = -1;
+            let bestDist = 15;
+            for (let i = points.length - 1; i >= 0; i--) {
+                const px = valueToCanvasX(points[i].x);
+                const py = valueToCanvasY(points[i].y);
+                const dist = Math.hypot(coords.x - px, coords.y - py);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = i;
+                }
+            }
+            return bestIdx;
+        }
+
+        function isInsidePlot(coords) {
+            const { padLeft, padTop, dataWidth, dataHeight } = getLayout();
+            return coords.x >= padLeft && coords.x <= padLeft + dataWidth &&
+                   coords.y >= padTop && coords.y <= padTop + dataHeight;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.button === 2) return;
             const coords = getCanvasCoords(e);
-            const rect = canvas.getBoundingClientRect();
-            const padding = 50;
-            const dataWidth = rect.width - padding * 2;
-            const dataHeight = rect.height - padding * 2;
+            const idx = findPointAt(coords);
 
-            const x = canvasToValueX(coords.x, padding, dataWidth);
-            const y = canvasToValueY(coords.y, padding, dataHeight);
+            if (idx >= 0) {
+                draggedPoint = idx;
+                activePointerId = e.pointerId;
+                canvas.setPointerCapture(e.pointerId);
+                canvas.style.cursor = 'grabbing';
+                draw();
+            } else if (isInsidePlot(coords)) {
+                points.push({ x: canvasToValueX(coords.x), y: canvasToValueY(coords.y) });
+                draggedPoint = points.length - 1;
+                activePointerId = e.pointerId;
+                canvas.setPointerCapture(e.pointerId);
+                updateDisplay();
+                draw();
+            }
+        });
 
-            if (x >= 0 && x <= 100 && y >= 0 && y <= 100) {
-                points.push({ x, y });
+        canvas.addEventListener('pointermove', (e) => {
+            const coords = getCanvasCoords(e);
+            if (draggedPoint !== null && e.pointerId === activePointerId) {
+                points[draggedPoint] = {
+                    x: canvasToValueX(coords.x),
+                    y: canvasToValueY(coords.y)
+                };
+                updateDisplay();
+                draw();
+            } else {
+                const idx = findPointAt(coords);
+                if (idx !== hoveredPoint) {
+                    hoveredPoint = idx;
+                    canvas.style.cursor = idx >= 0 ? 'grab' : 'crosshair';
+                    draw();
+                }
+            }
+        });
+
+        function endDrag(e) {
+            if (activePointerId !== null && e.pointerId === activePointerId) {
+                if (canvas.hasPointerCapture(e.pointerId)) {
+                    canvas.releasePointerCapture(e.pointerId);
+                }
+                draggedPoint = null;
+                activePointerId = null;
+                canvas.style.cursor = hoveredPoint >= 0 ? 'grab' : 'crosshair';
+                draw();
+            }
+        }
+
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+        canvas.addEventListener('pointerleave', () => {
+            if (draggedPoint === null && hoveredPoint !== -1) {
+                hoveredPoint = -1;
+                canvas.style.cursor = 'crosshair';
+                draw();
+            }
+        });
+
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const idx = findPointAt(getCanvasCoords(e));
+            if (idx >= 0) {
+                points.splice(idx, 1);
+                hoveredPoint = -1;
+                updateDisplay();
+                draw();
+            }
+        });
+
+        canvas.addEventListener('dblclick', (e) => {
+            const idx = findPointAt(getCanvasCoords(e));
+            if (idx >= 0) {
+                points.splice(idx, 1);
+                hoveredPoint = -1;
                 updateDisplay();
                 draw();
             }
@@ -1065,72 +1337,82 @@
 
         function loadPreset(type) {
             points = [];
-            const n = 30;
+            const n = 26;
 
             if (type === 'positive') {
                 for (let i = 0; i < n; i++) {
-                    const x = 10 + Math.random() * 80;
-                    const noise = (Math.random() - 0.5) * 15;
-                    const y = Math.max(5, Math.min(95, x + noise));
-                    points.push({ x, y });
+                    const x = 10 + (i / (n - 1)) * 80 + (Math.random() - 0.5) * 4;
+                    const y = Math.max(5, Math.min(95, x + (Math.random() - 0.5) * 16));
+                    points.push({ x: Math.max(5, Math.min(95, x)), y });
                 }
             } else if (type === 'negative') {
                 for (let i = 0; i < n; i++) {
-                    const x = 10 + Math.random() * 80;
-                    const noise = (Math.random() - 0.5) * 15;
-                    const y = Math.max(5, Math.min(95, 100 - x + noise));
-                    points.push({ x, y });
+                    const x = 10 + (i / (n - 1)) * 80 + (Math.random() - 0.5) * 4;
+                    const y = Math.max(5, Math.min(95, 100 - x + (Math.random() - 0.5) * 16));
+                    points.push({ x: Math.max(5, Math.min(95, x)), y });
                 }
             } else if (type === 'none') {
                 for (let i = 0; i < n; i++) {
-                    const x = 10 + Math.random() * 80;
-                    const y = 10 + Math.random() * 80;
+                    points.push({ x: 10 + Math.random() * 80, y: 10 + Math.random() * 80 });
+                }
+            } else if (type === 'monotonic') {
+                for (let i = 0; i < n; i++) {
+                    const t = i / (n - 1);
+                    const x = 6 + t * 88;
+                    const y = 6 + Math.pow(t, 4) * 88;
                     points.push({ x, y });
                 }
             } else if (type === 'nonlinear') {
                 for (let i = 0; i < n; i++) {
-                    const x = 5 + Math.random() * 90;
-                    const noise = (Math.random() - 0.5) * 10;
-                    // Parabola
-                    const y = Math.max(5, Math.min(95, 10 + 0.02 * Math.pow(x - 50, 2) + noise));
+                    const x = 6 + (i / (n - 1)) * 88;
+                    const y = Math.max(5, Math.min(95, 14 + 0.036 * Math.pow(x - 50, 2) + (Math.random() - 0.5) * 5));
                     points.push({ x, y });
                 }
             }
 
+            hoveredPoint = -1;
+            draggedPoint = null;
             updateDisplay();
             draw();
         }
 
         function clearPoints() {
             points = [];
+            hoveredPoint = -1;
+            draggedPoint = null;
             updateDisplay();
             draw();
         }
 
-        // Toggle handlers
-        document.getElementById('toggleRegression').addEventListener('click', function() {
-            options.showRegression = !options.showRegression;
-            this.classList.toggle('active', options.showRegression);
+        function toggleOption(key, btnEl) {
+            options[key] = !options[key];
+            btnEl.classList.toggle('active', options[key]);
             draw();
-        });
+        }
 
-        document.getElementById('toggleMeans').addEventListener('click', function() {
-            options.showMeans = !options.showMeans;
-            this.classList.toggle('active', options.showMeans);
+        function applyTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+            document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+            try { localStorage.setItem('korrelation_kovarianz_theme', theme); } catch (_) {}
+            updateDisplay();
             draw();
-        });
+        }
 
-        document.getElementById('toggleResiduals').addEventListener('click', function() {
-            options.showResiduals = !options.showResiduals;
-            this.classList.toggle('active', options.showResiduals);
-            draw();
-        });
+        function toggleTheme() {
+            applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+        }
 
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-        
-        // Start with positive correlation
-        loadPreset('positive');
+        const resizeObserver = new ResizeObserver(() => resizeCanvas());
+        resizeObserver.observe(canvas);
+
+        (function init() {
+            let saved = 'light';
+            try { saved = localStorage.getItem('korrelation_kovarianz_theme') || 'light'; } catch (_) {}
+            applyTheme(saved === 'dark' ? 'dark' : 'light');
+            loadPreset('positive');
+            resizeCanvas();
+        })();
     </script>
 </body>
 </html>

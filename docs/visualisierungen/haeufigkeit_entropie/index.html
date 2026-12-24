@@ -1,29 +1,75 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Häufigkeiten & Entropie – ML Einsteigerkurs</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Häufigkeiten &amp; Entropie – ML Einsteigerkurs</title>
     <style>
         :root {
-            --bg-primary: #0a0f1a;
-            --bg-secondary: #111827;
-            --bg-card: #1a2234;
-            --accent-blue: #3b82f6;
-            --accent-cyan: #06b6d4;
-            --accent-purple: #8b5cf6;
-            --accent-pink: #ec4899;
-            --accent-orange: #f97316;
-            --accent-green: #10b981;
-            --accent-yellow: #eab308;
-            --accent-red: #ef4444;
-            --accent-lime: #84cc16;
-            --accent-teal: #14b8a6;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --border: #2d3a4f;
+            --bg-page: #080c14;
+            --bg-header: rgba(12, 18, 32, 0.94);
+            --bg-card: #0f172a;
+            --bg-subtle: #111b2e;
+            --border: #1e293b;
+            --border-strong: #334155;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --indigo: #6366f1;
+            --indigo-soft: rgba(99, 102, 241, 0.16);
+            --cyan: #22d3ee;
+            --cyan-soft: rgba(34, 211, 238, 0.15);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.15);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --rose: #f43f5e;
+            --rose-soft: rgba(244, 63, 94, 0.15);
+            --violet: #a78bfa;
+            --violet-soft: rgba(167, 139, 250, 0.16);
+
+            --canvas-bg: #0b1220;
+            --canvas-grid: rgba(148, 163, 184, 0.14);
+            --canvas-axis: #64748b;
+            --canvas-text: #cbd5e1;
+            --canvas-muted: #94a3b8;
+            --canvas-shadow: rgba(0, 0, 0, 0.35);
+
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+        }
+
+        html[data-theme="light"] {
+            --bg-page: #f4f7fb;
+            --bg-header: rgba(255, 255, 255, 0.94);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+
+            --indigo: #4f46e5;
+            --indigo-soft: rgba(79, 70, 229, 0.1);
+            --cyan: #0284c7;
+            --cyan-soft: rgba(2, 132, 199, 0.1);
+            --emerald: #047857;
+            --emerald-soft: rgba(4, 120, 87, 0.1);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.12);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.1);
+            --violet: #7c3aed;
+            --violet-soft: rgba(124, 58, 237, 0.1);
+
+            --canvas-bg: #f8fafc;
+            --canvas-grid: rgba(100, 116, 139, 0.16);
+            --canvas-axis: #475569;
+            --canvas-text: #1e293b;
+            --canvas-muted: #64748b;
+            --canvas-shadow: rgba(15, 23, 42, 0.08);
         }
 
         * {
@@ -33,65 +79,70 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            font-family: var(--font-sans);
+            background: var(--bg-page);
+            color: var(--text-main);
             min-height: 100vh;
+            line-height: 1.5;
             overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
         header {
-            text-align: center;
-            margin-bottom: 2rem;
-            position: relative;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
         }
 
-        header::before {
-            content: '';
-            position: absolute;
-            top: -100px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 600px;
-            height: 400px;
-            background: radial-gradient(ellipse, rgba(234, 179, 8, 0.15) 0%, transparent 70%);
-            pointer-events: none;
+        @media (max-width: 760px) {
+            header { position: static; }
         }
 
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange), var(--accent-red));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-            position: relative;
+        .header-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 20px 20px 44px;
         }
 
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 380px;
-            gap: 2rem;
+            grid-template-columns: 1fr 390px;
+            gap: 20px;
             align-items: start;
         }
 
-        .canvas-section {
+        .card {
             background: var(--bg-card);
-            border-radius: 20px;
-            padding: 1.5rem;
+            border-radius: 16px;
+            padding: 18px;
             border: 1px solid var(--border);
+        }
+
+        .canvas-section {
             position: relative;
             overflow: hidden;
         }
@@ -103,258 +154,300 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, var(--accent-yellow), var(--accent-orange), var(--accent-red));
+            background: linear-gradient(90deg, var(--amber), var(--rose), var(--indigo));
         }
 
         .canvas-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .canvas-title {
-            font-size: 1rem;
-            font-weight: 600;
+            font-size: 0.92rem;
+            font-weight: 700;
             color: var(--text-secondary);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
         }
 
-        .canvas-title span {
+        .canvas-title .dot {
             width: 8px;
             height: 8px;
-            background: var(--accent-yellow);
+            background: var(--amber);
             border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
         }
 
         .controls {
             display: flex;
-            gap: 0.5rem;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
-        button {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .btn-primary {
-            background: var(--accent-yellow);
-            color: #1a1a1a;
-        }
-
-        .btn-primary:hover {
-            background: #ca8a04;
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: var(--bg-secondary);
-            color: var(--text-secondary);
+        .btn {
+            font-family: inherit;
+            padding: 6px 11px;
+            border-radius: 9px;
             border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.78rem;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
         }
 
-        .btn-secondary:hover {
-            background: var(--border);
-            color: var(--text-primary);
+        .btn:hover {
+            border-color: var(--indigo);
         }
 
-        .btn-danger {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .btn-danger:hover {
-            background: rgba(239, 68, 68, 0.3);
+        .btn:active {
+            transform: translateY(1px);
         }
 
         .btn-preset {
-            background: rgba(249, 115, 22, 0.2);
-            color: var(--accent-orange);
-            border: 1px solid rgba(249, 115, 22, 0.3);
+            background: var(--amber-soft);
+            color: var(--amber);
+            border-color: transparent;
         }
 
-        .btn-preset:hover {
-            background: rgba(249, 115, 22, 0.3);
+        .btn-preset:hover { border-color: var(--amber); }
+
+        .btn-danger {
+            background: var(--rose-soft);
+            color: var(--rose);
+            border-color: transparent;
         }
 
-        .category-buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            padding: 1rem;
-            background: var(--bg-secondary);
+        .btn-danger:hover { border-color: var(--rose); }
+
+        .category-controls {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+            padding: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 12px;
         }
 
-        .category-btn {
-            padding: 0.75rem 1.25rem;
+        .cat-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
             border-radius: 10px;
-            font-weight: 600;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            border-top: 3px solid var(--cat-color);
+        }
+
+        .cat-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .cat-stepper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-family: var(--font-mono);
             font-size: 1rem;
-            color: white;
-            border: 2px solid transparent;
-            transition: all 0.2s ease;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
 
-        .category-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        .step-btn:hover:not(:disabled) {
+            border-color: var(--cat-color);
+            background: var(--bg-page);
         }
 
-        .category-btn:active {
-            transform: scale(0.98);
+        .step-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .cat-count {
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        .canvas-wrap {
+            width: 100%;
+            height: 410px;
+            position: relative;
         }
 
         #canvas {
             width: 100%;
-            height: 400px;
-            background: var(--bg-secondary);
+            height: 100%;
+            background: var(--canvas-bg);
             border-radius: 12px;
+            border: 1px solid var(--border);
             display: block;
         }
 
         .hint {
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            padding: 0.75rem;
-            background: rgba(234, 179, 8, 0.1);
-            border-radius: 8px;
-            border: 1px dashed var(--border);
+            font-size: 0.82rem;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            border-radius: 10px;
+            border: 1px dashed var(--border-strong);
         }
 
         .sidebar {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 16px;
         }
 
-        .entropy-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .entropy-card h3 {
-            font-size: 0.85rem;
+        .card h3 {
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: var(--text-muted);
-            margin-bottom: 1rem;
+            margin-bottom: 12px;
         }
 
-        .entropy-display {
-            background: var(--bg-secondary);
+        .impurity-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .metric-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 12px 10px;
             text-align: center;
         }
 
-        .entropy-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.5rem;
-        }
-
-        .entropy-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 3rem;
+        .metric-label {
+            font-size: 0.74rem;
             font-weight: 700;
-            color: var(--accent-yellow);
-        }
-
-        .entropy-max {
-            font-size: 0.85rem;
             color: var(--text-muted);
-            margin-top: 0.25rem;
         }
 
-        .entropy-bar-container {
-            margin-top: 1rem;
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 1.75rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin: 2px 0;
+        }
+
+        .metric-value.entropy { color: var(--amber); }
+        .metric-value.gini { color: var(--indigo); }
+
+        .metric-max {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--text-muted);
         }
 
         .entropy-bar-label {
             display: flex;
             justify-content: space-between;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
-            margin-bottom: 0.25rem;
+            margin-bottom: 4px;
         }
 
         .entropy-bar {
-            height: 12px;
-            background: var(--bg-primary);
+            height: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 6px;
             overflow: hidden;
         }
 
         .entropy-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--accent-green), var(--accent-yellow), var(--accent-red));
+            background: linear-gradient(90deg, var(--emerald), var(--amber), var(--rose));
             border-radius: 6px;
-            transition: width 0.3s ease;
+            transition: width 0.25s ease;
         }
 
         .entropy-interpretation {
             text-align: center;
-            margin-top: 1rem;
-            padding: 0.75rem;
+            margin-top: 10px;
+            padding: 8px 10px;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.84rem;
+            font-weight: 600;
         }
 
-        .stats-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
+        .formula-box {
+            background: var(--bg-subtle);
             border: 1px solid var(--border);
+            border-left: 3px solid var(--amber);
+            border-radius: 9px;
+            padding: 9px 11px;
+            margin-top: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.55;
         }
 
-        .stats-card h3 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .formula-box.gini {
+            border-left-color: var(--indigo);
+        }
+
+        .formula-box .label {
+            font-size: 0.72rem;
             color: var(--text-muted);
-            margin-bottom: 1rem;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            margin-bottom: 2px;
         }
 
         .stat-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.6rem 0;
+            padding: 8px 0;
             border-bottom: 1px solid var(--border);
         }
 
         .stat-row:last-child {
             border-bottom: none;
+            padding-bottom: 0;
         }
 
         .stat-label {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 10px;
         }
 
         .stat-icon {
@@ -364,7 +457,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            font-family: var(--font-mono);
+            font-weight: 700;
         }
 
         .stat-name {
@@ -373,70 +468,52 @@
         }
 
         .stat-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .frequency-table {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .frequency-table h3 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: right;
         }
 
         .freq-row {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.5rem 0;
+            gap: 8px;
+            padding: 6px 0;
             border-bottom: 1px solid var(--border);
         }
 
         .freq-row:last-child {
             border-bottom: none;
+            padding-bottom: 0;
         }
 
         .freq-color {
-            width: 16px;
-            height: 16px;
-            border-radius: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
         }
 
         .freq-name {
-            flex: 1;
-            font-size: 0.9rem;
+            min-width: 78px;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
         .freq-count {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-            color: var(--text-primary);
-            min-width: 30px;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            color: var(--text-main);
+            min-width: 26px;
             text-align: right;
-        }
-
-        .freq-percent {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            min-width: 50px;
-            text-align: right;
+            font-weight: 700;
         }
 
         .freq-bar-container {
-            flex: 2;
+            flex: 1;
             height: 8px;
-            background: var(--bg-primary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 4px;
             overflow: hidden;
         }
@@ -444,20 +521,28 @@
         .freq-bar {
             height: 100%;
             border-radius: 4px;
-            transition: width 0.3s ease;
+            transition: width 0.25s ease;
+        }
+
+        .freq-percent {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            min-width: 48px;
+            text-align: right;
         }
 
         .explanation-section {
-            margin-top: 2rem;
+            margin-top: 20px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
+            gap: 16px;
         }
 
         .explanation-card {
             background: var(--bg-card);
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 18px;
             border: 1px solid var(--border);
             position: relative;
             overflow: hidden;
@@ -472,203 +557,198 @@
             height: 100%;
         }
 
-        .explanation-card.mode::before { background: var(--accent-orange); }
-        .explanation-card.entropy::before { background: var(--accent-yellow); }
-        .explanation-card.probability::before { background: var(--accent-red); }
+        .explanation-card.mode::before { background: var(--emerald); }
+        .explanation-card.entropy::before { background: var(--amber); }
+        .explanation-card.gini::before { background: var(--indigo); }
 
         .explanation-card h4 {
             font-size: 1rem;
-            margin-bottom: 0.75rem;
+            margin-bottom: 8px;
         }
 
-        .explanation-card.mode h4 { color: var(--accent-orange); }
-        .explanation-card.entropy h4 { color: var(--accent-yellow); }
-        .explanation-card.probability h4 { color: var(--accent-red); }
+        .explanation-card.mode h4 { color: var(--emerald); }
+        .explanation-card.entropy h4 { color: var(--amber); }
+        .explanation-card.gini h4 { color: var(--indigo); }
 
         .explanation-card p {
             color: var(--text-secondary);
-            font-size: 0.85rem;
-            line-height: 1.5;
+            font-size: 0.86rem;
+            line-height: 1.55;
         }
 
         .ml-hint {
-            background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(249, 115, 22, 0.1));
+            background: var(--indigo-soft);
             border-radius: 8px;
-            padding: 0.75rem;
-            margin-top: 0.75rem;
-            font-size: 0.75rem;
-            color: var(--accent-yellow);
-            border: 1px solid rgba(234, 179, 8, 0.2);
+            padding: 10px 12px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
         }
 
         .ml-hint strong {
-            color: var(--accent-orange);
+            color: var(--indigo);
         }
 
-        .formula-box {
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            padding: 1rem;
-            margin-top: 1rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            border-left: 3px solid var(--accent-yellow);
-        }
-
-        .formula-box .label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            margin-bottom: 0.5rem;
-        }
-
-        @media (max-width: 1200px) {
+        @media (max-width: 1120px) {
             .main-grid {
                 grid-template-columns: 1fr;
             }
-            
             .explanation-section {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 720px) {
             .container {
-                padding: 1rem;
+                padding: 14px 12px 32px;
             }
-            
-            h1 {
-                font-size: 1.75rem;
+            .category-controls {
+                grid-template-columns: repeat(2, 1fr);
             }
-
-            .controls {
-                justify-content: center;
-            }
-
-            .category-buttons {
-                justify-content: center;
+            .canvas-wrap {
+                height: 360px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📊 Häufigkeiten & Entropie</h1>
-            <p class="subtitle">Kategorische Daten und Informationsgehalt verstehen</p>
-        </header>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>📊 Häufigkeiten, Entropie &amp; Gini-Impurity</h1>
+                <p>Kategorische Verteilungen, Informationsgehalt und Unreinheitsmaße für Entscheidungsbäume</p>
+            </div>
+            <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+            </button>
+        </div>
+    </header>
 
+    <div class="container">
         <div class="main-grid">
-            <div class="canvas-section">
+            <div class="card canvas-section">
                 <div class="canvas-header">
                     <div class="canvas-title">
-                        <span></span>
-                        Häufigkeitsverteilung
+                        <span class="dot"></span>
+                        Häufigkeitsverteilung (k = 5 Kategorien)
                     </div>
                     <div class="controls">
-                        <button class="btn-preset" onclick="loadPreset('uniform')">Gleichverteilt</button>
-                        <button class="btn-preset" onclick="loadPreset('dominant')">Dominante Klasse</button>
-                        <button class="btn-preset" onclick="loadPreset('bimodal')">Bimodal</button>
-                        <button class="btn-danger" onclick="clearData()">Reset</button>
+                        <button class="btn btn-preset" type="button" onclick="loadPreset('skewed')">Beispiel (schief)</button>
+                        <button class="btn btn-preset" type="button" onclick="loadPreset('uniform')">Gleichverteilt</button>
+                        <button class="btn btn-preset" type="button" onclick="loadPreset('dominant')">Dominante Klasse</button>
+                        <button class="btn btn-preset" type="button" onclick="loadPreset('bimodal')">Bimodal</button>
+                        <button class="btn btn-danger" type="button" onclick="clearData()">Zurücksetzen</button>
                     </div>
                 </div>
-                
-                <div class="category-buttons" id="categoryButtons">
-                    <!-- Buttons will be generated by JS -->
+
+                <div class="category-controls" id="categoryControls"></div>
+
+                <div class="canvas-wrap">
+                    <canvas id="canvas"></canvas>
                 </div>
-                
-                <canvas id="canvas"></canvas>
-                <p class="hint">💡 Klicke auf die Kategorien um Datenpunkte hinzuzufügen. Beobachte wie sich Modus und Entropie ändern.</p>
+                <p class="hint">
+                    💡 Nutze <strong>−</strong> und <strong>+</strong> pro Kategorie, um Häufigkeiten gezielt zu verändern, und beobachte Entropie H(X) sowie Gini-Impurity G.
+                </p>
             </div>
 
             <div class="sidebar">
-                <div class="entropy-card">
-                    <h3>🔥 Shannon-Entropie</h3>
-                    <div class="entropy-display">
-                        <div class="entropy-label">H(X) =</div>
-                        <div class="entropy-value" id="entropy">0.000</div>
-                        <div class="entropy-max" id="maxEntropy">Max: 0.000 bits</div>
-                        <div class="entropy-bar-container">
-                            <div class="entropy-bar-label">
-                                <span>Ordnung</span>
-                                <span>Chaos</span>
-                            </div>
-                            <div class="entropy-bar">
-                                <div class="entropy-fill" id="entropyFill" style="width: 0%;"></div>
-                            </div>
+                <div class="card">
+                    <h3>🔥 Unreinheit &amp; Unsicherheit</h3>
+                    <div class="impurity-grid">
+                        <div class="metric-box">
+                            <div class="metric-label">Shannon-Entropie H(X)</div>
+                            <div class="metric-value entropy" id="entropy">0.000</div>
+                            <div class="metric-max" id="maxEntropy">Max: log₂(5) ≈ 2,322 bit</div>
                         </div>
-                        <div class="entropy-interpretation" id="entropyInterp">
-                            Füge Daten hinzu
+                        <div class="metric-box">
+                            <div class="metric-label">Gini-Impurity G</div>
+                            <div class="metric-value gini" id="gini">0.000</div>
+                            <div class="metric-max" id="maxGini">Max: 1 − 1/5 = 0,800</div>
                         </div>
                     </div>
+
+                    <div class="entropy-bar-label">
+                        <span>Reine Klasse (0)</span>
+                        <span id="entropyRatio">0 % vom Max.</span>
+                        <span>Gleichverteilung</span>
+                    </div>
+                    <div class="entropy-bar">
+                        <div class="entropy-fill" id="entropyFill" style="width: 0%;"></div>
+                    </div>
+                    <div class="entropy-interpretation" id="entropyInterp">
+                        Füge Daten hinzu
+                    </div>
+
                     <div class="formula-box">
-                        <div class="label">Entropie-Formel</div>
-                        <span style="color: var(--accent-yellow);">H(X)</span> = 
-                        <span style="color: var(--accent-pink);">−</span>Σ p(x) · log₂(p(x))
+                        <div class="label">Shannon-Entropie (Maximum bei k = 5: log₂(5) ≈ 2,322 bit)</div>
+                        <span style="color: var(--amber); font-weight: 700;">H(X)</span> = −Σ pᵢ · log₂(pᵢ)
+                    </div>
+                    <div class="formula-box gini">
+                        <div class="label">Gini-Impurity (CART-Entscheidungsbäume)</div>
+                        <span style="color: var(--indigo); font-weight: 700;">G</span> = 1 − Σ pᵢ²
                     </div>
                 </div>
 
-                <div class="stats-card">
+                <div class="card">
                     <h3>📈 Kennzahlen</h3>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(249, 115, 22, 0.2);">🏆</div>
+                            <div class="stat-icon" style="background: var(--amber-soft); color: var(--amber);">🏆</div>
                             <span class="stat-name">Modus (häufigste)</span>
                         </div>
-                        <span class="stat-value" id="mode" style="color: var(--accent-orange);">–</span>
+                        <span class="stat-value" id="mode" style="color: var(--amber);">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.2);">n</div>
+                            <div class="stat-icon" style="background: var(--indigo-soft); color: var(--indigo);">n</div>
                             <span class="stat-name">Gesamtanzahl</span>
                         </div>
-                        <span class="stat-value" id="total" style="color: var(--accent-blue);">0</span>
+                        <span class="stat-value" id="total" style="color: var(--indigo);">0</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.2);">k</div>
+                            <div class="stat-icon" style="background: var(--emerald-soft); color: var(--emerald);">k</div>
                             <span class="stat-name">Kategorien</span>
                         </div>
-                        <span class="stat-value" id="numCategories" style="color: var(--accent-green);">5</span>
+                        <span class="stat-value" id="numCategories" style="color: var(--emerald);">5</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon" style="background: rgba(139, 92, 246, 0.2);">%</div>
+                            <div class="stat-icon" style="background: var(--violet-soft); color: var(--violet);">%</div>
                             <span class="stat-name">Modus-Anteil</span>
                         </div>
-                        <span class="stat-value" id="modePercent" style="color: var(--accent-purple);">–</span>
+                        <span class="stat-value" id="modePercent" style="color: var(--violet);">–</span>
                     </div>
                 </div>
 
-                <div class="frequency-table">
+                <div class="card">
                     <h3>📋 Häufigkeitstabelle</h3>
-                    <div id="freqTable">
-                        <!-- Generated by JS -->
-                    </div>
+                    <div id="freqTable"></div>
                 </div>
             </div>
         </div>
 
         <div class="explanation-section">
             <div class="explanation-card mode">
-                <h4>🏆 Modus</h4>
-                <p>Der <strong>häufigste Wert</strong> in den Daten. Bei kategorischen Variablen die einzig sinnvolle "Mitte". Es können auch mehrere Modi existieren (bimodal, multimodal).</p>
+                <h4>🏆 Modus &amp; relative Häufigkeit</h4>
+                <p>Der <strong>Modus</strong> ist die häufigste Kategorie. Die relativen Häufigkeiten <em>pᵢ = nᵢ / n</em> summieren sich immer zu 100 % und schätzen die Klassenwahrscheinlichkeiten.</p>
                 <div class="ml-hint">
-                    <strong>ML:</strong> Für Imputation kategorischer Features. Bei Klassifikation: Baseline-Accuracy = Modus-Anteil.
+                    <strong>ML-Relevanz:</strong> Bei unausgeglichenen Klassen entspricht der Modus-Anteil der trivialen Baseline-Accuracy (Mehrheitsklasse vorhersagen).
                 </div>
             </div>
             <div class="explanation-card entropy">
-                <h4>🔥 Entropie</h4>
-                <p>Misst die <strong>Unsicherheit/Unordnung</strong> in den Daten. 0 = perfekte Ordnung (nur eine Klasse). Maximum = alle Klassen gleich häufig (maximale Unsicherheit).</p>
+                <h4>🔥 Shannon-Entropie H(X)</h4>
+                <p>Misst die mittlere Unsicherheit in <strong>bit</strong>. Bei nur einer aktiven Klasse ist H(X) = 0; bei Gleichverteilung über k = 5 Klassen erreicht sie ihr Maximum <strong>log₂(5) ≈ 2,322 bit</strong>.</p>
                 <div class="ml-hint">
-                    <strong>ML:</strong> Basis für Decision Trees (Information Gain). Je höher die Entropie-Reduktion, desto besser der Split.
+                    <strong>ML-Relevanz:</strong> Basis für Information Gain (ID3/C4.5) und eng verwandt mit Cross-Entropy Loss bei Klassifikatoren.
                 </div>
             </div>
-            <div class="explanation-card probability">
-                <h4>📊 Wahrscheinlichkeit</h4>
-                <p>Die <strong>relative Häufigkeit</strong> p(x) = n(x)/N schätzt die Wahrscheinlichkeit jeder Kategorie. Summe aller p(x) = 1 (100%).</p>
+            <div class="explanation-card gini">
+                <h4>🌳 Gini-Impurity G</h4>
+                <p>Die <strong>Gini-Impurity</strong> <em>1 − Σ pᵢ²</em> gibt an, wie wahrscheinlich eine zufällige Fehlklassifikation bei zufälliger Ziehung gemäß der Verteilung ist (0 = rein, max. 1 − 1/k = 0,800).</p>
                 <div class="ml-hint">
-                    <strong>ML:</strong> Grundlage für Naive Bayes, Softmax-Ausgaben und Klassifikations-Konfidenz.
+                    <strong>ML-Relevanz:</strong> Standard-Splitkriterium in <code>scikit-learn</code> (<code>DecisionTreeClassifier(criterion="gini")</code>) – schneller zu berechnen als Entropie, da kein Logarithmus nötig ist.
                 </div>
             </div>
         </div>
@@ -680,245 +760,299 @@
 
         const categories = [
             { name: 'Katze', emoji: '🐱', color: '#f97316' },
-            { name: 'Hund', emoji: '🐕', color: '#3b82f6' },
+            { name: 'Hund', emoji: '🐕', color: '#4f46e5' },
             { name: 'Vogel', emoji: '🐦', color: '#10b981' },
-            { name: 'Fisch', emoji: '🐟', color: '#06b6d4' },
-            { name: 'Hase', emoji: '🐰', color: '#ec4899' }
+            { name: 'Fisch', emoji: '🐟', color: '#0284c7' },
+            { name: 'Hase', emoji: '🐰', color: '#e11d48' }
         ];
 
-        let counts = [0, 0, 0, 0, 0];
+        let counts = [14, 10, 6, 4, 2];
+        let canvasWidth = 600;
+        let canvasHeight = 410;
 
-        const colors = {
-            grid: 'rgba(45, 58, 79, 0.5)',
-            axis: '#64748b',
-            text: '#94a3b8',
-            bar: 'rgba(234, 179, 8, 0.3)',
-            barBorder: '#eab308'
-        };
+        function getThemeColors() {
+            const s = getComputedStyle(document.documentElement);
+            const get = (v) => s.getPropertyValue(v).trim();
+            return {
+                bg: get('--canvas-bg'),
+                grid: get('--canvas-grid'),
+                axis: get('--canvas-axis'),
+                text: get('--canvas-text'),
+                muted: get('--canvas-muted'),
+                shadow: get('--canvas-shadow'),
+                emerald: get('--emerald'),
+                emeraldSoft: get('--emerald-soft'),
+                indigo: get('--indigo'),
+                indigoSoft: get('--indigo-soft'),
+                amber: get('--amber'),
+                amberSoft: get('--amber-soft'),
+                rose: get('--rose'),
+                roseSoft: get('--rose-soft'),
+                subtle: get('--bg-subtle')
+            };
+        }
 
-        function initCategoryButtons() {
-            const container = document.getElementById('categoryButtons');
+        function renderCategoryControls() {
+            const container = document.getElementById('categoryControls');
             container.innerHTML = '';
-            
-            categories.forEach((cat, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'category-btn';
-                btn.style.background = cat.color;
-                btn.innerHTML = `${cat.emoji} ${cat.name}`;
-                btn.onclick = () => addToCategory(index);
-                container.appendChild(btn);
+
+            categories.forEach((cat, idx) => {
+                const pill = document.createElement('div');
+                pill.className = 'cat-pill';
+                pill.style.setProperty('--cat-color', cat.color);
+                pill.innerHTML = `
+                    <div class="cat-title">${cat.emoji} ${cat.name}</div>
+                    <div class="cat-stepper">
+                        <button type="button" class="step-btn" aria-label="${cat.name} verringern" ${counts[idx] <= 0 ? 'disabled' : ''} onclick="changeCount(${idx}, -1)">−</button>
+                        <span class="cat-count">${counts[idx]}</span>
+                        <button type="button" class="step-btn" aria-label="${cat.name} erhöhen" onclick="changeCount(${idx}, 1)">+</button>
+                    </div>
+                `;
+                container.appendChild(pill);
             });
         }
 
         function resizeCanvas() {
             const rect = canvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            ctx.scale(dpr, dpr);
-            canvas.style.width = rect.width + 'px';
-            canvas.style.height = rect.height + 'px';
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             draw();
         }
 
-        function calculateEntropy() {
+        function calculateMetrics() {
             const total = counts.reduce((a, b) => a + b, 0);
-            if (total === 0) return 0;
-
+            if (total === 0) {
+                return { total: 0, entropy: 0, gini: 0 };
+            }
             let entropy = 0;
-            counts.forEach(count => {
-                if (count > 0) {
-                    const p = count / total;
+            let sumP2 = 0;
+            counts.forEach((cnt) => {
+                if (cnt > 0) {
+                    const p = cnt / total;
                     entropy -= p * Math.log2(p);
+                    sumP2 += p * p;
                 }
             });
-            return entropy;
-        }
-
-        function getMaxEntropy() {
-            const k = categories.length;
-            return Math.log2(k);
+            return { total, entropy, gini: 1 - sumP2 };
         }
 
         function updateDisplay() {
-            const total = counts.reduce((a, b) => a + b, 0);
-            const entropy = calculateEntropy();
-            const maxEntropy = getMaxEntropy();
+            const c = getThemeColors();
+            const { total, entropy, gini } = calculateMetrics();
+            const k = categories.length;
+            const maxEntropy = Math.log2(k);
+            const maxGini = 1 - 1 / k;
 
             document.getElementById('entropy').textContent = entropy.toFixed(3);
-            document.getElementById('maxEntropy').textContent = `Max: ${maxEntropy.toFixed(3)} bits`;
+            document.getElementById('maxEntropy').textContent = `Max: log₂(k=${k}) ≈ ${maxEntropy.toFixed(3).replace('.', ',')} bit`;
+            document.getElementById('gini').textContent = gini.toFixed(3);
+            document.getElementById('maxGini').textContent = `Max: 1 − 1/${k} = ${maxGini.toFixed(3).replace('.', ',')}`;
+
             document.getElementById('total').textContent = total;
-            document.getElementById('numCategories').textContent = categories.length;
+            document.getElementById('numCategories').textContent = k;
 
-            // Entropy bar
-            const entropyPercent = maxEntropy > 0 ? (entropy / maxEntropy) * 100 : 0;
-            document.getElementById('entropyFill').style.width = entropyPercent + '%';
+            const ratio = maxEntropy > 0 ? (entropy / maxEntropy) * 100 : 0;
+            document.getElementById('entropyFill').style.width = ratio.toFixed(1) + '%';
+            document.getElementById('entropyRatio').textContent = `${ratio.toFixed(0)} % vom Max.`;
 
-            // Entropy interpretation
             const interpEl = document.getElementById('entropyInterp');
             if (total === 0) {
-                interpEl.textContent = 'Füge Daten hinzu';
-                interpEl.style.background = 'transparent';
-                interpEl.style.color = colors.text;
-            } else if (entropyPercent < 20) {
-                interpEl.textContent = '📗 Sehr geordnet (niedrige Unsicherheit)';
-                interpEl.style.background = 'rgba(16, 185, 129, 0.15)';
-                interpEl.style.color = '#10b981';
-            } else if (entropyPercent < 50) {
+                interpEl.textContent = 'Keine Daten vorhanden – nutze + oder ein Preset';
+                interpEl.style.background = c.subtle;
+                interpEl.style.color = c.muted;
+            } else if (ratio < 20) {
+                interpEl.textContent = '📗 Sehr rein / geordnet (niedrige Unsicherheit)';
+                interpEl.style.background = c.emeraldSoft;
+                interpEl.style.color = c.emerald;
+            } else if (ratio < 55) {
                 interpEl.textContent = '📘 Moderat geordnet';
-                interpEl.style.background = 'rgba(59, 130, 246, 0.15)';
-                interpEl.style.color = '#3b82f6';
-            } else if (entropyPercent < 80) {
-                interpEl.textContent = '📙 Moderate Unsicherheit';
-                interpEl.style.background = 'rgba(234, 179, 8, 0.15)';
-                interpEl.style.color = '#eab308';
+                interpEl.style.background = c.indigoSoft;
+                interpEl.style.color = c.indigo;
+            } else if (ratio < 85) {
+                interpEl.textContent = '📙 Gemischte Verteilung (mittlere Unsicherheit)';
+                interpEl.style.background = c.amberSoft;
+                interpEl.style.color = c.amber;
             } else {
-                interpEl.textContent = '📕 Hohe Unsicherheit (nahe Maximum)';
-                interpEl.style.background = 'rgba(239, 68, 68, 0.15)';
-                interpEl.style.color = '#ef4444';
+                interpEl.textContent = '📕 Hohe Unreinheit (nahe Gleichverteilung)';
+                interpEl.style.background = c.roseSoft;
+                interpEl.style.color = c.rose;
             }
 
-            // Mode
             const maxCount = Math.max(...counts);
             if (total > 0 && maxCount > 0) {
-                const modeIndices = counts.map((c, i) => c === maxCount ? i : -1).filter(i => i >= 0);
-                const modeNames = modeIndices.map(i => categories[i].emoji + ' ' + categories[i].name);
+                const modeIndices = counts.map((v, i) => (v === maxCount ? i : -1)).filter((i) => i >= 0);
+                const modeNames = modeIndices.map((i) => `${categories[i].emoji} ${categories[i].name}`);
                 document.getElementById('mode').textContent = modeNames.join(', ');
-                document.getElementById('modePercent').textContent = ((maxCount / total) * 100).toFixed(1) + '%';
+                document.getElementById('modePercent').textContent = ((maxCount / total) * 100).toFixed(1) + ' %';
             } else {
                 document.getElementById('mode').textContent = '–';
                 document.getElementById('modePercent').textContent = '–';
             }
 
-            // Frequency table
+            renderCategoryControls();
             updateFrequencyTable(total);
         }
 
         function updateFrequencyTable(total) {
             const container = document.getElementById('freqTable');
             container.innerHTML = '';
+            const maxCount = Math.max(...counts, 1);
 
-            categories.forEach((cat, index) => {
-                const count = counts[index];
-                const percent = total > 0 ? (count / total) * 100 : 0;
-                const maxCount = Math.max(...counts, 1);
-                const barWidth = (count / maxCount) * 100;
+            categories.forEach((cat, idx) => {
+                const cnt = counts[idx];
+                const percent = total > 0 ? (cnt / total) * 100 : 0;
+                const barWidth = (cnt / maxCount) * 100;
 
                 const row = document.createElement('div');
                 row.className = 'freq-row';
                 row.innerHTML = `
                     <div class="freq-color" style="background: ${cat.color};"></div>
                     <div class="freq-name">${cat.emoji} ${cat.name}</div>
-                    <div class="freq-count">${count}</div>
+                    <div class="freq-count">${cnt}</div>
                     <div class="freq-bar-container">
                         <div class="freq-bar" style="background: ${cat.color}; width: ${barWidth}%;"></div>
                     </div>
-                    <div class="freq-percent">${percent.toFixed(1)}%</div>
+                    <div class="freq-percent">${percent.toFixed(1)} %</div>
                 `;
                 container.appendChild(row);
             });
         }
 
+        function computeIntegerYTicks(maxCount) {
+            if (maxCount <= 0) {
+                return { yMax: 5, ticks: [0, 1, 2, 3, 4, 5] };
+            }
+            if (maxCount <= 5) {
+                const ticks = [];
+                for (let v = 0; v <= maxCount; v++) ticks.push(v);
+                return { yMax: maxCount, ticks };
+            }
+            const rawStep = maxCount / 5;
+            const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+            const residual = rawStep / magnitude;
+            let niceStep;
+            if (residual <= 1) niceStep = 1 * magnitude;
+            else if (residual <= 2) niceStep = 2 * magnitude;
+            else if (residual <= 5) niceStep = 5 * magnitude;
+            else niceStep = 10 * magnitude;
+
+            niceStep = Math.max(1, Math.round(niceStep));
+            const yMax = Math.ceil(maxCount / niceStep) * niceStep;
+            const ticks = [];
+            for (let v = 0; v <= yMax; v += niceStep) {
+                ticks.push(v);
+            }
+            return { yMax, ticks };
+        }
+
         function draw() {
-            const rect = canvas.getBoundingClientRect();
-            const width = rect.width;
-            const height = rect.height;
-            const padding = { top: 40, right: 40, bottom: 60, left: 60 };
-            const chartWidth = width - padding.left - padding.right;
-            const chartHeight = height - padding.top - padding.bottom;
+            const c = getThemeColors();
+            const pad = { top: 44, right: 26, bottom: 64, left: 54 };
+            const chartW = Math.max(80, canvasWidth - pad.left - pad.right);
+            const chartH = Math.max(80, canvasHeight - pad.top - pad.bottom);
 
-            ctx.clearRect(0, 0, width, height);
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            ctx.fillStyle = c.bg;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-            const maxCount = Math.max(...counts, 1);
-            const barWidth = chartWidth / categories.length;
-            const barPadding = barWidth * 0.15;
+            const maxCount = Math.max(...counts);
+            const { yMax, ticks } = computeIntegerYTicks(maxCount);
 
-            // Grid lines
-            ctx.strokeStyle = colors.grid;
-            ctx.lineWidth = 1;
-            const gridLines = 5;
-            for (let i = 0; i <= gridLines; i++) {
-                const y = padding.top + (i / gridLines) * chartHeight;
+            // Grid lines & unique integer Y-axis ticks
+            ctx.font = '12px JetBrains Mono, ui-monospace, monospace';
+            ctx.textAlign = 'right';
+            ticks.forEach((val) => {
+                const y = pad.top + chartH - (val / yMax) * chartH;
+                ctx.strokeStyle = c.grid;
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(padding.left, y);
-                ctx.lineTo(width - padding.right, y);
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(canvasWidth - pad.right, y);
                 ctx.stroke();
 
-                // Y-axis labels
-                ctx.fillStyle = colors.text;
-                ctx.font = '12px JetBrains Mono';
-                ctx.textAlign = 'right';
-                const value = Math.round(maxCount * (1 - i / gridLines));
-                ctx.fillText(value.toString(), padding.left - 10, y + 4);
-            }
+                ctx.fillStyle = c.muted;
+                ctx.fillText(String(val), pad.left - 10, y + 4);
+            });
 
             // Axes
-            ctx.strokeStyle = colors.axis;
+            ctx.strokeStyle = c.axis;
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(padding.left, padding.top);
-            ctx.lineTo(padding.left, height - padding.bottom);
-            ctx.lineTo(width - padding.right, height - padding.bottom);
+            ctx.moveTo(pad.left, pad.top);
+            ctx.lineTo(pad.left, pad.top + chartH);
+            ctx.lineTo(canvasWidth - pad.right, pad.top + chartH);
             ctx.stroke();
 
             // Bars
-            categories.forEach((cat, index) => {
-                const count = counts[index];
-                const barHeight = maxCount > 0 ? (count / maxCount) * chartHeight : 0;
-                const x = padding.left + index * barWidth + barPadding;
-                const y = height - padding.bottom - barHeight;
-                const bw = barWidth - barPadding * 2;
+            const slotW = chartW / categories.length;
+            const barPad = Math.max(8, slotW * 0.18);
+            const bw = Math.max(16, slotW - barPad * 2);
+            const total = counts.reduce((a, b) => a + b, 0);
 
-                // Bar shadow
-                ctx.fillStyle = 'rgba(0,0,0,0.2)';
-                ctx.fillRect(x + 4, y + 4, bw, barHeight);
+            categories.forEach((cat, idx) => {
+                const cnt = counts[idx];
+                const bh = yMax > 0 ? (cnt / yMax) * chartH : 0;
+                const x = pad.left + idx * slotW + (slotW - bw) / 2;
+                const y = pad.top + chartH - bh;
 
-                // Bar
-                ctx.fillStyle = cat.color + '40';
-                ctx.fillRect(x, y, bw, barHeight);
-                ctx.strokeStyle = cat.color;
-                ctx.lineWidth = 3;
-                ctx.strokeRect(x, y, bw, barHeight);
+                if (bh > 0) {
+                    ctx.fillStyle = c.shadow;
+                    ctx.fillRect(x + 3, y + 3, bw, bh);
 
-                // Category label
-                ctx.fillStyle = colors.text;
-                ctx.font = '24px sans-serif';
+                    ctx.fillStyle = cat.color + '44';
+                    ctx.fillRect(x, y, bw, bh);
+
+                    ctx.strokeStyle = cat.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(x, y, bw, bh);
+                }
+
+                // Category emoji & name
+                const cx = x + bw / 2;
+                ctx.fillStyle = c.text;
+                ctx.font = '22px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(cat.emoji, x + bw / 2, height - padding.bottom + 30);
+                ctx.fillText(cat.emoji, cx, pad.top + chartH + 28);
 
-                ctx.font = '11px Plus Jakarta Sans';
-                ctx.fillText(cat.name, x + bw / 2, height - padding.bottom + 48);
+                ctx.font = '600 11px Inter, Segoe UI, system-ui, sans-serif';
+                ctx.fillStyle = c.muted;
+                ctx.fillText(cat.name, cx, pad.top + chartH + 46);
 
-                // Count on top of bar
-                if (count > 0) {
+                // Count + relative share above bar
+                if (cnt > 0) {
+                    const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
                     ctx.fillStyle = cat.color;
-                    ctx.font = 'bold 14px JetBrains Mono';
-                    ctx.fillText(count.toString(), x + bw / 2, y - 8);
+                    ctx.font = '700 13px JetBrains Mono, ui-monospace, monospace';
+                    ctx.fillText(`${cnt}`, cx, y - 16);
+
+                    ctx.fillStyle = c.muted;
+                    ctx.font = '600 10px JetBrains Mono, ui-monospace, monospace';
+                    ctx.fillText(`${pct} %`, cx, y - 4);
                 }
             });
 
-            // Title
-            ctx.fillStyle = colors.text;
-            ctx.font = '14px Plus Jakarta Sans';
+            // Chart title
+            ctx.fillStyle = c.muted;
+            ctx.font = '600 12px Inter, Segoe UI, system-ui, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('Absolute Häufigkeit', padding.left, 25);
+            ctx.fillText('Absolute Häufigkeit (Anzahl Beobachtungen)', pad.left, 24);
         }
 
-        function addToCategory(index) {
-            counts[index]++;
+        function changeCount(idx, delta) {
+            counts[idx] = Math.max(0, counts[idx] + delta);
             updateDisplay();
             draw();
-            
-            // Visual feedback
-            const buttons = document.querySelectorAll('.category-btn');
-            buttons[index].style.transform = 'scale(1.1)';
-            setTimeout(() => {
-                buttons[index].style.transform = 'scale(1)';
-            }, 150);
         }
 
         function loadPreset(type) {
-            if (type === 'uniform') {
+            if (type === 'skewed') {
+                counts = [14, 10, 6, 4, 2];
+            } else if (type === 'uniform') {
                 counts = [20, 20, 20, 20, 20];
             } else if (type === 'dominant') {
                 counts = [50, 5, 5, 3, 2];
@@ -935,11 +1069,29 @@
             draw();
         }
 
-        window.addEventListener('resize', resizeCanvas);
-        
-        initCategoryButtons();
-        resizeCanvas();
-        updateDisplay();
+        function applyTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+            document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+            try { localStorage.setItem('haeufigkeit_entropie_theme', theme); } catch (_) {}
+            updateDisplay();
+            draw();
+        }
+
+        function toggleTheme() {
+            applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+        }
+
+        const resizeObserver = new ResizeObserver(() => resizeCanvas());
+        resizeObserver.observe(canvas);
+
+        (function init() {
+            let saved = 'light';
+            try { saved = localStorage.getItem('haeufigkeit_entropie_theme') || 'light'; } catch (_) {}
+            applyTheme(saved === 'dark' ? 'dark' : 'light');
+            loadPreset('skewed');
+            resizeCanvas();
+        })();
     </script>
 </body>
 </html>

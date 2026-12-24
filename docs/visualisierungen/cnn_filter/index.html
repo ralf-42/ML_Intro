@@ -1,29 +1,239 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CNN Filter Visualisierung</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CNN Filter Visualisierung – Kernels live testen</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg-page); color: var(--text-main); min-height: 100vh; line-height: 1.5; }
+
+    header {
+      background: var(--bg-header); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; }
+    .brand p { font-size: 0.77rem; color: var(--text-muted); }
+
+    .btn {
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-main);
+      padding: 6px 12px; border-radius: 9px; font-size: 0.77rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 18px 20px 44px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .vis-grid { display: grid; grid-template-columns: 1fr 220px 1fr; gap: 18px; align-items: center; }
+    @media (max-width: 880px) { .vis-grid { grid-template-columns: 1fr; } }
+
+    .canvas-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    canvas { width: 100%; max-width: 300px; height: auto; image-rendering: pixelated; border-radius: 10px; border: 1px solid var(--border-strong); background: #000; }
+
+    .kernel-grid { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; margin: 10px 0; }
+    .kernel-grid input {
+      width: 56px; height: 42px; text-align: center; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text-main);
+    }
+  </style>
 </head>
 <body>
-    <div id="container">
-        <h1>CNN Filter Visualisierung</h1>
-        <div id="controls">
-            <button id="filter0">Kantenerkennung (horizontal)</button>
-            <button id="filter1">Kantenerkennung (vertikal)</button>
-            <button id="filter2">Schärfung</button>
-            <button id="filter3">Weichzeichnung</button>
-            <button id="filter4">Sobel-Operator</button>
-        </div>
-        <div id="canvas-container"></div>
-
-        <div id="description-container">
-            <h2>Beschreibung:</h2>
-            <p id="description"></p>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🔎 CNN Filter Visualisierung</h1>
+        <p>Wähle ein Musterbild und einen 3×3-Filter – oder ändere die Gewichte direkt im Kernel</p>
+      </div>
+      <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+        <span id="theme-icon">☀️</span> <span id="theme-text">Hell</span>
+      </button>
     </div>
-    <script src="sketch.js"></script>
+  </header>
+
+  <main>
+    <section class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+      <div>
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin-bottom:6px;">Filter-Preset</div>
+        <div id="filter-btns" class="btn-row"></div>
+      </div>
+      <div>
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin-bottom:6px;">Testbild</div>
+        <div id="img-btns" class="btn-row"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="vis-grid">
+        <div class="canvas-col">
+          <strong style="font-size:0.82rem;">Eingabebild (16×16)</strong>
+          <canvas id="cv-in" width="16" height="16"></canvas>
+        </div>
+
+        <div class="canvas-col">
+          <strong style="font-size:0.82rem;">3×3 Filter-Kernel</strong>
+          <div id="kernel-inputs" class="kernel-grid"></div>
+          <p id="filter-desc" style="font-size:0.76rem; color:var(--text-muted); text-align:center;"></p>
+        </div>
+
+        <div class="canvas-col">
+          <strong style="font-size:0.82rem;">Gefilterte Feature-Map</strong>
+          <canvas id="cv-out" width="16" height="16"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FILTERS = {
+      id: { name: 'Original', k: [0,0,0, 0,1,0, 0,0,0], desc: 'Identitätsfilter – das Bild bleibt unverändert.' },
+      edgeV: { name: 'Vertikale Kanten', k: [-1,0,1, -2,0,2, -1,0,1], desc: 'Sobel-X: hebt senkrechte Kanten hervor.' },
+      edgeH: { name: 'Horizontale Kanten', k: [-1,-2,-1, 0,0,0, 1,2,1], desc: 'Sobel-Y: hebt waagerechte Kanten hervor.' },
+      laplace: { name: 'Alle Kanten', k: [0,-1,0, -1,4,-1, 0,-1,0], desc: 'Laplace-Filter erkennt Kanten in alle Richtungen.' },
+      blur: { name: 'Weichzeichnen', k: [0.11,0.11,0.11, 0.11,0.11,0.11, 0.11,0.11,0.11], desc: 'Mittelt Nachbarpixel – reduziert Rauschen.' },
+      sharp: { name: 'Schärfen', k: [0,-1,0, -1,5,-1, 0,-1,0], desc: 'Verstärkt Kontraste an Kanten.' }
+    };
+
+    const IMAGES = {
+      house: 'Haus',
+      cross: 'Kreuz',
+      circle: 'Kreis'
+    };
+
+    let selFilter = 'edgeV';
+    let selImg = 'house';
+    let kernel = [...FILTERS.edgeV.k];
+
+    function buildImage(type) {
+      const grid = Array.from({ length: 16 }, () => Array(16).fill(20));
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (type === 'house') {
+            if (y >= 7 && y <= 14 && x >= 3 && x <= 12) grid[y][x] = 210;
+            if (y >= 2 && y < 7 && x >= 7 - (y - 2) && x <= 8 + (y - 2)) grid[y][x] = 245;
+            if (y >= 10 && y <= 14 && x >= 7 && x <= 8) grid[y][x] = 60;
+          } else if (type === 'cross') {
+            if ((x >= 6 && x <= 9) || (y >= 6 && y <= 9)) grid[y][x] = 235;
+          } else if (type === 'circle') {
+            const d = Math.hypot(x - 7.5, y - 7.5);
+            if (d <= 5.5) grid[y][x] = 235;
+          }
+        }
+      }
+      return grid;
+    }
+
+    function drawGrid(canvasId, grid) {
+      const cv = document.getElementById(canvasId);
+      const ctx = cv.getContext('2d');
+      const img = ctx.createImageData(16, 16);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const v = Math.max(0, Math.min(255, Math.round(grid[y][x])));
+          const idx = (y * 16 + x) * 4;
+          img.data[idx] = v; img.data[idx + 1] = v; img.data[idx + 2] = v; img.data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function applyFilter(grid, k) {
+      const out = Array.from({ length: 16 }, () => Array(16).fill(0));
+      for (let y = 1; y < 15; y++) {
+        for (let x = 1; x < 15; x++) {
+          let sum = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              sum += grid[y + dy][x + dx] * k[(dy + 1) * 3 + (dx + 1)];
+            }
+          }
+          out[y][x] = Math.abs(sum);
+        }
+      }
+      return out;
+    }
+
+    function renderControls() {
+      document.getElementById('filter-btns').innerHTML = Object.entries(FILTERS).map(([id, f]) =>
+        `<button class="btn ${id === selFilter ? 'active' : ''}" type="button" onclick="selectFilter('${id}')">${f.name}</button>`
+      ).join('');
+
+      document.getElementById('img-btns').innerHTML = Object.entries(IMAGES).map(([id, label]) =>
+        `<button class="btn ${id === selImg ? 'active' : ''}" type="button" onclick="selImg='${id}'; renderAll();">${label}</button>`
+      ).join('');
+
+      document.getElementById('kernel-inputs').innerHTML = kernel.map((val, i) =>
+        `<input type="number" step="0.5" value="${val}" oninput="kernel[${i}]=parseFloat(this.value)||0; renderCanvas();">`
+      ).join('');
+
+      document.getElementById('filter-desc').textContent = FILTERS[selFilter].desc;
+    }
+
+    function renderCanvas() {
+      const g = buildImage(selImg);
+      drawGrid('cv-in', g);
+      drawGrid('cv-out', applyFilter(g, kernel));
+    }
+
+    function renderAll() {
+      renderControls();
+      renderCanvas();
+    }
+
+    function selectFilter(id) {
+      selFilter = id;
+      kernel = [...FILTERS[id].k];
+      renderAll();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('cnn_filter_theme', theme); } catch (_) {}
+    }
+
+    function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'); }
+
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('cnn_filter_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      renderAll();
+    })();
+  </script>
 </body>
 </html>

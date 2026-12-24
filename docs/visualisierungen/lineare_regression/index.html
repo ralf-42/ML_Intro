@@ -1,367 +1,1040 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>Lineare Regression Visualisierung</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #f0f0f0;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-        .controls {
-            margin-bottom: 20px;
-            padding: 15px;
-            background-color: #f8f8f8;
-            border-radius: 5px;
-        }
-        .stats {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #e8f4e8;
-            border-radius: 5px;
-        }
-        canvas {
-            border: 1px solid #ddd;
-            background-color: white;
-        }
-        .slider-container {
-            margin: 10px 0;
-        }
-        label {
-            display: inline-block;
-            width: 120px;
-        }
-        button {
-            margin: 10px 5px;
-            padding: 8px 15px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        .stat-value {
-            font-weight: bold;
-            color: #2c662d;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lineare Regression – Methode der kleinsten Quadrate</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --canvas-bg: #0b1220;
+      --grid-line: rgba(148, 163, 184, 0.16);
+      --axis-line: #cbd5e1;
+      --axis-text: #94a3b8;
+      --point-fill: #38bdf8;
+      --point-stroke: #082f49;
+      --line-current: #f43f5e;
+      --line-ols: #10b981;
+      --residual-line: rgba(244, 63, 94, 0.85);
+      --square-fill: rgba(245, 158, 11, 0.22);
+      --square-stroke: rgba(245, 158, 11, 0.72);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.1);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --canvas-bg: #ffffff;
+      --grid-line: rgba(148, 163, 184, 0.28);
+      --axis-line: #334155;
+      --axis-text: #475569;
+      --point-fill: #2563eb;
+      --point-stroke: #ffffff;
+      --line-current: #e11d48;
+      --line-ols: #059669;
+      --residual-line: rgba(225, 29, 72, 0.78);
+      --square-fill: rgba(245, 158, 11, 0.2);
+      --square-stroke: rgba(217, 119, 6, 0.75);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-danger { color: var(--rose); border-color: var(--border); }
+    .btn-danger:hover { border-color: var(--rose); background: var(--rose-soft); }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 12 / 9;
+      min-height: 320px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .swatch-line {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-dashed {
+      width: 18px;
+      height: 0;
+      border-top: 2.5px dashed var(--line-ols);
+      display: inline-block;
+    }
+    .swatch-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--square-fill);
+      border: 1.5px solid var(--square-stroke);
+      display: inline-block;
+    }
+
+    .notice {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--text-main);
+    }
+    .notice.visible { display: block; }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+    }
+    .slider-head label { font-weight: 700; }
+    .mono-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--indigo);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .checks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .check-label input {
+      accent-color: var(--indigo);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-box.accent-current { border-left: 3px solid var(--line-current); }
+    .stat-box.accent-ols { border-left: 3px solid var(--line-ols); }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .eq-box {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+    .eq-box.current { border-left: 3px solid var(--line-current); }
+    .eq-box.ols { border-left: 3px solid var(--line-ols); }
+
+    .formula-note {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .formula-note code {
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Lineare Regression Visualisierung</h1>
-        
-        <div class="controls">
-            <div class="slider-container">
-                <label for="slope">Steigung (m):</label>
-                <input type="range" id="slope" min="-2" max="2" step="0.1" value="1">
-                <span id="slopeValue">1.0</span>
-            </div>
-            
-            <div class="slider-container">
-                <label for="intercept">y-Achsenabschnitt (b):</label>
-                <input type="range" id="intercept" min="-3" max="3" step="0.1" value="0">
-                <span id="interceptValue">0.0</span>
-            </div>
-            
-            <button onclick="addDataPoint()">Datenpunkt hinzufügen</button>
-            <button onclick="addMultiplePoints()">10 Punkte hinzufügen</button>
-            <button onclick="clearPoints()">Punkte löschen</button>
-            <button onclick="calculateOptimalRegression()">Optimale Regression</button>
-        </div>
-        
-        <canvas id="regressionCanvas" width="800" height="500"></canvas>
-
-        <div class="stats">
-            <h3>Statistische Kennzahlen:</h3>
-            <p>R² (Bestimmtheitsmaß): <span id="r2" class="stat-value">-</span></p>
-            <p>MSE (Mittlerer quadratischer Fehler): <span id="mse" class="stat-value">-</span></p>
-            <p>Optimale Parameter:</p>
-            <p>- Steigung (m): <span id="optimalSlope" class="stat-value">-</span></p>
-            <p>- y-Achsenabschnitt (b): <span id="optimalIntercept" class="stat-value">-</span></p>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>📈 Lineare Regression &amp; Kleinste Quadrate (OLS)</h1>
+        <p>Gerade manuell anpassen, Residuen &amp; Fehlerquadrate beobachten und mit dem exakten OLS-Optimum vergleichen</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-emerald" type="button" onclick="applyOptimalOLS()">✨ Optimale Gerade (OLS) übernehmen</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        const canvas = document.getElementById('regressionCanvas');
-        const ctx = canvas.getContext('2d');
-        let dataPoints = [];
-        let showErrorSquares = true;
-        
-        // Koordinatensystem-Parameter
-        const margin = 50;
-        const scale = 50; // Pixel pro Einheit
-        
-        // Koordinatenbereich
-        const xMin = -6, xMax = 6;
-        const yMin = -4, yMax = 4;
-        
-        // Ursprung in Canvas-Koordinaten (x=0, y=0 soll in der Mitte sein)
-        const originX = margin + (-xMin) * scale;
-        const originY = canvas.height - margin - (-yMin) * scale;
+  <main>
+    <section class="card toolbar">
+      <div class="btn-row">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">Beispiel-Datensätze:</span>
+        <button class="btn" type="button" id="preset-linear" onclick="loadPreset('linear')">Linear</button>
+        <button class="btn" type="button" id="preset-noisy" onclick="loadPreset('noisy')">Verrauscht</button>
+        <button class="btn" type="button" id="preset-negative" onclick="loadPreset('negative')">Negativ</button>
+      </div>
+      <div class="btn-row">
+        <span id="pointCountBadge" style="font-size:0.76rem; font-family:var(--font-mono); color:var(--text-muted);">n = 0 Punkte</span>
+        <button class="btn btn-danger" type="button" onclick="clearPoints()">Zurücksetzen</button>
+      </div>
+    </section>
 
-        function toCanvasX(x) {
-            return margin + (x - xMin) * scale;
+    <section class="workspace">
+      <div class="card">
+        <div class="card-title">Interaktiver Streudiagramm-Plot (1:1-Skalierung für echte Quadrate)</div>
+        <div class="canvas-shell" id="canvasShell">
+          <canvas id="regressionCanvas"></canvas>
+        </div>
+        <div class="canvas-footer">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch-line" style="background:var(--line-current);"></span>Aktuelle Gerade (m, b)</span>
+            <span class="legend-item"><span class="swatch-dashed"></span>OLS-Optimum (m*, b*)</span>
+            <span class="legend-item"><span class="swatch-box"></span>Fehlerquadrat (yᵢ − ŷᵢ)²</span>
+          </div>
+          <span>Klick auf Fläche: Punkt setzen · Ziehen: verschieben · Klick auf Punkt: entfernen</span>
+        </div>
+        <div id="inlineNotice" class="notice" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="side-stack">
+        <div class="card">
+          <div class="card-title">Geraden-Parameter (manuell)</div>
+          <div class="slider-group">
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slope">Steigung m</label>
+                <span id="slopeValue" class="mono-val">0,50</span>
+              </div>
+              <input type="range" id="slope" min="-3" max="3" step="0.01" value="0.5">
+            </div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="intercept">y-Achsenabschnitt b</label>
+                <span id="interceptValue" class="mono-val">0,00</span>
+              </div>
+              <input type="range" id="intercept" min="-5" max="5" step="0.01" value="0">
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="check-label">
+              <input type="checkbox" id="chkResiduals" checked>
+              <span>Residuen-Linien (yᵢ − ŷᵢ) anzeigen</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="chkSquares" checked>
+              <span>Fehlerquadrate (MSE-Flächen) anzeigen</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="chkOlsLine" checked>
+              <span>OLS-Optimalgerade als Referenz einblenden</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Aktuelle Gerade (deine Einstellung)</div>
+          <div class="eq-box current" id="currentEq">ŷ = 0,50·x + 0,00</div>
+          <div class="stats-grid">
+            <div class="stat-box accent-current">
+              <div class="stat-label">MSE (aktuell)</div>
+              <div class="stat-val" id="curMse">–</div>
+            </div>
+            <div class="stat-box accent-current">
+              <div class="stat-label">R² (aktuell)</div>
+              <div class="stat-val" id="curR2">–</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Exaktes OLS-Optimum (Kleinste Quadrate)</div>
+          <div class="eq-box ols" id="olsEq">ŷ* = –</div>
+          <div class="stats-grid">
+            <div class="stat-box accent-ols">
+              <div class="stat-label">Minimales MSE*</div>
+              <div class="stat-val" id="olsMse">–</div>
+            </div>
+            <div class="stat-box accent-ols">
+              <div class="stat-label">Maximales R²*</div>
+              <div class="stat-val" id="olsR2">–</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Optimales m*</div>
+              <div class="stat-val" id="olsSlope">–</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Optimales b*</div>
+              <div class="stat-val" id="olsIntercept">–</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card formula-note">
+      <strong>Methode der kleinsten Quadrate (Ordinary Least Squares, OLS):</strong>
+      Jedes Quadrat auf dem Plot hat die Seitenlänge <code>|yᵢ − ŷᵢ|</code> und damit die Fläche <code>(yᵢ − ŷᵢ)²</code>.
+      Der mittlere quadratische Fehler <code>MSE = (1/n) · Σ (yᵢ − ŷᵢ)²</code> ist die mittlere Fläche aller Fehlerquadrate.
+      Die OLS-Gerade <code>(m*, b*)</code> minimiert diese Gesamtfläche eindeutig — und maximiert zugleich das Bestimmtheitsmaß <code>R² = 1 − SS_res / SS_tot</code>.
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('regressionCanvas');
+    const ctx = canvas.getContext('2d');
+    const shell = document.getElementById('canvasShell');
+
+    const slopeInput = document.getElementById('slope');
+    const interceptInput = document.getElementById('intercept');
+    const chkResiduals = document.getElementById('chkResiduals');
+    const chkSquares = document.getElementById('chkSquares');
+    const chkOlsLine = document.getElementById('chkOlsLine');
+
+    // Koordinatenbereich (1:1-Skalierung wird dynamisch eingehalten)
+    const X_MIN = -6;
+    const X_MAX = 6;
+    const Y_MIN = -4.5;
+    const Y_MAX = 4.5;
+
+    let dataPoints = [];
+    let currentSlope = 0.5;
+    let currentIntercept = 0.0;
+    let activePreset = 'noisy';
+
+    // Canvas-Geometrie (in CSS-Pixeln)
+    let viewW = 800;
+    let viewH = 600;
+    let unitScale = 50;
+    let originX = 400;
+    let originY = 300;
+    let plotLeft = 40;
+    let plotRight = 760;
+    let plotTop = 30;
+    let plotBottom = 570;
+
+    // Interaktionszustand (Drag & Drop vs. Klick)
+    let dragIdx = -1;
+    let pointerDownPos = null;
+    let didDrag = false;
+    let hoverIdx = -1;
+
+    const PRESETS = {
+      linear: [
+        { x: -4.5, y: -2.4 }, { x: -3.2, y: -1.5 }, { x: -1.8, y: -0.7 },
+        { x: -0.5, y: 0.2 },  { x: 0.9, y: 1.0 },   { x: 2.1, y: 1.8 },
+        { x: 3.4, y: 2.5 },   { x: 4.6, y: 3.3 }
+      ],
+      noisy: [
+        { x: -4.6, y: -1.8 }, { x: -3.5, y: -2.7 }, { x: -2.4, y: -0.5 },
+        { x: -1.2, y: -1.1 }, { x: -0.2, y: 0.9 },  { x: 0.8, y: 0.1 },
+        { x: 1.9, y: 2.2 },   { x: 2.9, y: 1.1 },   { x: 3.8, y: 3.1 },
+        { x: 4.7, y: 2.4 }
+      ],
+      negative: [
+        { x: -4.4, y: 3.1 },  { x: -3.1, y: 2.0 },  { x: -2.0, y: 2.2 },
+        { x: -0.8, y: 0.7 },  { x: 0.4, y: 0.3 },   { x: 1.6, y: -0.9 },
+        { x: 2.8, y: -1.5 },  { x: 3.9, y: -2.6 },  { x: 4.8, y: -2.9 }
+      ]
+    };
+
+    function fmt(n, digits = 2) {
+      return n.toFixed(digits).replace('.', ',');
+    }
+
+    function fmtEq(prefix, m, b) {
+      const sign = b >= 0 ? '+' : '−';
+      return `${prefix} = ${fmt(m, 2)}·x ${sign} ${fmt(Math.abs(b), 2)}`;
+    }
+
+    function showNotice(msg) {
+      const el = document.getElementById('inlineNotice');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.remove('visible');
+      } else {
+        el.textContent = msg;
+        el.classList.add('visible');
+      }
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (name) => cs.getPropertyValue(name).trim();
+      return {
+        canvasBg: get('--canvas-bg'),
+        gridLine: get('--grid-line'),
+        axisLine: get('--axis-line'),
+        axisText: get('--axis-text'),
+        pointFill: get('--point-fill'),
+        pointStroke: get('--point-stroke'),
+        lineCurrent: get('--line-current'),
+        lineOls: get('--line-ols'),
+        residualLine: get('--residual-line'),
+        squareFill: get('--square-fill'),
+        squareStroke: get('--square-stroke'),
+        textMain: get('--text-main')
+      };
+    }
+
+    function resizeCanvas() {
+      const rect = shell.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      viewW = Math.max(300, rect.width);
+      viewH = Math.max(240, rect.height);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padX = 40;
+      const padY = 28;
+      const availW = viewW - 2 * padX;
+      const availH = viewH - 2 * padY;
+      unitScale = Math.min(availW / (X_MAX - X_MIN), availH / (Y_MAX - Y_MIN));
+
+      const spanW = (X_MAX - X_MIN) * unitScale;
+      const spanH = (Y_MAX - Y_MIN) * unitScale;
+      plotLeft = (viewW - spanW) / 2;
+      plotRight = plotLeft + spanW;
+      plotTop = (viewH - spanH) / 2;
+      plotBottom = plotTop + spanH;
+      originX = plotLeft + (-X_MIN) * unitScale;
+      originY = plotBottom - (-Y_MIN) * unitScale;
+
+      render();
+    }
+
+    function toCanvasX(x) { return originX + x * unitScale; }
+    function toCanvasY(y) { return originY - y * unitScale; }
+    function toDataX(cx) { return (cx - originX) / unitScale; }
+    function toDataY(cy) { return (originY - cy) / unitScale; }
+
+    function evaluateLine(m, b) {
+      const n = dataPoints.length;
+      if (n === 0) return { mse: null, r2: null };
+
+      let meanY = 0;
+      for (const p of dataPoints) meanY += p.y;
+      meanY /= n;
+
+      let ssRes = 0;
+      let ssTot = 0;
+      for (const p of dataPoints) {
+        const yHat = m * p.x + b;
+        const err = p.y - yHat;
+        ssRes += err * err;
+        const dy = p.y - meanY;
+        ssTot += dy * dy;
+      }
+
+      const mse = ssRes / n;
+      const r2 = ssTot > 1e-12 ? 1 - ssRes / ssTot : null;
+      return { mse, r2 };
+    }
+
+    function computeOLS() {
+      const n = dataPoints.length;
+      if (n < 2) return { valid: false, reason: 'Mindestens 2 Datenpunkte erforderlich.' };
+
+      let meanX = 0;
+      let meanY = 0;
+      for (const p of dataPoints) {
+        meanX += p.x;
+        meanY += p.y;
+      }
+      meanX /= n;
+      meanY /= n;
+
+      let numerator = 0;
+      let denominator = 0;
+      for (const p of dataPoints) {
+        const dx = p.x - meanX;
+        numerator += dx * (p.y - meanY);
+        denominator += dx * dx;
+      }
+
+      if (Math.abs(denominator) < 1e-10) {
+        return {
+          valid: false,
+          reason: 'Alle x-Werte sind identisch (Nenner = 0) — keine eindeutige OLS-Steigung definierbar.'
+        };
+      }
+
+      const slope = numerator / denominator;
+      const intercept = meanY - slope * meanX;
+      const metrics = evaluateLine(slope, intercept);
+      return {
+        valid: true,
+        slope,
+        intercept,
+        mse: metrics.mse,
+        r2: metrics.r2
+      };
+    }
+
+    function drawClippedLine(m, b, color, width, dashed) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plotLeft, plotTop, plotRight - plotLeft, plotBottom - plotTop);
+      ctx.clip();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dashed ? [7, 5] : []);
+      ctx.beginPath();
+      ctx.moveTo(toCanvasX(X_MIN), toCanvasY(m * X_MIN + b));
+      ctx.lineTo(toCanvasX(X_MAX), toCanvasY(m * X_MAX + b));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      const c = getThemeColors();
+      const ols = computeOLS();
+      const cur = evaluateLine(currentSlope, currentIntercept);
+
+      // Hintergrund
+      ctx.fillStyle = c.canvasBg;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Gitterlinien
+      ctx.strokeStyle = c.gridLine;
+      ctx.lineWidth = 1;
+      for (let x = Math.ceil(X_MIN); x <= Math.floor(X_MAX); x++) {
+        const cx = toCanvasX(x);
+        ctx.beginPath();
+        ctx.moveTo(cx, plotTop);
+        ctx.lineTo(cx, plotBottom);
+        ctx.stroke();
+      }
+      for (let y = Math.ceil(Y_MIN); y <= Math.floor(Y_MAX); y++) {
+        const cy = toCanvasY(y);
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, cy);
+        ctx.lineTo(plotRight, cy);
+        ctx.stroke();
+      }
+
+      // Rahmen
+      ctx.strokeStyle = c.gridLine;
+      ctx.strokeRect(plotLeft, plotTop, plotRight - plotLeft, plotBottom - plotTop);
+
+      // Hauptachsen
+      ctx.strokeStyle = c.axisLine;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(plotLeft, originY);
+      ctx.lineTo(plotRight, originY);
+      ctx.moveTo(originX, plotTop);
+      ctx.lineTo(originX, plotBottom);
+      ctx.stroke();
+
+      // Achsenbeschriftung
+      ctx.fillStyle = c.axisText;
+      ctx.font = '11px Inter, Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      for (let x = Math.ceil(X_MIN); x <= Math.floor(X_MAX); x++) {
+        if (x === 0) continue;
+        ctx.fillText(String(x), toCanvasX(x), originY + 15);
+      }
+      ctx.textAlign = 'right';
+      for (let y = Math.ceil(Y_MIN); y <= Math.floor(Y_MAX); y++) {
+        if (y === 0) continue;
+        ctx.fillText(String(y), originX - 7, toCanvasY(y) + 4);
+      }
+      ctx.fillText('0', originX - 7, originY + 14);
+      ctx.font = 'bold 12px Inter, Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('x', plotRight + 8, originY + 4);
+      ctx.textAlign = 'center';
+      ctx.fillText('y', originX, plotTop - 9);
+
+      // Fehlerquadrate (echte Quadrate dank 1:1-Skalierung)
+      if (chkSquares.checked && dataPoints.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plotLeft, plotTop, plotRight - plotLeft, plotBottom - plotTop);
+        ctx.clip();
+
+        ctx.fillStyle = c.squareFill;
+        ctx.strokeStyle = c.squareStroke;
+        ctx.lineWidth = 1.2;
+
+        for (const p of dataPoints) {
+          const yHat = currentSlope * p.x + currentIntercept;
+          const cx = toCanvasX(p.x);
+          const cy1 = toCanvasY(p.y);
+          const cy2 = toCanvasY(yHat);
+          const side = Math.abs(cy2 - cy1);
+          if (side < 0.5) continue;
+          const topY = Math.min(cy1, cy2);
+          // Nach rechts zeichnen, außer nahe dem rechten Rand
+          const leftX = (cx + side <= plotRight - 2) ? cx : cx - side;
+          ctx.fillRect(leftX, topY, side, side);
+          ctx.strokeRect(leftX, topY, side, side);
         }
-        
-        function toCanvasY(y) {
-            return canvas.height - margin - (y - yMin) * scale;
+        ctx.restore();
+      }
+
+      // Residuen-Linien
+      if (chkResiduals.checked && dataPoints.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plotLeft, plotTop, plotRight - plotLeft, plotBottom - plotTop);
+        ctx.clip();
+        ctx.strokeStyle = c.residualLine;
+        ctx.lineWidth = 1.8;
+        for (const p of dataPoints) {
+          const yHat = currentSlope * p.x + currentIntercept;
+          ctx.beginPath();
+          ctx.moveTo(toCanvasX(p.x), toCanvasY(p.y));
+          ctx.lineTo(toCanvasX(p.x), toCanvasY(yHat));
+          ctx.stroke();
         }
+        ctx.restore();
+      }
 
-        function calculateOptimalRegression() {
-            if (dataPoints.length < 2) {
-                alert('Mindestens 2 Datenpunkte erforderlich!');
-                return;
-            }
+      // OLS-Referenzgerade
+      if (chkOlsLine.checked && ols.valid) {
+        drawClippedLine(ols.slope, ols.intercept, c.lineOls, 2.2, true);
+      }
 
-            const meanX = dataPoints.reduce((sum, p) => sum + p.x, 0) / dataPoints.length;
-            const meanY = dataPoints.reduce((sum, p) => sum + p.y, 0) / dataPoints.length;
+      // Aktuelle Gerade
+      drawClippedLine(currentSlope, currentIntercept, c.lineCurrent, 2.6, false);
 
-            let numerator = 0;
-            let denominator = 0;
-            dataPoints.forEach(point => {
-                numerator += (point.x - meanX) * (point.y - meanY);
-                denominator += Math.pow(point.x - meanX, 2);
-            });
+      // y-Achsenabschnitt markieren (wenn sichtbar)
+      if (currentIntercept >= Y_MIN && currentIntercept <= Y_MAX) {
+        const by = toCanvasY(currentIntercept);
+        ctx.fillStyle = c.lineCurrent;
+        ctx.beginPath();
+        ctx.arc(originX, by, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-            const optimalSlope = numerator / denominator;
-            const optimalIntercept = meanY - optimalSlope * meanX;
+      // Datenpunkte
+      dataPoints.forEach((p, idx) => {
+        const cx = toCanvasX(p.x);
+        const cy = toCanvasY(p.y);
+        const isActive = idx === hoverIdx || idx === dragIdx;
+        ctx.fillStyle = c.pointFill;
+        ctx.strokeStyle = c.pointStroke;
+        ctx.lineWidth = isActive ? 2.5 : 1.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, isActive ? 7.5 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
 
-            // Slider-Grenzen beachten
-            const clampedSlope = Math.max(-2, Math.min(2, optimalSlope));
-            const clampedIntercept = Math.max(-3, Math.min(3, optimalIntercept));
-            
-            document.getElementById('slope').value = clampedSlope;
-            document.getElementById('intercept').value = clampedIntercept;
+      // UI-Anzeigen aktualisieren
+      document.getElementById('slopeValue').textContent = fmt(currentSlope, 2);
+      document.getElementById('interceptValue').textContent = fmt(currentIntercept, 2);
+      document.getElementById('currentEq').textContent = fmtEq('ŷ', currentSlope, currentIntercept);
+      document.getElementById('pointCountBadge').textContent = `n = ${dataPoints.length} ${dataPoints.length === 1 ? 'Punkt' : 'Punkte'}`;
 
-            updateStatistics(optimalSlope, optimalIntercept);
-            updateDisplay();
+      document.getElementById('curMse').textContent = cur.mse !== null ? fmt(cur.mse, 4) : '–';
+      document.getElementById('curR2').textContent = cur.r2 !== null ? fmt(cur.r2, 4) : '–';
+
+      if (ols.valid) {
+        document.getElementById('olsEq').textContent = fmtEq('ŷ*', ols.slope, ols.intercept);
+        document.getElementById('olsMse').textContent = fmt(ols.mse, 4);
+        document.getElementById('olsR2').textContent = ols.r2 !== null ? fmt(ols.r2, 4) : '–';
+        document.getElementById('olsSlope').textContent = fmt(ols.slope, 4);
+        document.getElementById('olsIntercept').textContent = fmt(ols.intercept, 4);
+      } else {
+        document.getElementById('olsEq').textContent = 'ŷ* = –';
+        document.getElementById('olsMse').textContent = '–';
+        document.getElementById('olsR2').textContent = '–';
+        document.getElementById('olsSlope').textContent = '–';
+        document.getElementById('olsIntercept').textContent = '–';
+      }
+    }
+
+    function applyOptimalOLS() {
+      const ols = computeOLS();
+      if (!ols.valid) {
+        showNotice(ols.reason);
+        return;
+      }
+
+      // Aktuelle Geradenparameter exakt auf OLS setzen; Slider-Grenzen bei Bedarf erweitern
+      currentSlope = ols.slope;
+      currentIntercept = ols.intercept;
+
+      const sMin = Math.min(-3, Math.floor(ols.slope - 0.5));
+      const sMax = Math.max(3, Math.ceil(ols.slope + 0.5));
+      const iMin = Math.min(-5, Math.floor(ols.intercept - 0.5));
+      const iMax = Math.max(5, Math.ceil(ols.intercept + 0.5));
+
+      slopeInput.min = String(sMin);
+      slopeInput.max = String(sMax);
+      interceptInput.min = String(iMin);
+      interceptInput.max = String(iMax);
+      slopeInput.value = ols.slope.toFixed(2);
+      interceptInput.value = ols.intercept.toFixed(2);
+
+      showNotice('');
+      render();
+    }
+
+    function setActivePresetButton(name) {
+      ['linear', 'noisy', 'negative'].forEach((id) => {
+        const btn = document.getElementById(`preset-${id}`);
+        if (btn) btn.classList.toggle('active', id === name);
+      });
+    }
+
+    function loadPreset(name) {
+      activePreset = name;
+      dataPoints = PRESETS[name].map((p) => ({ x: p.x, y: p.y }));
+      // Manuelle Startgerade bewusst leicht versetzt, damit der Effekt sichtbar ist
+      currentSlope = name === 'negative' ? -0.25 : 0.25;
+      currentIntercept = name === 'negative' ? 0.6 : -0.4;
+      slopeInput.min = '-3';
+      slopeInput.max = '3';
+      interceptInput.min = '-5';
+      interceptInput.max = '5';
+      slopeInput.value = String(currentSlope);
+      interceptInput.value = String(currentIntercept);
+      setActivePresetButton(name);
+      showNotice('');
+      render();
+    }
+
+    function clearPoints() {
+      activePreset = null;
+      dataPoints = [];
+      setActivePresetButton(null);
+      showNotice('Alle Punkte entfernt. Klicke in das Koordinatensystem, um neue Datenpunkte zu setzen.');
+      render();
+    }
+
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: evt.clientX - rect.left,
+        y: evt.clientY - rect.top
+      };
+    }
+
+    function findPointAt(cx, cy) {
+      let bestIdx = -1;
+      let bestDist = 14;
+      dataPoints.forEach((p, idx) => {
+        const dx = toCanvasX(p.x) - cx;
+        const dy = toCanvasY(p.y) - cy;
+        const d = Math.hypot(dx, dy);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = idx;
         }
+      });
+      return bestIdx;
+    }
 
-        function updateStatistics(slope, intercept) {
-            if (dataPoints.length < 2) {
-                document.getElementById('r2').textContent = '-';
-                document.getElementById('mse').textContent = '-';
-                document.getElementById('optimalSlope').textContent = '-';
-                document.getElementById('optimalIntercept').textContent = '-';
-                return;
-            }
+    canvas.addEventListener('pointerdown', (evt) => {
+      const pos = getPointerPos(evt);
+      if (pos.x < plotLeft || pos.x > plotRight || pos.y < plotTop || pos.y > plotBottom) return;
+      canvas.setPointerCapture(evt.pointerId);
+      pointerDownPos = pos;
+      didDrag = false;
+      dragIdx = findPointAt(pos.x, pos.y);
+      render();
+    });
 
-            let mse = 0;
-            dataPoints.forEach(point => {
-                const predicted = slope * point.x + intercept;
-                mse += Math.pow(point.y - predicted, 2);
-            });
-            mse /= dataPoints.length;
+    canvas.addEventListener('pointermove', (evt) => {
+      const pos = getPointerPos(evt);
+      if (dragIdx !== -1 && pointerDownPos) {
+        if (Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 4) {
+          didDrag = true;
+        }
+        if (didDrag) {
+          const x = Math.max(X_MIN, Math.min(X_MAX, toDataX(pos.x)));
+          const y = Math.max(Y_MIN, Math.min(Y_MAX, toDataY(pos.y)));
+          dataPoints[dragIdx] = { x, y };
+          showNotice('');
+          render();
+        }
+      } else {
+        const h = findPointAt(pos.x, pos.y);
+        if (h !== hoverIdx) {
+          hoverIdx = h;
+          canvas.style.cursor = h !== -1 ? 'grab' : 'crosshair';
+          render();
+        }
+      }
+    });
 
-            const meanY = dataPoints.reduce((sum, p) => sum + p.y, 0) / dataPoints.length;
-            let totalSS = 0;
-            let residualSS = 0;
-            dataPoints.forEach(point => {
-                totalSS += Math.pow(point.y - meanY, 2);
-                const predicted = slope * point.x + intercept;
-                residualSS += Math.pow(point.y - predicted, 2);
-            });
-            const r2 = totalSS > 0 ? 1 - (residualSS / totalSS) : 0;
+    canvas.addEventListener('pointerup', (evt) => {
+      const pos = getPointerPos(evt);
+      if (dragIdx !== -1) {
+        if (!didDrag) {
+          // Klick ohne Ziehen entfernt den Punkt
+          dataPoints.splice(dragIdx, 1);
+          setActivePresetButton(null);
+          if (dataPoints.length < 2) {
+            showNotice('Mindestens 2 Punkte erforderlich, um die OLS-Optimalgerade zu berechnen.');
+          } else {
+            showNotice('');
+          }
+        }
+      } else if (pointerDownPos) {
+        const inside = pos.x >= plotLeft && pos.x <= plotRight && pos.y >= plotTop && pos.y <= plotBottom;
+        if (inside) {
+          const x = Math.max(X_MIN, Math.min(X_MAX, toDataX(pos.x)));
+          const y = Math.max(Y_MIN, Math.min(Y_MAX, toDataY(pos.y)));
+          dataPoints.push({ x, y });
+          setActivePresetButton(null);
+          showNotice('');
+        }
+      }
+      dragIdx = -1;
+      pointerDownPos = null;
+      didDrag = false;
+      hoverIdx = findPointAt(pos.x, pos.y);
+      canvas.style.cursor = hoverIdx !== -1 ? 'grab' : 'crosshair';
+      render();
+    });
 
-            document.getElementById('r2').textContent = r2.toFixed(4);
-            document.getElementById('mse').textContent = mse.toFixed(4);
-            document.getElementById('optimalSlope').textContent = slope.toFixed(4);
-            document.getElementById('optimalIntercept').textContent = intercept.toFixed(4);
-        }
-        
-        function drawGrid() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // Hilfslinien (grau)
-            ctx.strokeStyle = '#e0e0e0';
-            ctx.lineWidth = 1;
-            
-            // Vertikale Hilfslinien
-            for (let x = xMin; x <= xMax; x++) {
-                ctx.beginPath();
-                ctx.moveTo(toCanvasX(x), margin);
-                ctx.lineTo(toCanvasX(x), canvas.height - margin);
-                ctx.stroke();
-            }
-            
-            // Horizontale Hilfslinien
-            for (let y = yMin; y <= yMax; y++) {
-                ctx.beginPath();
-                ctx.moveTo(margin, toCanvasY(y));
-                ctx.lineTo(canvas.width - margin, toCanvasY(y));
-                ctx.stroke();
-            }
-            
-            // Hauptachsen bei x=0 und y=0 (schwarz, dicker)
-            ctx.strokeStyle = '#000';
-            ctx.lineWidth = 2;
-            
-            // y-Achse (bei x=0)
-            ctx.beginPath();
-            ctx.moveTo(toCanvasX(0), margin);
-            ctx.lineTo(toCanvasX(0), canvas.height - margin);
-            ctx.stroke();
-            
-            // x-Achse (bei y=0)
-            ctx.beginPath();
-            ctx.moveTo(margin, toCanvasY(0));
-            ctx.lineTo(canvas.width - margin, toCanvasY(0));
-            ctx.stroke();
-            
-            // Achsenbeschriftungen
-            ctx.fillStyle = '#000';
-            ctx.font = '12px Arial';
-            
-            // x-Achsen Markierungen
-            ctx.textAlign = 'center';
-            for (let x = xMin; x <= xMax; x++) {
-                if (x !== 0) {
-                    ctx.fillText(x, toCanvasX(x), toCanvasY(0) + 18);
-                }
-            }
-            
-            // y-Achsen Markierungen
-            ctx.textAlign = 'right';
-            for (let y = yMin; y <= yMax; y++) {
-                if (y !== 0) {
-                    ctx.fillText(y, toCanvasX(0) - 8, toCanvasY(y) + 4);
-                }
-            }
-            
-            // Ursprung beschriften
-            ctx.textAlign = 'right';
-            ctx.fillText('0', toCanvasX(0) - 8, toCanvasY(0) + 18);
-            
-            // Achsenbeschriftung
-            ctx.font = 'bold 14px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText('x', canvas.width - margin + 20, toCanvasY(0) + 5);
-            ctx.fillText('y', toCanvasX(0), margin - 10);
-        }
+    slopeInput.addEventListener('input', () => {
+      currentSlope = parseFloat(slopeInput.value);
+      render();
+    });
+    interceptInput.addEventListener('input', () => {
+      currentIntercept = parseFloat(interceptInput.value);
+      render();
+    });
+    chkResiduals.addEventListener('change', render);
+    chkSquares.addEventListener('change', render);
+    chkOlsLine.addEventListener('change', render);
 
-        function drawErrorLines() {
-            const slope = parseFloat(document.getElementById('slope').value);
-            const intercept = parseFloat(document.getElementById('intercept').value);
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('lineare_regression_theme', theme); } catch (_) {}
+      render();
+    }
 
-            ctx.strokeStyle = 'rgba(255, 100, 100, 0.7)';
-            ctx.lineWidth = 2;
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
 
-            dataPoints.forEach(point => {
-                const predictedY = slope * point.x + intercept;
-                
-                ctx.beginPath();
-                ctx.moveTo(toCanvasX(point.x), toCanvasY(point.y));
-                ctx.lineTo(toCanvasX(point.x), toCanvasY(predictedY));
-                ctx.stroke();
-            });
-        }
-        
-        function drawRegressionLine() {
-            const slope = parseFloat(document.getElementById('slope').value);
-            const intercept = parseFloat(document.getElementById('intercept').value);
-            
-            ctx.beginPath();
-            ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 2;
-            
-            // Linie über den gesamten sichtbaren Bereich
-            const x1 = xMin;
-            const y1 = slope * x1 + intercept;
-            const x2 = xMax;
-            const y2 = slope * x2 + intercept;
-            
-            ctx.moveTo(toCanvasX(x1), toCanvasY(y1));
-            ctx.lineTo(toCanvasX(x2), toCanvasY(y2));
-            ctx.stroke();
-            
-            // y-Achsenabschnitt markieren (wo die Linie x=0 schneidet)
-            ctx.fillStyle = '#ff0000';
-            ctx.beginPath();
-            ctx.arc(toCanvasX(0), toCanvasY(intercept), 6, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Beschriftung des y-Achsenabschnitts
-            ctx.fillStyle = '#cc0000';
-            ctx.font = 'bold 12px Arial';
-            ctx.textAlign = 'left';
-            ctx.fillText(`b = ${intercept.toFixed(1)}`, toCanvasX(0) + 10, toCanvasY(intercept) - 8);
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(shell);
 
-            updateStatistics(slope, intercept);
-        }
-        
-        function drawPoints() {
-            ctx.fillStyle = '#0066cc';
-            dataPoints.forEach(point => {
-                ctx.beginPath();
-                ctx.arc(toCanvasX(point.x), toCanvasY(point.y), 6, 0, Math.PI * 2);
-                ctx.fill();
-            });
-        }
-        
-        function updateDisplay() {
-            drawGrid();
-            if (showErrorSquares) {
-                drawErrorLines();
-            }
-            drawRegressionLine();
-            drawPoints();
-            
-            document.getElementById('slopeValue').textContent = 
-                parseFloat(document.getElementById('slope').value).toFixed(1);
-            document.getElementById('interceptValue').textContent = 
-                parseFloat(document.getElementById('intercept').value).toFixed(1);
-        }
-        
-        function addDataPoint() {
-            const slope = parseFloat(document.getElementById('slope').value);
-            const intercept = parseFloat(document.getElementById('intercept').value);
-            
-            // Zufälliger x-Wert im sichtbaren Bereich
-            const x = Math.random() * (xMax - xMin - 2) + xMin + 1;
-            // y-Wert auf der Geraden plus zufällige Abweichung
-            const y = slope * x + intercept + (Math.random() - 0.5) * 2;
-            
-            // Nur hinzufügen wenn im sichtbaren Bereich
-            if (y >= yMin && y <= yMax) {
-                dataPoints.push({x, y});
-            } else {
-                // Nochmal versuchen mit kleinerem y
-                const yClipped = Math.max(yMin + 0.5, Math.min(yMax - 0.5, y));
-                dataPoints.push({x, y: yClipped});
-            }
-            updateDisplay();
-        }
-
-        function addMultiplePoints() {
-            for(let i = 0; i < 10; i++) {
-                addDataPoint();
-            }
-        }
-        
-        function clearPoints() {
-            dataPoints = [];
-            updateDisplay();
-            updateStatistics(0, 0);
-        }
-        
-        // Event Listener für Slider
-        document.getElementById('slope').addEventListener('input', updateDisplay);
-        document.getElementById('intercept').addEventListener('input', updateDisplay);
-        
-        // Initiale Anzeige
-        updateDisplay();
-    </script>
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('lineare_regression_theme') || 'light'; } catch (_) {}
+      document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+      document.getElementById('theme-icon').textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = document.documentElement.dataset.theme === 'light' ? 'Dunkel' : 'Hell';
+      loadPreset('noisy');
+      resizeCanvas();
+    })();
+  </script>
 </body>
 </html>

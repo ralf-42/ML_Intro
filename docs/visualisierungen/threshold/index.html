@@ -1,1005 +1,1484 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Threshold-Optimierung - Klassifikation</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #0a0e17;
-            --bg-card: #121a2e;
-            --bg-card-hover: #1a2540;
-            --text-primary: #e8edf5;
-            --text-secondary: #7a8ba8;
-            --text-muted: #4a5568;
-            --accent-positive: #10b981;
-            --accent-negative: #f59e0b;
-            --accent-threshold: #ec4899;
-            --accent-blue: #3b82f6;
-            --tp-color: #22c55e;
-            --fp-color: #ef4444;
-            --tn-color: #06b6d4;
-            --fn-color: #f97316;
-            --grid-color: rgba(255,255,255,0.05);
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threshold-Optimierung – Interaktive Klassifikations-Visualisierung</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --sky: #0ea5e9;
+      --sky-soft: rgba(14, 165, 233, 0.16);
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.16);
 
-        body {
-            font-family: 'Source Sans 3', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(ellipse at 20% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
-        }
+      /* Canvas tokens */
+      --canvas-bg: #0a101d;
+      --canvas-grid: rgba(148, 163, 184, 0.14);
+      --canvas-axis: #94a3b8;
+      --canvas-diag: rgba(148, 163, 184, 0.42);
+      --canvas-pos-bar: rgba(16, 185, 129, 0.62);
+      --canvas-neg-bar: rgba(245, 158, 11, 0.62);
+      --canvas-pos-shade: rgba(16, 185, 129, 0.09);
+      --canvas-neg-shade: rgba(245, 158, 11, 0.09);
+      --canvas-pos-text: #34d399;
+      --canvas-neg-text: #fbbf24;
+      --canvas-thresh: #f43f5e;
+      --canvas-pr: #6366f1;
+      --canvas-roc: #10b981;
+      --canvas-point-stroke: #0f172a;
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        header {
-            text-align: center;
-            margin-bottom: 3rem;
-            position: relative;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
 
-        header::before {
-            content: '';
-            position: absolute;
-            top: -50px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 200px;
-            height: 200px;
-            background: radial-gradient(circle, rgba(236, 72, 153, 0.2) 0%, transparent 70%);
-            pointer-events: none;
-        }
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.11);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.11);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.11);
+      --orange: #c2410c;
+      --orange-soft: rgba(194, 65, 12, 0.11);
 
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-threshold) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+      /* Canvas tokens */
+      --canvas-bg: #f8fafc;
+      --canvas-grid: rgba(15, 23, 42, 0.09);
+      --canvas-axis: #475569;
+      --canvas-diag: rgba(71, 85, 105, 0.42);
+      --canvas-pos-bar: rgba(16, 185, 129, 0.65);
+      --canvas-neg-bar: rgba(245, 158, 11, 0.65);
+      --canvas-pos-shade: rgba(16, 185, 129, 0.08);
+      --canvas-neg-shade: rgba(245, 158, 11, 0.08);
+      --canvas-pos-text: #047857;
+      --canvas-neg-text: #b45309;
+      --canvas-thresh: #e11d48;
+      --canvas-pr: #4f46e5;
+      --canvas-roc: #047857;
+      --canvas-point-stroke: #ffffff;
 
-        .subtitle {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            font-weight: 300;
-        }
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
 
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 2rem;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        @media (max-width: 1100px) {
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
 
-        .card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid rgba(255,255,255,0.05);
-            box-shadow: 0 4px 24px rgba(0,0,0,0.3);
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
 
-        .card-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+    @media (max-width: 760px) {
+      header {
+        position: static;
+      }
+    }
 
-        .card-title::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: var(--accent-threshold);
-            border-radius: 2px;
-        }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-        /* Visualization Area */
-        .viz-container {
-            position: relative;
-        }
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
 
-        #distributionCanvas {
-            width: 100%;
-            height: 350px;
-            border-radius: 8px;
-            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 100%);
-        }
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
 
-        /* Threshold Slider */
-        .threshold-control {
-            margin-top: 1.5rem;
-            padding: 1.5rem;
-            background: rgba(0,0,0,0.2);
-            border-radius: 12px;
-        }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
 
-        .threshold-label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
 
-        .threshold-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: var(--accent-threshold);
-            text-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
-        }
+    .btn:hover {
+      border-color: var(--indigo);
+    }
 
-        .slider-container {
-            position: relative;
-            padding: 0.5rem 0;
-        }
+    .btn.active {
+      border-color: var(--rose);
+      background: var(--rose);
+      color: #ffffff;
+    }
 
-        input[type="range"] {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 8px;
-            background: linear-gradient(90deg, var(--accent-negative) 0%, var(--accent-positive) 100%);
-            border-radius: 4px;
-            cursor: pointer;
-            position: relative;
-        }
+    .btn-primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
 
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 24px;
-            height: 24px;
-            background: var(--accent-threshold);
-            border-radius: 50%;
-            cursor: grab;
-            box-shadow: 0 0 20px rgba(236, 72, 153, 0.6), 0 2px 8px rgba(0,0,0,0.3);
-            border: 3px solid var(--text-primary);
-            transition: transform 0.15s ease;
-        }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
 
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-        }
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+    }
 
-        input[type="range"]::-webkit-slider-thumb:active {
-            cursor: grabbing;
-            transform: scale(1.1);
-        }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
 
-        .slider-labels {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 0.5rem;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-family: 'JetBrains Mono', monospace;
-        }
+    @media (max-width: 1080px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        /* Sidebar */
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
 
-        /* Metrics Grid */
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-        }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
 
-        .metric-box {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 1rem;
-            text-align: center;
-            border: 1px solid transparent;
-            transition: all 0.3s ease;
-        }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
 
-        .metric-box:hover {
-            border-color: rgba(255,255,255,0.1);
-            transform: translateY(-2px);
-        }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
 
-        .metric-box.highlight {
-            grid-column: span 2;
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
-            border-color: rgba(236, 72, 153, 0.3);
-        }
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-        .metric-label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-secondary);
-            margin-bottom: 0.25rem;
-        }
+    .card-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--rose);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
 
-        .metric-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.4rem;
-            font-weight: 600;
-        }
+    .card-title.pr::before { background: var(--indigo); }
+    .card-title.roc::before { background: var(--emerald); }
 
-        .metric-value.precision { color: var(--accent-blue); }
-        .metric-value.recall { color: var(--accent-positive); }
-        .metric-value.f1 { color: var(--accent-threshold); }
-        .metric-value.accuracy { color: var(--tn-color); }
+    .auc-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
 
-        /* Confusion Matrix */
-        .confusion-matrix {
-            display: grid;
-            grid-template-columns: auto 1fr 1fr;
-            grid-template-rows: auto 1fr 1fr;
-            gap: 4px;
-            font-family: 'JetBrains Mono', monospace;
-        }
+    .auc-badge.pr {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
 
-        .cm-corner { }
+    .auc-badge.roc {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
 
-        .cm-header {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            text-align: center;
-            padding: 0.5rem;
-        }
+    .drag-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
 
-        .cm-row-label {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
-            text-align: center;
-            padding: 0.5rem;
-        }
+    /* Data Controls Bar */
+    .data-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
 
-        .cm-cell {
-            border-radius: 8px;
-            padding: 0.75rem 0.5rem;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
+    @media (max-width: 720px) {
+      .data-controls {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        .cm-cell-label {
-            font-size: 0.6rem;
-            text-transform: uppercase;
-            margin-bottom: 0.25rem;
-            opacity: 0.8;
-        }
+    .param-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
-        .cm-cell-value {
-            font-size: 1.3rem;
-            font-weight: 600;
-        }
+    .param-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
 
-        .cm-tp { background: rgba(34, 197, 94, 0.2); color: var(--tp-color); }
-        .cm-fp { background: rgba(239, 68, 68, 0.2); color: var(--fp-color); }
-        .cm-fn { background: rgba(249, 115, 22, 0.2); color: var(--fn-color); }
-        .cm-tn { background: rgba(6, 182, 212, 0.2); color: var(--tn-color); }
+    .param-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-main);
+    }
 
-        /* Legend */
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 1rem;
-        }
+    /* Canvas */
+    #distributionCanvas {
+      width: 100%;
+      height: 330px;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      cursor: ew-resize;
+      touch-action: none;
+    }
 
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
+    .curve-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
 
-        .legend-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 12px;
+    }
 
-        .legend-dot.positive { background: var(--accent-positive); }
-        .legend-dot.negative { background: var(--accent-negative); }
-        .legend-dot.threshold { background: var(--accent-threshold); }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
 
-        /* Info Box */
-        .info-box {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            border-radius: 12px;
-            padding: 1.25rem;
-            font-size: 0.9rem;
-            line-height: 1.6;
-            color: var(--text-secondary);
-        }
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
 
-        .info-box strong {
-            color: var(--text-primary);
-        }
+    .legend-dot.positive { background: var(--emerald); }
+    .legend-dot.negative { background: var(--amber); }
+    .legend-dot.threshold { background: var(--rose); }
 
-        .info-box code {
-            font-family: 'JetBrains Mono', monospace;
-            background: rgba(0,0,0,0.3);
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            color: var(--accent-threshold);
-        }
+    /* Threshold Slider */
+    .threshold-control {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
 
-        /* Animations */
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
+    .threshold-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
 
-        .updating {
-            animation: pulse 0.3s ease;
-        }
+    .threshold-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--rose);
+    }
 
-        /* Curves Section */
-        .curves-section {
-            margin-top: 2rem;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: var(--border-strong);
+      cursor: pointer;
+      outline: none;
+    }
 
-        @media (max-width: 900px) {
-            .curves-section {
-                grid-template-columns: 1fr;
-            }
-        }
+    #thresholdSlider {
+      background: linear-gradient(90deg, var(--amber) 0%, var(--emerald) 100%);
+    }
 
-        .curve-canvas {
-            width: 100%;
-            height: 200px;
-            border-radius: 8px;
-            background: rgba(0,0,0,0.2);
-        }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--indigo);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
 
-        /* Preset Buttons */
-        .presets {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
+    #thresholdSlider::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+      background: var(--rose);
+      border: 3px solid var(--bg-card);
+    }
 
-        .preset-btn {
-            font-family: 'Source Sans 3', sans-serif;
-            font-size: 0.75rem;
-            padding: 0.5rem 1rem;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 6px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
 
-        .preset-btn:hover {
-            background: rgba(255,255,255,0.1);
-            color: var(--text-primary);
-            border-color: rgba(255,255,255,0.2);
-        }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--indigo);
+      border: 2px solid var(--bg-card);
+      cursor: grab;
+    }
 
-        .preset-btn.active {
-            background: var(--accent-threshold);
-            color: white;
-            border-color: var(--accent-threshold);
-        }
-    </style>
+    #thresholdSlider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      background: var(--rose);
+      border: 3px solid var(--bg-card);
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.73rem;
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+    }
+
+    /* Curves Grid */
+    .curves-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .curves-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .metric-box.highlight {
+      grid-column: span 2;
+      background: var(--rose-soft);
+      border-color: var(--rose);
+    }
+
+    .metric-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .metric-value.precision { color: var(--indigo); }
+    .metric-value.recall { color: var(--emerald); }
+    .metric-value.f1 { color: var(--rose); }
+    .metric-value.accuracy { color: var(--sky); }
+    .metric-value.specificity { color: var(--amber); }
+
+    /* Confusion Matrix */
+    .confusion-matrix {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      grid-template-rows: auto 1fr 1fr;
+      gap: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .cm-header {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px;
+    }
+
+    .cm-row-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      padding: 4px 2px;
+    }
+
+    .cm-cell {
+      border-radius: 9px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .cm-cell-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      opacity: 0.85;
+    }
+
+    .cm-cell-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .cm-tp { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16, 185, 129, 0.25); }
+    .cm-fp { background: var(--rose-soft); color: var(--rose); border-color: rgba(244, 63, 94, 0.25); }
+    .cm-fn { background: var(--orange-soft); color: var(--orange); border-color: rgba(249, 115, 22, 0.25); }
+    .cm-tn { background: var(--sky-soft); color: var(--sky); border-color: rgba(14, 165, 233, 0.25); }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Info Box */
+    .info-box {
+      background: var(--indigo-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--indigo);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .info-box strong {
+      color: var(--text-main);
+    }
+
+    .info-box code {
+      font-family: var(--font-mono);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--rose);
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Threshold-Optimierung</h1>
-            <p class="subtitle">Interaktive Visualisierung zur Auswahl des optimalen Schwellenwerts in der Klassifikation</p>
-        </header>
-
-        <div class="main-grid">
-            <div class="left-column">
-                <div class="card viz-container">
-                    <div class="card-title">Wahrscheinlichkeitsverteilung der Klassen</div>
-                    <canvas id="distributionCanvas"></canvas>
-                    
-                    <div class="legend">
-                        <div class="legend-item">
-                            <div class="legend-dot positive"></div>
-                            <span>Positive Klasse (Tatsächlich: 1)</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-dot negative"></div>
-                            <span>Negative Klasse (Tatsächlich: 0)</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-dot threshold"></div>
-                            <span>Schwellenwert</span>
-                        </div>
-                    </div>
-
-                    <div class="threshold-control">
-                        <div class="threshold-label">
-                            <span>Schwellenwert anpassen:</span>
-                            <span class="threshold-value" id="thresholdDisplay">0.50</span>
-                        </div>
-                        <div class="slider-container">
-                            <input type="range" id="thresholdSlider" min="0" max="100" value="50">
-                        </div>
-                        <div class="slider-labels">
-                            <span>0.00 (Alle positiv)</span>
-                            <span>1.00 (Alle negativ)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="curves-section">
-                    <div class="card">
-                        <div class="card-title">Precision-Recall-Kurve</div>
-                        <canvas id="prCurveCanvas" class="curve-canvas"></canvas>
-                    </div>
-                    <div class="card">
-                        <div class="card-title">ROC-Kurve</div>
-                        <canvas id="rocCurveCanvas" class="curve-canvas"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sidebar">
-                <div class="card">
-                    <div class="card-title">Performance-Metriken</div>
-                    <div class="metrics-grid">
-                        <div class="metric-box">
-                            <div class="metric-label">Precision</div>
-                            <div class="metric-value precision" id="precisionValue">0.00</div>
-                        </div>
-                        <div class="metric-box">
-                            <div class="metric-label">Recall</div>
-                            <div class="metric-value recall" id="recallValue">0.00</div>
-                        </div>
-                        <div class="metric-box highlight">
-                            <div class="metric-label">F1-Score</div>
-                            <div class="metric-value f1" id="f1Value">0.00</div>
-                        </div>
-                        <div class="metric-box">
-                            <div class="metric-label">Accuracy</div>
-                            <div class="metric-value accuracy" id="accuracyValue">0.00</div>
-                        </div>
-                        <div class="metric-box">
-                            <div class="metric-label">Spezifität</div>
-                            <div class="metric-value" id="specificityValue" style="color: var(--tn-color);">0.00</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">Konfusionsmatrix</div>
-                    <div class="confusion-matrix">
-                        <div class="cm-corner"></div>
-                        <div class="cm-header">Pred: 0</div>
-                        <div class="cm-header">Pred: 1</div>
-                        
-                        <div class="cm-row-label">Tats: 0</div>
-                        <div class="cm-cell cm-tn">
-                            <div class="cm-cell-label">TN</div>
-                            <div class="cm-cell-value" id="tnValue">0</div>
-                        </div>
-                        <div class="cm-cell cm-fp">
-                            <div class="cm-cell-label">FP</div>
-                            <div class="cm-cell-value" id="fpValue">0</div>
-                        </div>
-                        
-                        <div class="cm-row-label">Tats: 1</div>
-                        <div class="cm-cell cm-fn">
-                            <div class="cm-cell-label">FN</div>
-                            <div class="cm-cell-value" id="fnValue">0</div>
-                        </div>
-                        <div class="cm-cell cm-tp">
-                            <div class="cm-cell-label">TP</div>
-                            <div class="cm-cell-value" id="tpValue">0</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">Schnellauswahl</div>
-                    <div class="presets">
-                        <button class="preset-btn" data-threshold="0.3">Hoher Recall</button>
-                        <button class="preset-btn active" data-threshold="0.5">Balanced</button>
-                        <button class="preset-btn" data-threshold="0.7">Hohe Precision</button>
-                        <button class="preset-btn" data-threshold="0.5" data-optimize="f1">Max F1</button>
-                    </div>
-                </div>
-
-                <div class="info-box">
-                    <strong>💡 So funktioniert's:</strong><br><br>
-                    Das Modell gibt für jede Probe eine <strong>Wahrscheinlichkeit</strong> aus. Der <code>Schwellenwert</code> bestimmt, ab welcher Wahrscheinlichkeit eine Probe als <strong>positiv</strong> klassifiziert wird.<br><br>
-                    <strong>Niedriger Schwellenwert:</strong> Mehr positive Vorhersagen → höherer Recall, aber mehr False Positives<br><br>
-                    <strong>Hoher Schwellenwert:</strong> Weniger positive Vorhersagen → höhere Precision, aber mehr False Negatives
-                </div>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🎯 Threshold-Optimierung (Klassifikation)</h1>
+        <p>Schwellenwert θ, Klassen-Imbalance, Precision-Recall- &amp; ROC-Kurve interaktiv erkunden</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        // =====================
-        // Configuration & Data
-        // =====================
-        const CONFIG = {
-            numSamples: 200,
-            positiveRatio: 0.4,
-            positiveMean: 0.65,
-            positiveStd: 0.18,
-            negativeMean: 0.35,
-            negativeStd: 0.18
-        };
+  <main>
+    <div class="main-grid">
+      <div class="left-column">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Wahrscheinlichkeitsverteilung der Klassen</div>
+            <span class="drag-hint">💡 Schwellenwert-Linie θ direkt im Diagramm ziehbar</span>
+          </div>
 
-        // Generate synthetic data
-        function gaussianRandom(mean, std) {
-            let u = 0, v = 0;
-            while (u === 0) u = Math.random();
-            while (v === 0) v = Math.random();
-            const num = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-            return Math.max(0, Math.min(1, num * std + mean));
+          <div class="data-controls">
+            <div class="param-group">
+              <div class="param-head">
+                <label for="posRatioSlider">Positiv-Anteil (Imbalance)</label>
+                <span class="param-val" id="posRatioDisplay">40 %</span>
+              </div>
+              <input type="range" id="posRatioSlider" min="10" max="50" step="5" value="40">
+            </div>
+            <div class="param-group">
+              <div class="param-head">
+                <label for="sepSlider">Trennbarkeit der Klassen</label>
+                <span class="param-val" id="sepDisplay">Mittel (60 %)</span>
+              </div>
+              <input type="range" id="sepSlider" min="20" max="100" step="10" value="60">
+            </div>
+            <div>
+              <button class="btn btn-primary" type="button" id="newDataBtn">🎲 Neue Daten</button>
+            </div>
+          </div>
+
+          <canvas id="distributionCanvas"></canvas>
+
+          <div class="legend">
+            <div class="legend-item">
+              <div class="legend-dot positive"></div>
+              <span>Positive Klasse (Tatsächlich: 1)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot negative"></div>
+              <span>Negative Klasse (Tatsächlich: 0)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot threshold"></div>
+              <span>Schwellenwert θ</span>
+            </div>
+          </div>
+
+          <div class="threshold-control">
+            <div class="threshold-label">
+              <label for="thresholdSlider">Schwellenwert θ anpassen:</label>
+              <span class="threshold-value" id="thresholdDisplay">0.50</span>
+            </div>
+            <input type="range" id="thresholdSlider" min="0" max="100" step="1" value="50">
+            <div class="slider-labels">
+              <span>0.00 (Alle positiv)</span>
+              <span>0.50</span>
+              <span>1.00 (Alle negativ)</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="curves-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title pr">Precision-Recall-Kurve</div>
+              <span class="auc-badge pr" id="prAucBadge">PR-AUC: 0.00</span>
+            </div>
+            <canvas id="prCurveCanvas" class="curve-canvas"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title roc">ROC-Kurve</div>
+              <span class="auc-badge roc" id="rocAucBadge">ROC-AUC: 0.00</span>
+            </div>
+            <canvas id="rocCurveCanvas" class="curve-canvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Performance-Metriken</div>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Precision</div>
+              <div class="metric-value precision" id="precisionValue">0.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Recall</div>
+              <div class="metric-value recall" id="recallValue">0.00</div>
+            </div>
+            <div class="metric-box highlight">
+              <div class="metric-label">F1-Score</div>
+              <div class="metric-value f1" id="f1Value">0.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Accuracy</div>
+              <div class="metric-value accuracy" id="accuracyValue">0.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Spezifität</div>
+              <div class="metric-value specificity" id="specificityValue">0.00</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Konfusionsmatrix (N = 200)</div>
+          </div>
+          <div class="confusion-matrix">
+            <div></div>
+            <div class="cm-header">Vorherg.: 0</div>
+            <div class="cm-header">Vorherg.: 1</div>
+
+            <div class="cm-row-label">Tats.: 0</div>
+            <div class="cm-cell cm-tn">
+              <div class="cm-cell-label">TN</div>
+              <div class="cm-cell-value" id="tnValue">0</div>
+            </div>
+            <div class="cm-cell cm-fp">
+              <div class="cm-cell-label">FP</div>
+              <div class="cm-cell-value" id="fpValue">0</div>
+            </div>
+
+            <div class="cm-row-label">Tats.: 1</div>
+            <div class="cm-cell cm-fn">
+              <div class="cm-cell-label">FN</div>
+              <div class="cm-cell-value" id="fnValue">0</div>
+            </div>
+            <div class="cm-cell cm-tp">
+              <div class="cm-cell-label">TP</div>
+              <div class="cm-cell-value" id="tpValue">0</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Schnellauswahl</div>
+          </div>
+          <div class="presets">
+            <button class="btn preset-btn" type="button" data-threshold="0.30">Hoher Recall</button>
+            <button class="btn preset-btn active" type="button" data-threshold="0.50">Balanced</button>
+            <button class="btn preset-btn" type="button" data-threshold="0.70">Hohe Precision</button>
+            <button class="btn preset-btn" type="button" data-optimize="f1">Max F1</button>
+          </div>
+        </section>
+
+        <section class="info-box">
+          <strong>💡 Tipp zur Klassen-Imbalance:</strong><br><br>
+          Senke den <strong>Positiv-Anteil</strong> auf <code>10 %</code> und beobachte die Metriken:
+          Die <strong>Accuracy</strong> und oft auch <strong>ROC-AUC</strong> bleiben hoch, während die
+          <strong>PR-AUC</strong> deutlich empfindlicher auf False Positives reagiert.<br><br>
+          <strong>Niedriges θ:</strong> mehr positive Vorhersagen → höherer Recall, mehr FP.<br>
+          <strong>Hohes θ:</strong> strengere Auswahl → höhere Precision, mehr FN.
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // =====================
+    // Configuration & State
+    // =====================
+    const STATE = {
+      numSamples: 200,
+      positiveRatio: 0.40,
+      separability: 0.60, // 0.20 .. 1.00
+      threshold: 0.50,
+      data: [],
+      prCurve: [],
+      rocCurve: [],
+      prAuc: 0,
+      rocAuc: 0,
+      isDragging: false
+    };
+
+    const DIST_PADDING = { top: 34, right: 24, bottom: 48, left: 52 };
+
+    // =====================
+    // Data Generation
+    // =====================
+    function gaussianRandom(mean, std) {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      const num = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      // Clamp strictly inside (0, 1) so threshold 0.00 predicts all positive and 1.00 predicts all negative
+      return Math.max(0.001, Math.min(0.999, num * std + mean));
+    }
+
+    function getDistributionParams() {
+      const sep = STATE.separability;
+      const offset = 0.05 + sep * 0.22; // 0.094 .. 0.27
+      const std = 0.23 - sep * 0.09;    // 0.212 .. 0.14
+      return {
+        posMean: 0.5 + offset,
+        negMean: 0.5 - offset,
+        std
+      };
+    }
+
+    function generateData() {
+      const { posMean, negMean, std } = getDistributionParams();
+      const numPositive = Math.max(1, Math.round(STATE.numSamples * STATE.positiveRatio));
+      const numNegative = STATE.numSamples - numPositive;
+      const points = [];
+
+      for (let i = 0; i < numPositive; i++) {
+        points.push({ probability: gaussianRandom(posMean, std), actual: 1 });
+      }
+      for (let i = 0; i < numNegative; i++) {
+        points.push({ probability: gaussianRandom(negMean, std), actual: 0 });
+      }
+
+      points.sort((a, b) => a.probability - b.probability);
+      STATE.data = points;
+      recomputeCurves();
+    }
+
+    // =====================
+    // Metrics & Curves
+    // =====================
+    function calculateMetrics(threshold) {
+      let tp = 0, fp = 0, tn = 0, fn = 0;
+
+      for (let i = 0; i < STATE.data.length; i++) {
+        const point = STATE.data[i];
+        const predicted = point.probability >= threshold ? 1 : 0;
+        if (point.actual === 1 && predicted === 1) tp++;
+        else if (point.actual === 0 && predicted === 1) fp++;
+        else if (point.actual === 0 && predicted === 0) tn++;
+        else fn++;
+      }
+
+      // Standard convention: when no positive prediction exists (tp + fp === 0), precision = 1
+      const precision = (tp + fp) > 0 ? tp / (tp + fp) : 1;
+      const recall = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+      const f1 = (precision + recall) > 0 ? (2 * precision * recall) / (precision + recall) : 0;
+      const accuracy = (tp + tn) / (tp + fp + tn + fn);
+      const specificity = (tn + fp) > 0 ? tn / (tn + fp) : 0;
+
+      return { tp, fp, tn, fn, precision, recall, f1, accuracy, specificity };
+    }
+
+    function trapezoidalAuc(points) {
+      let area = 0;
+      for (let i = 1; i < points.length; i++) {
+        const dx = points[i].x - points[i - 1].x;
+        const avgY = (points[i].y + points[i - 1].y) / 2;
+        area += dx * avgY;
+      }
+      return Math.max(0, Math.min(1, area));
+    }
+
+    function recomputeCurves() {
+      // Sweep threshold from 1.00 down to 0.00 so Recall (PR x-axis) and FPR (ROC x-axis) increase monotonically from 0 to 1
+      const thresholds = [1.0];
+      for (let i = STATE.data.length - 1; i >= 0; i--) {
+        const p = STATE.data[i].probability;
+        if (p < thresholds[thresholds.length - 1]) {
+          thresholds.push(p);
         }
+      }
+      thresholds.push(0.0);
 
-        function generateData() {
-            const data = [];
-            const numPositive = Math.floor(CONFIG.numSamples * CONFIG.positiveRatio);
-            const numNegative = CONFIG.numSamples - numPositive;
+      const prCurve = [];
+      const rocCurve = [];
 
-            for (let i = 0; i < numPositive; i++) {
-                data.push({
-                    probability: gaussianRandom(CONFIG.positiveMean, CONFIG.positiveStd),
-                    actual: 1
-                });
-            }
+      for (let i = 0; i < thresholds.length; i++) {
+        const t = thresholds[i];
+        const m = calculateMetrics(t);
+        prCurve.push({ x: m.recall, y: m.precision, threshold: t });
+        rocCurve.push({ x: 1 - m.specificity, y: m.recall, threshold: t });
+      }
 
-            for (let i = 0; i < numNegative; i++) {
-                data.push({
-                    probability: gaussianRandom(CONFIG.negativeMean, CONFIG.negativeStd),
-                    actual: 0
-                });
-            }
+      STATE.prCurve = prCurve;
+      STATE.rocCurve = rocCurve;
+      STATE.prAuc = trapezoidalAuc(prCurve);
+      STATE.rocAuc = trapezoidalAuc(rocCurve);
+    }
 
-            return data.sort((a, b) => a.probability - b.probability);
+    function findOptimalF1() {
+      let bestF1 = -1;
+      let bestThreshold = 0.5;
+      for (let t = 0; t <= 100; t++) {
+        const threshold = t / 100;
+        const m = calculateMetrics(threshold);
+        if (m.f1 > bestF1) {
+          bestF1 = m.f1;
+          bestThreshold = threshold;
         }
+      }
+      return bestThreshold;
+    }
 
-        const data = generateData();
+    // =====================
+    // Theme & Canvas Helpers
+    // =====================
+    function getThemeColors() {
+      const css = getComputedStyle(document.documentElement);
+      const get = (name) => css.getPropertyValue(name).trim();
+      return {
+        bg: get('--canvas-bg'),
+        grid: get('--canvas-grid'),
+        axis: get('--canvas-axis'),
+        diag: get('--canvas-diag'),
+        posBar: get('--canvas-pos-bar'),
+        negBar: get('--canvas-neg-bar'),
+        posShade: get('--canvas-pos-shade'),
+        negShade: get('--canvas-neg-shade'),
+        posText: get('--canvas-pos-text'),
+        negText: get('--canvas-neg-text'),
+        thresh: get('--canvas-thresh'),
+        pr: get('--canvas-pr'),
+        roc: get('--canvas-roc'),
+        pointStroke: get('--canvas-point-stroke')
+      };
+    }
 
-        // =====================
-        // Metrics Calculation
-        // =====================
-        function calculateMetrics(threshold) {
-            let tp = 0, fp = 0, tn = 0, fn = 0;
+    const mainCanvas = document.getElementById('distributionCanvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const prCanvas = document.getElementById('prCurveCanvas');
+    const prCtx = prCanvas.getContext('2d');
+    const rocCanvas = document.getElementById('rocCurveCanvas');
+    const rocCtx = rocCanvas.getContext('2d');
 
-            data.forEach(point => {
-                const predicted = point.probability >= threshold ? 1 : 0;
-                if (point.actual === 1 && predicted === 1) tp++;
-                else if (point.actual === 0 && predicted === 1) fp++;
-                else if (point.actual === 0 && predicted === 0) tn++;
-                else if (point.actual === 1 && predicted === 0) fn++;
-            });
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(100, rect.width);
+      const height = Math.max(100, rect.height);
+      const targetW = Math.round(width * dpr);
+      const targetH = Math.round(height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { width, height };
+    }
 
-            const precision = tp + fp > 0 ? tp / (tp + fp) : 0;
-            const recall = tp + fn > 0 ? tp / (tp + fn) : 0;
-            const f1 = precision + recall > 0 ? 2 * (precision * recall) / (precision + recall) : 0;
-            const accuracy = (tp + tn) / (tp + fp + tn + fn);
-            const specificity = tn + fp > 0 ? tn / (tn + fp) : 0;
+    // =====================
+    // Drawing Functions
+    // =====================
+    function drawDistribution(threshold) {
+      const { width, height } = setupCanvas(mainCanvas);
+      const c = getThemeColors();
+      const pad = DIST_PADDING;
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
 
-            return { tp, fp, tn, fn, precision, recall, f1, accuracy, specificity };
-        }
+      mainCtx.clearRect(0, 0, width, height);
 
-        // Calculate curves data
-        function calculateCurves() {
-            const prCurve = [];
-            const rocCurve = [];
+      // Compute histograms
+      const bins = 28;
+      const binWidth = plotW / bins;
+      const posBins = new Array(bins).fill(0);
+      const negBins = new Array(bins).fill(0);
 
-            for (let t = 0; t <= 100; t++) {
-                const threshold = t / 100;
-                const metrics = calculateMetrics(threshold);
-                prCurve.push({ x: metrics.recall, y: metrics.precision, threshold });
-                rocCurve.push({ x: 1 - metrics.specificity, y: metrics.recall, threshold });
-            }
+      for (let i = 0; i < STATE.data.length; i++) {
+        const pt = STATE.data[i];
+        const idx = Math.min(Math.floor(pt.probability * bins), bins - 1);
+        if (pt.actual === 1) posBins[idx]++;
+        else negBins[idx]++;
+      }
 
-            return { prCurve, rocCurve };
-        }
+      const rawMax = Math.max(1, ...posBins, ...negBins);
+      const yStep = Math.max(1, Math.ceil(rawMax / 4));
+      const yMax = yStep * 4;
 
-        const curves = calculateCurves();
+      // Grid: horizontal + Y-axis ticks
+      mainCtx.strokeStyle = c.grid;
+      mainCtx.lineWidth = 1;
+      mainCtx.fillStyle = c.axis;
+      mainCtx.font = '500 11px ui-monospace, monospace';
+      mainCtx.textAlign = 'right';
+      mainCtx.textBaseline = 'middle';
 
-        // Find optimal F1 threshold
-        function findOptimalF1() {
-            let bestF1 = 0;
-            let bestThreshold = 0.5;
+      for (let i = 0; i <= 4; i++) {
+        const val = i * yStep;
+        const y = pad.top + plotH - (val / yMax) * plotH;
+        mainCtx.beginPath();
+        mainCtx.moveTo(pad.left, y);
+        mainCtx.lineTo(width - pad.right, y);
+        mainCtx.stroke();
+        mainCtx.fillText(String(val), pad.left - 8, y);
+      }
 
-            for (let t = 0; t <= 100; t++) {
-                const threshold = t / 100;
-                const metrics = calculateMetrics(threshold);
-                if (metrics.f1 > bestF1) {
-                    bestF1 = metrics.f1;
-                    bestThreshold = threshold;
-                }
-            }
+      // Grid: vertical
+      for (let i = 0; i <= 10; i++) {
+        const x = pad.left + (plotW / 10) * i;
+        mainCtx.beginPath();
+        mainCtx.moveTo(x, pad.top);
+        mainCtx.lineTo(x, pad.top + plotH);
+        mainCtx.stroke();
+      }
 
-            return bestThreshold;
-        }
+      const threshX = pad.left + threshold * plotW;
 
-        // =====================
-        // Canvas Drawing
-        // =====================
-        const mainCanvas = document.getElementById('distributionCanvas');
-        const mainCtx = mainCanvas.getContext('2d');
-        const prCanvas = document.getElementById('prCurveCanvas');
-        const prCtx = prCanvas.getContext('2d');
-        const rocCanvas = document.getElementById('rocCurveCanvas');
-        const rocCtx = rocCanvas.getContext('2d');
+      // Region shading
+      mainCtx.fillStyle = c.negShade;
+      mainCtx.fillRect(pad.left, pad.top, Math.max(0, threshX - pad.left), plotH);
+      mainCtx.fillStyle = c.posShade;
+      mainCtx.fillRect(threshX, pad.top, Math.max(0, pad.left + plotW - threshX), plotH);
 
-        function setupCanvas(canvas) {
-            const dpr = window.devicePixelRatio || 1;
-            const rect = canvas.getBoundingClientRect();
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            return { width: rect.width, height: rect.height };
-        }
+      // Draw negative histogram
+      mainCtx.fillStyle = c.negBar;
+      for (let i = 0; i < bins; i++) {
+        if (negBins[i] === 0) continue;
+        const h = (negBins[i] / yMax) * plotH;
+        const x = pad.left + i * binWidth;
+        const y = pad.top + plotH - h;
+        mainCtx.fillRect(x + 1, y, Math.max(1, binWidth - 2), h);
+      }
 
-        function drawDistribution(threshold) {
-            const { width, height } = setupCanvas(mainCanvas);
-            const padding = { top: 30, right: 30, bottom: 50, left: 50 };
-            const plotWidth = width - padding.left - padding.right;
-            const plotHeight = height - padding.top - padding.bottom;
+      // Draw positive histogram
+      mainCtx.fillStyle = c.posBar;
+      for (let i = 0; i < bins; i++) {
+        if (posBins[i] === 0) continue;
+        const h = (posBins[i] / yMax) * plotH;
+        const x = pad.left + i * binWidth;
+        const y = pad.top + plotH - h;
+        mainCtx.fillRect(x + 1, y, Math.max(1, binWidth - 2), h);
+      }
 
-            mainCtx.clearRect(0, 0, width, height);
+      // Region labels (clamped / hidden when region is too narrow)
+      mainCtx.font = '700 11px system-ui, sans-serif';
+      mainCtx.textAlign = 'center';
+      mainCtx.textBaseline = 'top';
 
-            // Draw grid
-            mainCtx.strokeStyle = 'rgba(255,255,255,0.05)';
-            mainCtx.lineWidth = 1;
+      const leftW = threshX - pad.left;
+      const rightW = pad.left + plotW - threshX;
 
-            for (let i = 0; i <= 10; i++) {
-                const x = padding.left + (plotWidth / 10) * i;
-                mainCtx.beginPath();
-                mainCtx.moveTo(x, padding.top);
-                mainCtx.lineTo(x, height - padding.bottom);
-                mainCtx.stroke();
-            }
+      if (leftW >= 120) {
+        mainCtx.fillStyle = c.negText;
+        mainCtx.fillText('Vorhersage: NEGATIV', pad.left + leftW / 2, pad.top + 8);
+      } else if (leftW >= 44) {
+        mainCtx.fillStyle = c.negText;
+        mainCtx.fillText('NEG', pad.left + leftW / 2, pad.top + 8);
+      }
 
-            // Draw threshold line
-            const threshX = padding.left + threshold * plotWidth;
-            
-            // Threshold area shading
-            mainCtx.fillStyle = 'rgba(249, 115, 22, 0.08)';
-            mainCtx.fillRect(padding.left, padding.top, threshX - padding.left, plotHeight);
-            mainCtx.fillStyle = 'rgba(34, 197, 94, 0.08)';
-            mainCtx.fillRect(threshX, padding.top, plotWidth - (threshX - padding.left), plotHeight);
+      if (rightW >= 120) {
+        mainCtx.fillStyle = c.posText;
+        mainCtx.fillText('Vorhersage: POSITIV', threshX + rightW / 2, pad.top + 8);
+      } else if (rightW >= 44) {
+        mainCtx.fillStyle = c.posText;
+        mainCtx.fillText('POS', threshX + rightW / 2, pad.top + 8);
+      }
 
-            // Draw histograms
-            const bins = 30;
-            const binWidth = plotWidth / bins;
-            const positiveBins = new Array(bins).fill(0);
-            const negativeBins = new Array(bins).fill(0);
+      // Threshold vertical dashed line
+      mainCtx.strokeStyle = c.thresh;
+      mainCtx.lineWidth = 3;
+      mainCtx.setLineDash([7, 4]);
+      mainCtx.beginPath();
+      mainCtx.moveTo(threshX, pad.top);
+      mainCtx.lineTo(threshX, pad.top + plotH);
+      mainCtx.stroke();
+      mainCtx.setLineDash([]);
 
-            data.forEach(point => {
-                const binIndex = Math.min(Math.floor(point.probability * bins), bins - 1);
-                if (point.actual === 1) positiveBins[binIndex]++;
-                else negativeBins[binIndex]++;
-            });
+      // Drag handle circle at top of line
+      mainCtx.fillStyle = c.thresh;
+      mainCtx.beginPath();
+      mainCtx.arc(threshX, pad.top + 2, 5.5, 0, Math.PI * 2);
+      mainCtx.fill();
 
-            const maxBinHeight = Math.max(...positiveBins, ...negativeBins);
+      // Clamped θ label so it never clips at left/right edge
+      const thetaText = `θ = ${threshold.toFixed(2)}`;
+      mainCtx.font = '700 13px ui-monospace, monospace';
+      const halfTextW = mainCtx.measureText(thetaText).width / 2 + 4;
+      const clampedLabelX = Math.max(
+        pad.left + halfTextW,
+        Math.min(width - pad.right - halfTextW, threshX)
+      );
+      mainCtx.fillStyle = c.thresh;
+      mainCtx.textAlign = 'center';
+      mainCtx.textBaseline = 'bottom';
+      mainCtx.fillText(thetaText, clampedLabelX, pad.top - 8);
 
-            // Draw negative class histogram
-            negativeBins.forEach((count, i) => {
-                const barHeight = (count / maxBinHeight) * (plotHeight * 0.8);
-                const x = padding.left + i * binWidth;
-                const y = height - padding.bottom - barHeight;
+      // X-axis ticks & label
+      mainCtx.fillStyle = c.axis;
+      mainCtx.font = '500 11px ui-monospace, monospace';
+      mainCtx.textAlign = 'center';
+      mainCtx.textBaseline = 'top';
+      for (let i = 0; i <= 10; i++) {
+        const x = pad.left + (plotW / 10) * i;
+        mainCtx.fillText((i / 10).toFixed(1), x, pad.top + plotH + 8);
+      }
 
-                mainCtx.fillStyle = 'rgba(245, 158, 11, 0.6)';
-                mainCtx.fillRect(x + 1, y, binWidth - 2, barHeight);
-            });
+      mainCtx.font = '600 12px system-ui, sans-serif';
+      mainCtx.fillText('Vorhergesagte Wahrscheinlichkeit P(y = 1 | x)', pad.left + plotW / 2, height - 16);
 
-            // Draw positive class histogram
-            positiveBins.forEach((count, i) => {
-                const barHeight = (count / maxBinHeight) * (plotHeight * 0.8);
-                const x = padding.left + i * binWidth;
-                const y = height - padding.bottom - barHeight;
+      // Y-axis label
+      mainCtx.save();
+      mainCtx.translate(15, pad.top + plotH / 2);
+      mainCtx.rotate(-Math.PI / 2);
+      mainCtx.textAlign = 'center';
+      mainCtx.textBaseline = 'middle';
+      mainCtx.fillText('Anzahl Proben', 0, 0);
+      mainCtx.restore();
+    }
 
-                mainCtx.fillStyle = 'rgba(16, 185, 129, 0.6)';
-                mainCtx.fillRect(x + 1, y, binWidth - 2, barHeight);
-            });
+    function drawPRCurve(threshold) {
+      const { width, height } = setupCanvas(prCanvas);
+      const c = getThemeColors();
+      const pad = { top: 18, right: 18, bottom: 40, left: 46 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
 
-            // Draw threshold line
-            mainCtx.strokeStyle = '#ec4899';
-            mainCtx.lineWidth = 3;
-            mainCtx.setLineDash([8, 4]);
-            mainCtx.beginPath();
-            mainCtx.moveTo(threshX, padding.top);
-            mainCtx.lineTo(threshX, height - padding.bottom);
-            mainCtx.stroke();
-            mainCtx.setLineDash([]);
+      prCtx.clearRect(0, 0, width, height);
 
-            // Threshold label
-            mainCtx.fillStyle = '#ec4899';
-            mainCtx.font = '600 14px "JetBrains Mono", monospace';
-            mainCtx.textAlign = 'center';
-            mainCtx.fillText(`θ = ${threshold.toFixed(2)}`, threshX, padding.top - 10);
+      // Grid
+      prCtx.strokeStyle = c.grid;
+      prCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH / 4) * i;
+        prCtx.beginPath();
+        prCtx.moveTo(pad.left, y);
+        prCtx.lineTo(width - pad.right, y);
+        prCtx.stroke();
 
-            // X-axis
-            mainCtx.fillStyle = '#7a8ba8';
-            mainCtx.font = '400 12px "Source Sans 3", sans-serif';
-            mainCtx.textAlign = 'center';
+        const x = pad.left + (plotW / 4) * i;
+        prCtx.beginPath();
+        prCtx.moveTo(x, pad.top);
+        prCtx.lineTo(x, pad.top + plotH);
+        prCtx.stroke();
+      }
 
-            for (let i = 0; i <= 10; i++) {
-                const x = padding.left + (plotWidth / 10) * i;
-                const label = (i / 10).toFixed(1);
-                mainCtx.fillText(label, x, height - padding.bottom + 20);
-            }
+      // Baseline (prevalence = positiveRatio)
+      const baseY = pad.top + (1 - STATE.positiveRatio) * plotH;
+      prCtx.strokeStyle = c.diag;
+      prCtx.setLineDash([4, 4]);
+      prCtx.beginPath();
+      prCtx.moveTo(pad.left, baseY);
+      prCtx.lineTo(width - pad.right, baseY);
+      prCtx.stroke();
+      prCtx.setLineDash([]);
 
-            mainCtx.fillText('Vorhergesagte Wahrscheinlichkeit P(y=1|x)', width / 2, height - 10);
+      // Filled area under curve
+      prCtx.fillStyle = c.pr + '22';
+      prCtx.beginPath();
+      prCtx.moveTo(pad.left, pad.top + plotH);
+      for (let i = 0; i < STATE.prCurve.length; i++) {
+        const pt = STATE.prCurve[i];
+        const x = pad.left + pt.x * plotW;
+        const y = pad.top + (1 - pt.y) * plotH;
+        prCtx.lineTo(x, y);
+      }
+      prCtx.lineTo(pad.left + plotW, pad.top + plotH);
+      prCtx.closePath();
+      prCtx.fill();
 
-            // Y-axis label
-            mainCtx.save();
-            mainCtx.translate(15, height / 2);
-            mainCtx.rotate(-Math.PI / 2);
-            mainCtx.fillText('Anzahl Proben', 0, 0);
-            mainCtx.restore();
+      // Curve line
+      prCtx.strokeStyle = c.pr;
+      prCtx.lineWidth = 2.5;
+      prCtx.beginPath();
+      for (let i = 0; i < STATE.prCurve.length; i++) {
+        const pt = STATE.prCurve[i];
+        const x = pad.left + pt.x * plotW;
+        const y = pad.top + (1 - pt.y) * plotH;
+        if (i === 0) prCtx.moveTo(x, y);
+        else prCtx.lineTo(x, y);
+      }
+      prCtx.stroke();
 
-            // Labels for regions
-            mainCtx.font = '600 11px "Source Sans 3", sans-serif';
-            mainCtx.fillStyle = 'rgba(249, 115, 22, 0.7)';
-            mainCtx.textAlign = 'center';
-            mainCtx.fillText('Vorhersage: NEGATIV', (padding.left + threshX) / 2, padding.top + 20);
-            
-            mainCtx.fillStyle = 'rgba(16, 185, 129, 0.7)';
-            mainCtx.fillText('Vorhersage: POSITIV', (threshX + width - padding.right) / 2, padding.top + 20);
-        }
+      // Current threshold point
+      const m = calculateMetrics(threshold);
+      const px = pad.left + m.recall * plotW;
+      const py = pad.top + (1 - m.precision) * plotH;
+      prCtx.fillStyle = c.thresh;
+      prCtx.strokeStyle = c.pointStroke;
+      prCtx.lineWidth = 2;
+      prCtx.beginPath();
+      prCtx.arc(px, py, 6, 0, Math.PI * 2);
+      prCtx.fill();
+      prCtx.stroke();
 
-        function drawPRCurve(threshold) {
-            const { width, height } = setupCanvas(prCanvas);
-            const padding = { top: 20, right: 20, bottom: 40, left: 45 };
-            const plotWidth = width - padding.left - padding.right;
-            const plotHeight = height - padding.top - padding.bottom;
+      // Axes & Ticks
+      prCtx.fillStyle = c.axis;
+      prCtx.font = '500 10px ui-monospace, monospace';
+      prCtx.textAlign = 'center';
+      prCtx.textBaseline = 'top';
+      ['0.0', '0.5', '1.0'].forEach((label, i) => {
+        prCtx.fillText(label, pad.left + (plotW / 2) * i, pad.top + plotH + 6);
+      });
+      prCtx.textAlign = 'right';
+      prCtx.textBaseline = 'middle';
+      ['0.0', '0.5', '1.0'].forEach((label, i) => {
+        prCtx.fillText(label, pad.left - 6, pad.top + plotH - (plotH / 2) * i);
+      });
 
-            prCtx.clearRect(0, 0, width, height);
+      prCtx.font = '600 11px system-ui, sans-serif';
+      prCtx.textAlign = 'center';
+      prCtx.textBaseline = 'bottom';
+      prCtx.fillText('Recall', pad.left + plotW / 2, height - 4);
 
-            // Grid
-            prCtx.strokeStyle = 'rgba(255,255,255,0.05)';
-            prCtx.lineWidth = 1;
-            for (let i = 0; i <= 4; i++) {
-                const y = padding.top + (plotHeight / 4) * i;
-                prCtx.beginPath();
-                prCtx.moveTo(padding.left, y);
-                prCtx.lineTo(width - padding.right, y);
-                prCtx.stroke();
-            }
+      prCtx.save();
+      prCtx.translate(13, pad.top + plotH / 2);
+      prCtx.rotate(-Math.PI / 2);
+      prCtx.textBaseline = 'middle';
+      prCtx.fillText('Precision', 0, 0);
+      prCtx.restore();
+    }
 
-            // Draw curve
-            prCtx.strokeStyle = '#3b82f6';
-            prCtx.lineWidth = 2;
-            prCtx.beginPath();
-            curves.prCurve.forEach((point, i) => {
-                const x = padding.left + point.x * plotWidth;
-                const y = padding.top + (1 - point.y) * plotHeight;
-                if (i === 0) prCtx.moveTo(x, y);
-                else prCtx.lineTo(x, y);
-            });
-            prCtx.stroke();
+    function drawROCCurve(threshold) {
+      const { width, height } = setupCanvas(rocCanvas);
+      const c = getThemeColors();
+      const pad = { top: 18, right: 18, bottom: 40, left: 46 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
 
-            // Current point
-            const metrics = calculateMetrics(threshold);
-            const pointX = padding.left + metrics.recall * plotWidth;
-            const pointY = padding.top + (1 - metrics.precision) * plotHeight;
+      rocCtx.clearRect(0, 0, width, height);
 
-            prCtx.fillStyle = '#ec4899';
-            prCtx.beginPath();
-            prCtx.arc(pointX, pointY, 6, 0, Math.PI * 2);
-            prCtx.fill();
+      // Grid
+      rocCtx.strokeStyle = c.grid;
+      rocCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH / 4) * i;
+        rocCtx.beginPath();
+        rocCtx.moveTo(pad.left, y);
+        rocCtx.lineTo(width - pad.right, y);
+        rocCtx.stroke();
 
-            // Axes labels
-            prCtx.fillStyle = '#7a8ba8';
-            prCtx.font = '400 10px "Source Sans 3", sans-serif';
-            prCtx.textAlign = 'center';
-            prCtx.fillText('Recall', width / 2, height - 8);
+        const x = pad.left + (plotW / 4) * i;
+        rocCtx.beginPath();
+        rocCtx.moveTo(x, pad.top);
+        rocCtx.lineTo(x, pad.top + plotH);
+        rocCtx.stroke();
+      }
 
-            prCtx.save();
-            prCtx.translate(12, height / 2);
-            prCtx.rotate(-Math.PI / 2);
-            prCtx.fillText('Precision', 0, 0);
-            prCtx.restore();
+      // Diagonal random classifier line
+      rocCtx.strokeStyle = c.diag;
+      rocCtx.setLineDash([4, 4]);
+      rocCtx.beginPath();
+      rocCtx.moveTo(pad.left, pad.top + plotH);
+      rocCtx.lineTo(width - pad.right, pad.top);
+      rocCtx.stroke();
+      rocCtx.setLineDash([]);
 
-            // Tick labels
-            prCtx.font = '400 9px "JetBrains Mono", monospace';
-            prCtx.textAlign = 'center';
-            ['0', '0.5', '1'].forEach((label, i) => {
-                prCtx.fillText(label, padding.left + (plotWidth / 2) * i, height - padding.bottom + 15);
-            });
-            prCtx.textAlign = 'right';
-            ['0', '0.5', '1'].forEach((label, i) => {
-                prCtx.fillText(label, padding.left - 5, padding.top + plotHeight - (plotHeight / 2) * i + 4);
-            });
-        }
+      // Filled area under ROC curve
+      rocCtx.fillStyle = c.roc + '22';
+      rocCtx.beginPath();
+      rocCtx.moveTo(pad.left, pad.top + plotH);
+      for (let i = 0; i < STATE.rocCurve.length; i++) {
+        const pt = STATE.rocCurve[i];
+        const x = pad.left + pt.x * plotW;
+        const y = pad.top + (1 - pt.y) * plotH;
+        rocCtx.lineTo(x, y);
+      }
+      rocCtx.lineTo(pad.left + plotW, pad.top + plotH);
+      rocCtx.closePath();
+      rocCtx.fill();
 
-        function drawROCCurve(threshold) {
-            const { width, height } = setupCanvas(rocCanvas);
-            const padding = { top: 20, right: 20, bottom: 40, left: 45 };
-            const plotWidth = width - padding.left - padding.right;
-            const plotHeight = height - padding.top - padding.bottom;
+      // Curve line
+      rocCtx.strokeStyle = c.roc;
+      rocCtx.lineWidth = 2.5;
+      rocCtx.beginPath();
+      for (let i = 0; i < STATE.rocCurve.length; i++) {
+        const pt = STATE.rocCurve[i];
+        const x = pad.left + pt.x * plotW;
+        const y = pad.top + (1 - pt.y) * plotH;
+        if (i === 0) rocCtx.moveTo(x, y);
+        else rocCtx.lineTo(x, y);
+      }
+      rocCtx.stroke();
 
-            rocCtx.clearRect(0, 0, width, height);
+      // Current threshold point
+      const m = calculateMetrics(threshold);
+      const fpr = 1 - m.specificity;
+      const px = pad.left + fpr * plotW;
+      const py = pad.top + (1 - m.recall) * plotH;
+      rocCtx.fillStyle = c.thresh;
+      rocCtx.strokeStyle = c.pointStroke;
+      rocCtx.lineWidth = 2;
+      rocCtx.beginPath();
+      rocCtx.arc(px, py, 6, 0, Math.PI * 2);
+      rocCtx.fill();
+      rocCtx.stroke();
 
-            // Grid
-            rocCtx.strokeStyle = 'rgba(255,255,255,0.05)';
-            rocCtx.lineWidth = 1;
-            for (let i = 0; i <= 4; i++) {
-                const y = padding.top + (plotHeight / 4) * i;
-                rocCtx.beginPath();
-                rocCtx.moveTo(padding.left, y);
-                rocCtx.lineTo(width - padding.right, y);
-                rocCtx.stroke();
-            }
+      // Axes & Ticks
+      rocCtx.fillStyle = c.axis;
+      rocCtx.font = '500 10px ui-monospace, monospace';
+      rocCtx.textAlign = 'center';
+      rocCtx.textBaseline = 'top';
+      ['0.0', '0.5', '1.0'].forEach((label, i) => {
+        rocCtx.fillText(label, pad.left + (plotW / 2) * i, pad.top + plotH + 6);
+      });
+      rocCtx.textAlign = 'right';
+      rocCtx.textBaseline = 'middle';
+      ['0.0', '0.5', '1.0'].forEach((label, i) => {
+        rocCtx.fillText(label, pad.left - 6, pad.top + plotH - (plotH / 2) * i);
+      });
 
-            // Diagonal line (random classifier)
-            rocCtx.strokeStyle = 'rgba(255,255,255,0.2)';
-            rocCtx.setLineDash([4, 4]);
-            rocCtx.beginPath();
-            rocCtx.moveTo(padding.left, height - padding.bottom);
-            rocCtx.lineTo(width - padding.right, padding.top);
-            rocCtx.stroke();
-            rocCtx.setLineDash([]);
+      rocCtx.font = '600 11px system-ui, sans-serif';
+      rocCtx.textAlign = 'center';
+      rocCtx.textBaseline = 'bottom';
+      rocCtx.fillText('False Positive Rate (FPR)', pad.left + plotW / 2, height - 4);
 
-            // Draw curve
-            rocCtx.strokeStyle = '#10b981';
-            rocCtx.lineWidth = 2;
-            rocCtx.beginPath();
-            curves.rocCurve.forEach((point, i) => {
-                const x = padding.left + point.x * plotWidth;
-                const y = padding.top + (1 - point.y) * plotHeight;
-                if (i === 0) rocCtx.moveTo(x, y);
-                else rocCtx.lineTo(x, y);
-            });
-            rocCtx.stroke();
+      rocCtx.save();
+      rocCtx.translate(13, pad.top + plotH / 2);
+      rocCtx.rotate(-Math.PI / 2);
+      rocCtx.textBaseline = 'middle';
+      rocCtx.fillText('True Positive Rate (TPR)', 0, 0);
+      rocCtx.restore();
+    }
 
-            // Current point
-            const metrics = calculateMetrics(threshold);
-            const fpr = 1 - metrics.specificity;
-            const pointX = padding.left + fpr * plotWidth;
-            const pointY = padding.top + (1 - metrics.recall) * plotHeight;
+    // =====================
+    // UI Updates
+    // =====================
+    function updateUI(threshold) {
+      STATE.threshold = Math.max(0, Math.min(1, threshold));
+      const t = STATE.threshold;
+      const m = calculateMetrics(t);
 
-            rocCtx.fillStyle = '#ec4899';
-            rocCtx.beginPath();
-            rocCtx.arc(pointX, pointY, 6, 0, Math.PI * 2);
-            rocCtx.fill();
+      document.getElementById('thresholdDisplay').textContent = t.toFixed(2);
+      document.getElementById('thresholdSlider').value = Math.round(t * 100);
 
-            // Axes labels
-            rocCtx.fillStyle = '#7a8ba8';
-            rocCtx.font = '400 10px "Source Sans 3", sans-serif';
-            rocCtx.textAlign = 'center';
-            rocCtx.fillText('False Positive Rate', width / 2, height - 8);
+      document.getElementById('precisionValue').textContent = m.precision.toFixed(2);
+      document.getElementById('recallValue').textContent = m.recall.toFixed(2);
+      document.getElementById('f1Value').textContent = m.f1.toFixed(2);
+      document.getElementById('accuracyValue').textContent = m.accuracy.toFixed(2);
+      document.getElementById('specificityValue').textContent = m.specificity.toFixed(2);
 
-            rocCtx.save();
-            rocCtx.translate(12, height / 2);
-            rocCtx.rotate(-Math.PI / 2);
-            rocCtx.fillText('True Positive Rate', 0, 0);
-            rocCtx.restore();
+      document.getElementById('tpValue').textContent = m.tp;
+      document.getElementById('fpValue').textContent = m.fp;
+      document.getElementById('tnValue').textContent = m.tn;
+      document.getElementById('fnValue').textContent = m.fn;
 
-            // Tick labels
-            rocCtx.font = '400 9px "JetBrains Mono", monospace';
-            rocCtx.textAlign = 'center';
-            ['0', '0.5', '1'].forEach((label, i) => {
-                rocCtx.fillText(label, padding.left + (plotWidth / 2) * i, height - padding.bottom + 15);
-            });
-            rocCtx.textAlign = 'right';
-            ['0', '0.5', '1'].forEach((label, i) => {
-                rocCtx.fillText(label, padding.left - 5, padding.top + plotHeight - (plotHeight / 2) * i + 4);
-            });
-        }
+      document.getElementById('prAucBadge').textContent = `PR-AUC: ${STATE.prAuc.toFixed(3)}`;
+      document.getElementById('rocAucBadge').textContent = `ROC-AUC: ${STATE.rocAuc.toFixed(3)}`;
 
-        // =====================
-        // UI Updates
-        // =====================
-        function updateUI(threshold) {
-            const metrics = calculateMetrics(threshold);
+      drawDistribution(t);
+      drawPRCurve(t);
+      drawROCCurve(t);
+    }
 
-            // Update display values with animation
-            document.getElementById('thresholdDisplay').textContent = threshold.toFixed(2);
-            
-            const elements = [
-                { id: 'precisionValue', value: metrics.precision },
-                { id: 'recallValue', value: metrics.recall },
-                { id: 'f1Value', value: metrics.f1 },
-                { id: 'accuracyValue', value: metrics.accuracy },
-                { id: 'specificityValue', value: metrics.specificity },
-            ];
+    function clearPresetHighlight() {
+      document.querySelectorAll('.preset-btn').forEach((btn) => btn.classList.remove('active'));
+    }
 
-            elements.forEach(({ id, value }) => {
-                const el = document.getElementById(id);
-                el.textContent = value.toFixed(2);
-                el.classList.add('updating');
-                setTimeout(() => el.classList.remove('updating'), 300);
-            });
+    function formatSeparabilityLabel(pct) {
+      if (pct <= 35) return `Gering (${pct} %)`;
+      if (pct <= 70) return `Mittel (${pct} %)`;
+      return `Hoch (${pct} %)`;
+    }
 
-            // Update confusion matrix
-            document.getElementById('tpValue').textContent = metrics.tp;
-            document.getElementById('fpValue').textContent = metrics.fp;
-            document.getElementById('tnValue').textContent = metrics.tn;
-            document.getElementById('fnValue').textContent = metrics.fn;
+    // =====================
+    // Direct Canvas Dragging
+    // =====================
+    function thresholdFromPointerEvent(e) {
+      const rect = mainCanvas.getBoundingClientRect();
+      const plotW = rect.width - DIST_PADDING.left - DIST_PADDING.right;
+      const relX = (e.clientX - rect.left - DIST_PADDING.left) / plotW;
+      const clamped = Math.max(0, Math.min(1, relX));
+      return Math.round(clamped * 100) / 100;
+    }
 
-            // Update all visualizations
-            drawDistribution(threshold);
-            drawPRCurve(threshold);
-            drawROCCurve(threshold);
-        }
+    mainCanvas.addEventListener('pointerdown', (e) => {
+      STATE.isDragging = true;
+      mainCanvas.setPointerCapture(e.pointerId);
+      clearPresetHighlight();
+      updateUI(thresholdFromPointerEvent(e));
+    });
 
-        // =====================
-        // Event Listeners
-        // =====================
-        const slider = document.getElementById('thresholdSlider');
-        slider.addEventListener('input', (e) => {
-            const threshold = e.target.value / 100;
-            updateUI(threshold);
-            
-            // Update preset buttons
-            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
-        });
+    mainCanvas.addEventListener('pointermove', (e) => {
+      if (!STATE.isDragging) return;
+      updateUI(thresholdFromPointerEvent(e));
+    });
 
-        // Preset buttons
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+    function endDrag(e) {
+      if (!STATE.isDragging) return;
+      STATE.isDragging = false;
+      try { mainCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
 
-                let threshold;
-                if (btn.dataset.optimize === 'f1') {
-                    threshold = findOptimalF1();
-                } else {
-                    threshold = parseFloat(btn.dataset.threshold);
-                }
+    mainCanvas.addEventListener('pointerup', endDrag);
+    mainCanvas.addEventListener('pointercancel', endDrag);
 
-                slider.value = threshold * 100;
-                updateUI(threshold);
-            });
-        });
+    // =====================
+    // Controls & Events
+    // =====================
+    document.getElementById('thresholdSlider').addEventListener('input', (e) => {
+      clearPresetHighlight();
+      updateUI(parseInt(e.target.value, 10) / 100);
+    });
 
-        // Handle resize
-        window.addEventListener('resize', () => {
-            const threshold = slider.value / 100;
-            updateUI(threshold);
-        });
+    document.getElementById('posRatioSlider').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      STATE.positiveRatio = pct / 100;
+      document.getElementById('posRatioDisplay').textContent = `${pct} %`;
+      generateData();
+      updateUI(STATE.threshold);
+    });
 
-        // Initial render
-        updateUI(0.5);
-    </script>
+    document.getElementById('sepSlider').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      STATE.separability = pct / 100;
+      document.getElementById('sepDisplay').textContent = formatSeparabilityLabel(pct);
+      generateData();
+      updateUI(STATE.threshold);
+    });
+
+    document.getElementById('newDataBtn').addEventListener('click', () => {
+      generateData();
+      updateUI(STATE.threshold);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearPresetHighlight();
+        btn.classList.add('active');
+        const threshold = btn.dataset.optimize === 'f1'
+          ? findOptimalF1()
+          : parseFloat(btn.dataset.threshold);
+        updateUI(threshold);
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      updateUI(STATE.threshold);
+    });
+
+    // =====================
+    // Theme Switch
+    // =====================
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('threshold_theme', theme); } catch (_) {}
+      if (STATE.data.length > 0) {
+        drawDistribution(STATE.threshold);
+        drawPRCurve(STATE.threshold);
+        drawROCCurve(STATE.threshold);
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    // =====================
+    // Init
+    // =====================
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('threshold_theme') || 'light'; } catch (_) {}
+      generateData();
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      updateUI(0.50);
+    })();
+  </script>
 </body>
 </html>

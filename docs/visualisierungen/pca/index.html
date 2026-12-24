@@ -1,1090 +1,1085 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCA Interaktiv - Principal Component Analysis</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #0a0e17;
-            --bg-card: #131a2b;
-            --accent-primary: #00d4aa;
-            --accent-secondary: #ff6b9d;
-            --accent-tertiary: #7c5cff;
-            --text-primary: #e8ecf4;
-            --text-muted: #6b7a99;
-            --grid-color: rgba(0, 212, 170, 0.08);
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCA Interaktiv – Hauptkomponentenanalyse</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.18);
+      --canvas-bg: #070b14;
+      --canvas-grid: rgba(148, 163, 184, 0.08);
+      --canvas-axis: rgba(148, 163, 184, 0.32);
+      --canvas-label: #94a3b8;
+      --point-fill: #818cf8;
+      --point-glow: rgba(129, 140, 248, 0.35);
+      --point-ring: #f8fafc;
+      --pc1-color: #10b981;
+      --pc1-glow: rgba(16, 185, 129, 0.28);
+      --pc2-color: #f43f5e;
+      --pc2-glow: rgba(244, 63, 94, 0.28);
+      --proj-line: rgba(16, 185, 129, 0.38);
+      --proj-dot: #34d399;
+      --mean-color: #f59e0b;
+      --mean-glow: rgba(245, 158, 11, 0.35);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --canvas-bg: #fcfdff;
+      --canvas-grid: rgba(15, 23, 42, 0.06);
+      --canvas-axis: rgba(15, 23, 42, 0.28);
+      --canvas-label: #475569;
+      --point-fill: #4f46e5;
+      --point-glow: rgba(79, 70, 229, 0.22);
+      --point-ring: #0f172a;
+      --pc1-color: #059669;
+      --pc1-glow: rgba(5, 150, 105, 0.22);
+      --pc2-color: #e11d48;
+      --pc2-glow: rgba(225, 29, 72, 0.2);
+      --proj-line: rgba(5, 150, 105, 0.42);
+      --proj-dot: #059669;
+      --mean-color: #d97706;
+      --mean-glow: rgba(217, 119, 6, 0.28);
+    }
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
 
-        /* Animated background grid */
-        .bg-grid {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                linear-gradient(var(--grid-color) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-            background-size: 50px 50px;
-            pointer-events: none;
-            z-index: 0;
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 760px) { header { position: static; } }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
 
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--indigo); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+    .btn-danger:hover { filter: brightness(1.05); }
 
-        header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
 
-        h1 {
-            font-family: 'Space Mono', monospace;
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.02em;
-        }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
 
-        .subtitle {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto;
-        }
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 320px;
+      max-height: 620px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    #pcaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .tooltip {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    .tooltip.visible { opacity: 1; }
 
-        .main-layout {
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 2rem;
-            align-items: start;
-        }
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .panel-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
 
-        @media (max-width: 1000px) {
-            .main-layout {
-                grid-template-columns: 1fr;
-            }
-        }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .stat-item.full { grid-column: 1 / -1; }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .stat-value.pc1 { color: var(--emerald); }
+    .stat-value.pc2 { color: var(--rose); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-sub {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
-        .canvas-container {
-            background: var(--bg-card);
-            border-radius: 20px;
-            padding: 1.5rem;
-            box-shadow: 
-                0 4px 24px rgba(0, 0, 0, 0.3),
-                0 0 0 1px rgba(0, 212, 170, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
+    .variance-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .variance-pc1 { background: var(--emerald); transition: width 0.25s ease; }
+    .variance-pc2 { background: var(--rose); transition: width 0.25s ease; }
 
-        .canvas-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary), var(--accent-secondary));
-        }
+    .explanation-box {
+      margin-top: 10px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+    .explanation-box strong { color: var(--emerald); }
 
-        #pcaCanvas {
-            display: block;
-            width: 100%;
-            height: auto;
-            cursor: crosshair;
-            border-radius: 12px;
-            background: rgba(0, 0, 0, 0.3);
-        }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .controls-grid .full { grid-column: 1 / -1; }
 
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
+    .checkbox-group { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      user-select: none;
+    }
+    .checkbox-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
 
-        .panel {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .panel-title {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: var(--accent-primary);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .panel-title::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: var(--accent-primary);
-            border-radius: 50%;
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.8); }
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-
-        .stat-item {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 1rem;
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        .stat-value {
-            font-family: 'Space Mono', monospace;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-primary);
-        }
-
-        .stat-value.secondary {
-            color: var(--accent-secondary);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 0.25rem;
-        }
-
-        .variance-bar {
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            overflow: hidden;
-            margin-top: 1rem;
-        }
-
-        .variance-fill {
-            height: 100%;
-            border-radius: 4px;
-            transition: width 0.5s ease;
-            background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary));
-        }
-
-        .controls-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .btn {
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 500;
-            padding: 0.875rem 1.25rem;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-primary), #00a888);
-            color: var(--bg-dark);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 212, 170, 0.3);
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-primary);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: var(--accent-primary);
-        }
-
-        .btn-danger {
-            background: rgba(255, 107, 157, 0.15);
-            color: var(--accent-secondary);
-            border: 1px solid rgba(255, 107, 157, 0.3);
-        }
-
-        .btn-danger:hover {
-            background: rgba(255, 107, 157, 0.25);
-        }
-
-        .legend {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.9rem;
-        }
-
-        .legend-line {
-            width: 24px;
-            height: 4px;
-            border-radius: 2px;
-        }
-
-        .legend-line.pc1 {
-            background: var(--accent-primary);
-            box-shadow: 0 0 12px var(--accent-primary);
-        }
-
-        .legend-line.pc2 {
-            background: var(--accent-secondary);
-            box-shadow: 0 0 12px var(--accent-secondary);
-        }
-
-        .legend-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--accent-tertiary);
-            box-shadow: 0 0 8px var(--accent-tertiary);
-        }
-
-        .legend-dot.projected {
-            background: var(--accent-primary);
-            opacity: 0.5;
-        }
-
-        .info-text {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        .info-text strong {
-            color: var(--text-primary);
-        }
-
-        .checkbox-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
-
-        .checkbox-item input {
-            display: none;
-        }
-
-        .checkbox-box {
-            width: 20px;
-            height: 20px;
-            border: 2px solid var(--text-muted);
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .checkbox-item input:checked + .checkbox-box {
-            background: var(--accent-primary);
-            border-color: var(--accent-primary);
-        }
-
-        .checkbox-box::after {
-            content: '✓';
-            color: var(--bg-dark);
-            font-size: 0.8rem;
-            font-weight: 700;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-
-        .checkbox-item input:checked + .checkbox-box::after {
-            opacity: 1;
-        }
-
-        .step-indicator {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .step {
-            flex: 1;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
-            transition: background 0.3s ease;
-        }
-
-        .step.active {
-            background: var(--accent-primary);
-        }
-
-        .explanation-box {
-            background: rgba(0, 212, 170, 0.08);
-            border: 1px solid rgba(0, 212, 170, 0.2);
-            border-radius: 12px;
-            padding: 1rem;
-            margin-top: 1rem;
-        }
-
-        .explanation-box h4 {
-            font-size: 0.9rem;
-            color: var(--accent-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .explanation-box p {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .animation-controls {
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        .animation-controls .btn {
-            flex: 1;
-            padding: 0.625rem;
-        }
-
-        /* Tooltip */
-        .tooltip {
-            position: absolute;
-            background: var(--bg-card);
-            border: 1px solid var(--accent-primary);
-            padding: 0.5rem 0.75rem;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-            z-index: 100;
-            white-space: nowrap;
-        }
-
-        .tooltip.visible {
-            opacity: 1;
-        }
-    </style>
+    .legend { display: flex; flex-direction: column; gap: 7px; font-size: 0.8rem; }
+    .legend-item { display: flex; align-items: center; gap: 9px; }
+    .swatch-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .swatch-line { width: 22px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+  </style>
 </head>
 <body>
-    <div class="bg-grid"></div>
-    
-    <div class="container">
-        <header>
-            <h1>PCA Interaktiv</h1>
-            <p class="subtitle">Entdecke die Hauptkomponentenanalyse durch Klicken und Experimentieren</p>
-        </header>
-
-        <div class="main-layout">
-            <div class="canvas-container">
-                <canvas id="pcaCanvas" width="800" height="600"></canvas>
-                <div class="tooltip" id="tooltip"></div>
-            </div>
-
-            <div class="sidebar">
-                <div class="panel">
-                    <div class="panel-title">Statistiken</div>
-                    <div class="stats-grid">
-                        <div class="stat-item">
-                            <div class="stat-value" id="pointCount">0</div>
-                            <div class="stat-label">Datenpunkte</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value secondary" id="variancePC1">0%</div>
-                            <div class="stat-label">Varianz PC1</div>
-                        </div>
-                    </div>
-                    <div class="variance-bar">
-                        <div class="variance-fill" id="varianceBar" style="width: 0%"></div>
-                    </div>
-                    <div class="explanation-box">
-                        <h4>💡 Was bedeutet das?</h4>
-                        <p id="explanationText">Klicke auf die Zeichenfläche, um Datenpunkte hinzuzufügen. PCA findet die Richtungen mit der größten Streuung.</p>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-title">Steuerung</div>
-                    <div class="controls-list">
-                        <button class="btn btn-primary" id="btnAnimate">
-                            ▶ Animation starten
-                        </button>
-                        <button class="btn btn-secondary" id="btnRandom">
-                            🎲 Zufällige Punkte
-                        </button>
-                        <button class="btn btn-secondary" id="btnCluster">
-                            📊 Ellipse erzeugen
-                        </button>
-                        <button class="btn btn-danger" id="btnClear">
-                            🗑 Alles löschen
-                        </button>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-title">Anzeige</div>
-                    <div class="checkbox-group">
-                        <label class="checkbox-item">
-                            <input type="checkbox" id="showPC1" checked>
-                            <span class="checkbox-box"></span>
-                            PC1 (1. Hauptkomponente)
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" id="showPC2" checked>
-                            <span class="checkbox-box"></span>
-                            PC2 (2. Hauptkomponente)
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" id="showProjections">
-                            <span class="checkbox-box"></span>
-                            Projektionen auf PC1
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" id="showMean" checked>
-                            <span class="checkbox-box"></span>
-                            Mittelwert (Zentrum)
-                        </label>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-title">Legende</div>
-                    <div class="legend">
-                        <div class="legend-item">
-                            <span class="legend-dot"></span>
-                            Originale Datenpunkte
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-line pc1"></span>
-                            PC1 – größte Varianz
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-line pc2"></span>
-                            PC2 – zweitgrößte Varianz
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-dot projected"></span>
-                            Projektionen
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>📐 PCA Interaktiv – Hauptkomponentenanalyse</h1>
+        <p>Finde die orthogonalen Achsen maximaler Varianz und beobachte den 1D-Rekonstruktionsfehler</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnAnimate" type="button">▶ Animation</button>
+        <button class="btn" id="btnCluster" type="button">📊 Neue Ellipse</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        // === Canvas Setup ===
-        const canvas = document.getElementById('pcaCanvas');
-        const ctx = canvas.getContext('2d');
-        const tooltip = document.getElementById('tooltip');
-        
-        // High DPI support
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
-        canvas.style.width = rect.width + 'px';
-        canvas.style.height = rect.height + 'px';
+  <main>
+    <section class="card canvas-card">
+      <div class="canvas-toolbar">
+        <span><strong>Interaktion:</strong> Klick = Punkt hinzufügen · Ziehen = verschieben · Doppelklick = löschen</span>
+        <span>Vektorlänge = <strong>±2σ</strong> (2·√λ)</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="pcaCanvas"></canvas>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+    </section>
 
-        // === State ===
-        let points = [];
-        let animationId = null;
-        let animationProgress = 0;
-        let isAnimating = false;
-        let hoveredPoint = null;
-        let draggedPoint = null;
+    <aside class="sidebar">
+      <section class="card">
+        <div class="panel-title">Kennzahlen &amp; Varianzzerlegung</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">Datenpunkte</div>
+            <div class="stat-value" id="pointCount">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Rekonstruktionsfehler (MSE)</div>
+            <div class="stat-value amber" id="mseValue">–</div>
+            <div class="stat-sub">1D auf PC1 (MSE = λ₂)</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Varianz PC1</div>
+            <div class="stat-value pc1" id="variancePC1">–</div>
+            <div class="stat-sub" id="lambda1Label">λ₁ = –</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Varianz PC2</div>
+            <div class="stat-value pc2" id="variancePC2">–</div>
+            <div class="stat-sub" id="lambda2Label">λ₂ = –</div>
+          </div>
+        </div>
+        <div class="variance-bar" aria-label="Varianzanteil PC1 vs. PC2">
+          <div class="variance-pc1" id="varianceBar1" style="width: 50%"></div>
+          <div class="variance-pc2" id="varianceBar2" style="width: 50%"></div>
+        </div>
+        <div class="explanation-box">
+          <strong>Interpretation:</strong>
+          <span id="explanationText">Klicke auf die Zeichenfläche, um Datenpunkte hinzuzufügen.</span>
+        </div>
+      </section>
 
-        // === Colors ===
-        const colors = {
-            point: '#7c5cff',
-            pointGlow: 'rgba(124, 92, 255, 0.4)',
-            pc1: '#00d4aa',
-            pc1Glow: 'rgba(0, 212, 170, 0.3)',
-            pc2: '#ff6b9d',
-            pc2Glow: 'rgba(255, 107, 157, 0.3)',
-            projection: 'rgba(0, 212, 170, 0.4)',
-            projectionLine: 'rgba(0, 212, 170, 0.2)',
-            mean: '#ffcc00',
-            meanGlow: 'rgba(255, 204, 0, 0.4)',
-            grid: 'rgba(255, 255, 255, 0.03)',
-            axis: 'rgba(255, 255, 255, 0.1)'
-        };
+      <section class="card">
+        <div class="panel-title">Daten &amp; Steuerung</div>
+        <div class="controls-grid">
+          <button class="btn" id="btnEllipsePanel" type="button">📊 Ellipse</button>
+          <button class="btn" id="btnRandom" type="button">🎲 Zufällig</button>
+          <button class="btn btn-danger full" id="btnClear" type="button">🗑 Alle Punkte löschen</button>
+        </div>
+      </section>
 
-        // === UI Elements ===
-        const ui = {
-            pointCount: document.getElementById('pointCount'),
-            variancePC1: document.getElementById('variancePC1'),
-            varianceBar: document.getElementById('varianceBar'),
-            explanationText: document.getElementById('explanationText'),
-            showPC1: document.getElementById('showPC1'),
-            showPC2: document.getElementById('showPC2'),
-            showProjections: document.getElementById('showProjections'),
-            showMean: document.getElementById('showMean'),
-            btnAnimate: document.getElementById('btnAnimate'),
-            btnRandom: document.getElementById('btnRandom'),
-            btnCluster: document.getElementById('btnCluster'),
-            btnClear: document.getElementById('btnClear')
-        };
+      <section class="card">
+        <div class="panel-title">Ebenen einblenden</div>
+        <div class="checkbox-group">
+          <label class="checkbox-item">
+            <input type="checkbox" id="showPC1" checked>
+            PC1 (1. Hauptkomponente, ±2√λ₁)
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showPC2" checked>
+            PC2 (2. Hauptkomponente, ±2√λ₂)
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showProjections" checked>
+            Orthogonale Projektionen auf PC1
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showMean" checked>
+            Mittelwert μ (Schwerpunkt)
+          </label>
+        </div>
+      </section>
 
-        // === PCA Calculation ===
-        function calculatePCA(points) {
-            if (points.length < 2) return null;
+      <section class="card">
+        <div class="panel-title">Legende</div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch-dot" style="background: var(--point-fill);"></span>
+            Datenpunkte (Feature 1, Feature 2)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-line" style="background: var(--pc1-color);"></span>
+            PC1 – Richtung größter Varianz (λ₁)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-line" style="background: var(--pc2-color);"></span>
+            PC2 – orthogonal zu PC1 (λ₂)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dot" style="background: var(--proj-dot);"></span>
+            1D-Projektion auf PC1 (Abstand² → MSE)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dot" style="background: var(--mean-color);"></span>
+            Mittelwert μ (Ursprung der PC-Achsen)
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
 
-            // Calculate mean
-            const mean = {
-                x: points.reduce((s, p) => s + p.x, 0) / points.length,
-                y: points.reduce((s, p) => s + p.y, 0) / points.length
-            };
+  <script>
+    const canvas = document.getElementById('pcaCanvas');
+    const canvasWrap = document.getElementById('canvasWrap');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('tooltip');
 
-            // Center the data
-            const centered = points.map(p => ({
-                x: p.x - mean.x,
-                y: p.y - mean.y
-            }));
+    const ui = {
+      pointCount: document.getElementById('pointCount'),
+      variancePC1: document.getElementById('variancePC1'),
+      variancePC2: document.getElementById('variancePC2'),
+      lambda1Label: document.getElementById('lambda1Label'),
+      lambda2Label: document.getElementById('lambda2Label'),
+      mseValue: document.getElementById('mseValue'),
+      varianceBar1: document.getElementById('varianceBar1'),
+      varianceBar2: document.getElementById('varianceBar2'),
+      explanationText: document.getElementById('explanationText'),
+      showPC1: document.getElementById('showPC1'),
+      showPC2: document.getElementById('showPC2'),
+      showProjections: document.getElementById('showProjections'),
+      showMean: document.getElementById('showMean'),
+      btnAnimate: document.getElementById('btnAnimate'),
+      btnCluster: document.getElementById('btnCluster'),
+      btnEllipsePanel: document.getElementById('btnEllipsePanel'),
+      btnRandom: document.getElementById('btnRandom'),
+      btnClear: document.getElementById('btnClear')
+    };
 
-            // Calculate covariance matrix
-            let cxx = 0, cyy = 0, cxy = 0;
-            centered.forEach(p => {
-                cxx += p.x * p.x;
-                cyy += p.y * p.y;
-                cxy += p.x * p.y;
-            });
-            cxx /= points.length;
-            cyy /= points.length;
-            cxy /= points.length;
+    // Data coordinates: Feature 1 in [-5, 5], Feature 2 in [-4, 4] (1:1 aspect ratio)
+    const WORLD_HALF_X = 5.0;
+    const WORLD_HALF_Y = 3.75;
 
-            // Calculate eigenvalues using characteristic equation
-            const trace = cxx + cyy;
-            const det = cxx * cyy - cxy * cxy;
-            const discriminant = Math.sqrt(Math.max(0, trace * trace / 4 - det));
-            
-            const eigenvalue1 = trace / 2 + discriminant;
-            const eigenvalue2 = trace / 2 - discriminant;
+    let canvasW = 640;
+    let canvasH = 480;
+    let dpr = window.devicePixelRatio || 1;
+    let points = [];
+    let hoveredPoint = null;
+    let draggedPoint = null;
+    let didDrag = false;
+    let animationId = null;
+    let animationProgress = 1;
+    let isAnimating = false;
 
-            // Calculate eigenvectors
-            let eigenvector1, eigenvector2;
-            
-            if (Math.abs(cxy) > 1e-10) {
-                eigenvector1 = { x: eigenvalue1 - cyy, y: cxy };
-                eigenvector2 = { x: eigenvalue2 - cyy, y: cxy };
-            } else {
-                eigenvector1 = cxx >= cyy ? { x: 1, y: 0 } : { x: 0, y: 1 };
-                eigenvector2 = cxx >= cyy ? { x: 0, y: 1 } : { x: 1, y: 0 };
-            }
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const v = (name) => s.getPropertyValue(name).trim();
+      return {
+        bg: v('--canvas-bg'),
+        grid: v('--canvas-grid'),
+        axis: v('--canvas-axis'),
+        label: v('--canvas-label'),
+        point: v('--point-fill'),
+        pointGlow: v('--point-glow'),
+        pointRing: v('--point-ring'),
+        pc1: v('--pc1-color'),
+        pc1Glow: v('--pc1-glow'),
+        pc2: v('--pc2-color'),
+        pc2Glow: v('--pc2-glow'),
+        projLine: v('--proj-line'),
+        projDot: v('--proj-dot'),
+        mean: v('--mean-color'),
+        meanGlow: v('--mean-glow')
+      };
+    }
 
-            // Normalize eigenvectors
-            const norm1 = Math.sqrt(eigenvector1.x ** 2 + eigenvector1.y ** 2);
-            const norm2 = Math.sqrt(eigenvector2.x ** 2 + eigenvector2.y ** 2);
-            
-            eigenvector1 = { x: eigenvector1.x / norm1, y: eigenvector1.y / norm1 };
-            eigenvector2 = { x: eigenvector2.x / norm2, y: eigenvector2.y / norm2 };
+    function getViewport() {
+      const padLeft = 46;
+      const padRight = 22;
+      const padTop = 22;
+      const padBottom = 38;
+      const plotW = Math.max(100, canvasW - padLeft - padRight);
+      const plotH = Math.max(100, canvasH - padTop - padBottom);
+      const scale = Math.min(plotW / (WORLD_HALF_X * 2), plotH / (WORLD_HALF_Y * 2));
+      const cx = padLeft + plotW / 2;
+      const cy = padTop + plotH / 2;
+      return { padLeft, padRight, padTop, padBottom, plotW, plotH, scale, cx, cy };
+    }
 
-            // Calculate variance explained
-            const totalVariance = eigenvalue1 + eigenvalue2;
-            const varianceExplained1 = totalVariance > 0 ? eigenvalue1 / totalVariance : 0;
-            const varianceExplained2 = totalVariance > 0 ? eigenvalue2 / totalVariance : 0;
+    function dataToCanvas(x, y) {
+      const vp = getViewport();
+      return { x: vp.cx + x * vp.scale, y: vp.cy - y * vp.scale };
+    }
 
-            return {
-                mean,
-                eigenvector1,
-                eigenvector2,
-                eigenvalue1,
-                eigenvalue2,
-                varianceExplained1,
-                varianceExplained2
-            };
+    function canvasToData(px, py) {
+      const vp = getViewport();
+      return { x: (px - vp.cx) / vp.scale, y: (vp.cy - py) / vp.scale };
+    }
+
+    function resizeCanvas() {
+      const rect = canvasWrap.getBoundingClientRect();
+      canvasW = Math.max(280, Math.round(rect.width));
+      canvasH = Math.max(240, Math.round(rect.height));
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(canvasW * dpr);
+      canvas.height = Math.round(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function calculatePCA(pts) {
+      if (pts.length < 2) return null;
+
+      const n = pts.length;
+      const mean = {
+        x: pts.reduce((s, p) => s + p.x, 0) / n,
+        y: pts.reduce((s, p) => s + p.y, 0) / n
+      };
+
+      let cxx = 0, cyy = 0, cxy = 0;
+      for (const p of pts) {
+        const dx = p.x - mean.x;
+        const dy = p.y - mean.y;
+        cxx += dx * dx;
+        cyy += dy * dy;
+        cxy += dx * dy;
+      }
+      cxx /= n;
+      cyy /= n;
+      cxy /= n;
+
+      const trace = cxx + cyy;
+      const det = cxx * cyy - cxy * cxy;
+      const disc = Math.sqrt(Math.max(0, (trace * trace) / 4 - det));
+      const eigenvalue1 = Math.max(0, trace / 2 + disc);
+      const eigenvalue2 = Math.max(0, trace / 2 - disc);
+
+      let ev1, ev2;
+      if (Math.abs(cxy) > 1e-10) {
+        ev1 = { x: eigenvalue1 - cyy, y: cxy };
+      } else {
+        ev1 = cxx >= cyy ? { x: 1, y: 0 } : { x: 0, y: 1 };
+      }
+      const norm1 = Math.hypot(ev1.x, ev1.y) || 1;
+      ev1 = { x: ev1.x / norm1, y: ev1.y / norm1 };
+      // Strictly orthogonal unit vector for PC2
+      ev2 = { x: -ev1.y, y: ev1.x };
+
+      // Ensure consistent orientation (PC1 points generally toward +x)
+      if (ev1.x < 0 || (Math.abs(ev1.x) < 1e-8 && ev1.y < 0)) {
+        ev1 = { x: -ev1.x, y: -ev1.y };
+        ev2 = { x: -ev2.x, y: -ev2.y };
+      }
+
+      const totalVar = eigenvalue1 + eigenvalue2;
+      const var1 = totalVar > 1e-12 ? eigenvalue1 / totalVar : 0.5;
+      const var2 = totalVar > 1e-12 ? eigenvalue2 / totalVar : 0.5;
+
+      // Exact 1D reconstruction MSE onto PC1 (= eigenvalue2)
+      let sqErrSum = 0;
+      for (const p of pts) {
+        const dx = p.x - mean.x;
+        const dy = p.y - mean.y;
+        const proj = dx * ev1.x + dy * ev1.y;
+        const rx = dx - proj * ev1.x;
+        const ry = dy - proj * ev1.y;
+        sqErrSum += rx * rx + ry * ry;
+      }
+      const mse = sqErrSum / n;
+
+      return {
+        mean,
+        eigenvector1: ev1,
+        eigenvector2: ev2,
+        eigenvalue1,
+        eigenvalue2,
+        varianceExplained1: var1,
+        varianceExplained2: var2,
+        mse
+      };
+    }
+
+    function drawGrid(c) {
+      const vp = getViewport();
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Integer grid lines
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      const maxX = Math.ceil(vp.plotW / (2 * vp.scale));
+      const maxY = Math.ceil(vp.plotH / (2 * vp.scale));
+
+      for (let gx = -maxX; gx <= maxX; gx++) {
+        const x = vp.cx + gx * vp.scale;
+        if (x < vp.padLeft || x > canvasW - vp.padRight) continue;
+        ctx.beginPath();
+        ctx.moveTo(x, vp.padTop);
+        ctx.lineTo(x, canvasH - vp.padBottom);
+        ctx.stroke();
+      }
+      for (let gy = -maxY; gy <= maxY; gy++) {
+        const y = vp.cy - gy * vp.scale;
+        if (y < vp.padTop || y > canvasH - vp.padBottom) continue;
+        ctx.beginPath();
+        ctx.moveTo(vp.padLeft, y);
+        ctx.lineTo(canvasW - vp.padRight, y);
+        ctx.stroke();
+      }
+
+      // Main coordinate axes (Feature 1 & Feature 2)
+      ctx.strokeStyle = c.axis;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(vp.padLeft, vp.cy);
+      ctx.lineTo(canvasW - vp.padRight, vp.cy);
+      ctx.moveTo(vp.cx, vp.padTop);
+      ctx.lineTo(vp.cx, canvasH - vp.padBottom);
+      ctx.stroke();
+
+      // Tick labels
+      ctx.fillStyle = c.label;
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let gx = -maxX; gx <= maxX; gx++) {
+        if (gx === 0) continue;
+        const x = vp.cx + gx * vp.scale;
+        if (x < vp.padLeft + 10 || x > canvasW - vp.padRight - 10) continue;
+        ctx.fillText(String(gx), x, canvasH - vp.padBottom + 5);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let gy = -maxY; gy <= maxY; gy++) {
+        if (gy === 0) continue;
+        const y = vp.cy - gy * vp.scale;
+        if (y < vp.padTop + 8 || y > canvasH - vp.padBottom - 8) continue;
+        ctx.fillText(String(gy), vp.padLeft - 8, y);
+      }
+
+      // Axis titles
+      ctx.font = '700 12px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillStyle = c.label;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Feature 1', vp.padLeft + vp.plotW / 2, canvasH - 4);
+
+      ctx.save();
+      ctx.translate(14, vp.padTop + vp.plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Feature 2', 0, 0);
+      ctx.restore();
+    }
+
+    function drawPoint(px, py, radius, fillColor, glowColor, ringColor, isHovered) {
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, radius * 2.6);
+      grad.addColorStop(0, glowColor);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, radius * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = fillColor;
+      ctx.beginPath();
+      ctx.arc(px, py, isHovered ? radius * 1.28 : radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isHovered) {
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, radius * 1.75, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function drawPrincipalComponent(mean, ev, eigenvalue, label, color, glowColor, progress) {
+      // Exact 2*sigma length in data units, converted uniformly to pixels
+      const halfLenData = 2 * Math.sqrt(Math.max(0, eigenvalue)) * progress;
+      if (halfLenData < 1e-4) return;
+
+      const p1 = dataToCanvas(mean.x - ev.x * halfLenData, mean.y - ev.y * halfLenData);
+      const p2 = dataToCanvas(mean.x + ev.x * halfLenData, mean.y + ev.y * halfLenData);
+
+      // Soft glow
+      ctx.save();
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      // Main line
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      // Arrowhead at positive end
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      const arrowSize = 11;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - arrowSize * Math.cos(angle - Math.PI / 6), p2.y - arrowSize * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(p2.x - arrowSize * Math.cos(angle + Math.PI / 6), p2.y - arrowSize * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Label near arrowhead
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, p2.x + Math.cos(angle) * 16, p2.y + Math.sin(angle) * 16);
+      ctx.restore();
+    }
+
+    function drawProjections(pca, c, progress) {
+      const ev = pca.eigenvector1;
+      // Subtle infinite PC1 axis guide when projections are active
+      const guideLen = 12;
+      const g1 = dataToCanvas(pca.mean.x - ev.x * guideLen, pca.mean.y - ev.y * guideLen);
+      const g2 = dataToCanvas(pca.mean.x + ev.x * guideLen, pca.mean.y + ev.y * guideLen);
+      ctx.save();
+      ctx.strokeStyle = c.projLine;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(g1.x, g1.y);
+      ctx.lineTo(g2.x, g2.y);
+      ctx.stroke();
+      ctx.restore();
+
+      for (const pt of points) {
+        const dx = pt.x - pca.mean.x;
+        const dy = pt.y - pca.mean.y;
+        const dot = dx * ev.x + dy * ev.y;
+        const targetX = pca.mean.x + dot * ev.x;
+        const targetY = pca.mean.y + dot * ev.y;
+        const curX = pt.x + (targetX - pt.x) * progress;
+        const curY = pt.y + (targetY - pt.y) * progress;
+
+        const pOrig = dataToCanvas(pt.x, pt.y);
+        const pProj = dataToCanvas(curX, curY);
+
+        ctx.save();
+        ctx.strokeStyle = c.projLine;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pOrig.x, pOrig.y);
+        ctx.lineTo(pProj.x, pProj.y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.projDot;
+        ctx.beginPath();
+        ctx.arc(pProj.x, pProj.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function draw() {
+      const c = getThemeColors();
+      drawGrid(c);
+
+      const pca = calculatePCA(points);
+      const progress = isAnimating ? animationProgress : 1;
+
+      if (ui.showProjections.checked && pca) {
+        drawProjections(pca, c, progress);
+      }
+
+      if (pca) {
+        if (ui.showPC2.checked) {
+          drawPrincipalComponent(pca.mean, pca.eigenvector2, pca.eigenvalue2, 'PC2', c.pc2, c.pc2Glow, progress);
         }
-
-        // === Drawing Functions ===
-        function drawGrid() {
-            const w = rect.width;
-            const h = rect.height;
-            const gridSize = 40;
-
-            ctx.strokeStyle = colors.grid;
-            ctx.lineWidth = 1;
-
-            for (let x = gridSize; x < w; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, h);
-                ctx.stroke();
-            }
-
-            for (let y = gridSize; y < h; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(w, y);
-                ctx.stroke();
-            }
-
-            // Draw axes
-            ctx.strokeStyle = colors.axis;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(w / 2, 0);
-            ctx.lineTo(w / 2, h);
-            ctx.moveTo(0, h / 2);
-            ctx.lineTo(w, h / 2);
-            ctx.stroke();
+        if (ui.showPC1.checked) {
+          drawPrincipalComponent(pca.mean, pca.eigenvector1, pca.eigenvalue1, 'PC1', c.pc1, c.pc1Glow, progress);
         }
+      }
 
-        function drawPoint(x, y, radius, color, glowColor, isHovered = false) {
-            // Glow effect
-            const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius * 3);
-            gradient.addColorStop(0, glowColor);
-            gradient.addColorStop(1, 'transparent');
-            ctx.fillStyle = gradient;
-            ctx.beginPath();
-            ctx.arc(x, y, radius * 3, 0, Math.PI * 2);
-            ctx.fill();
+      points.forEach((pt, idx) => {
+        const pos = dataToCanvas(pt.x, pt.y);
+        drawPoint(pos.x, pos.y, 6.5, c.point, c.pointGlow, c.pointRing, hoveredPoint === idx);
+      });
 
-            // Point
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(x, y, isHovered ? radius * 1.3 : radius, 0, Math.PI * 2);
-            ctx.fill();
+      if (pca && ui.showMean.checked) {
+        const mPos = dataToCanvas(pca.mean.x, pca.mean.y);
+        drawPoint(mPos.x, mPos.y, 7.5, c.mean, c.meanGlow, c.pointRing, false);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(mPos.x - 4, mPos.y);
+        ctx.lineTo(mPos.x + 4, mPos.y);
+        ctx.moveTo(mPos.x, mPos.y - 4);
+        ctx.lineTo(mPos.x, mPos.y + 4);
+        ctx.stroke();
+      }
 
-            // Highlight ring
-            if (isHovered) {
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(x, y, radius * 1.8, 0, Math.PI * 2);
-                ctx.stroke();
-            }
+      updateUI(pca);
+    }
+
+    function fmtDE(num, digits = 2) {
+      return num.toFixed(digits).replace('.', ',');
+    }
+
+    function updateUI(pca) {
+      ui.pointCount.textContent = String(points.length);
+
+      if (pca) {
+        const pct1 = pca.varianceExplained1 * 100;
+        const pct2 = pca.varianceExplained2 * 100;
+        ui.variancePC1.textContent = `${fmtDE(pct1, 1)} %`;
+        ui.variancePC2.textContent = `${fmtDE(pct2, 1)} %`;
+        ui.lambda1Label.textContent = `λ₁ = ${fmtDE(pca.eigenvalue1, 2)}`;
+        ui.lambda2Label.textContent = `λ₂ = ${fmtDE(pca.eigenvalue2, 2)}`;
+        ui.mseValue.textContent = fmtDE(pca.mse, 2);
+        ui.varianceBar1.style.width = `${pct1}%`;
+        ui.varianceBar2.style.width = `${pct2}%`;
+
+        if (pct1 >= 90) {
+          ui.explanationText.textContent =
+            'Sehr starke lineare Struktur: PC1 erklärt über 90 % der Varianz. Eine Reduktion auf 1D verliert kaum Information (kleiner MSE = λ₂).';
+        } else if (pct1 >= 75) {
+          ui.explanationText.textContent =
+            'Deutliche Hauptrichtung: PC1 erfasst den Großteil der Streuung, während PC2 die restliche Streuung quer dazu misst.';
+        } else if (pct1 >= 60) {
+          ui.explanationText.textContent =
+            'Moderate Korrelation: PC1 ist sichtbar dominant, aber PC2 trägt noch spürbar zur Gesamtvarianz bei.';
+        } else {
+          ui.explanationText.textContent =
+            'Nahezu kreisförmige Verteilung (50–60 % auf PC1): Beide Hauptkomponenten tragen fast gleich stark zur Varianz bei – eine 1D-Reduktion hätte hohen Informationsverlust.';
         }
+      } else {
+        ui.variancePC1.textContent = '–';
+        ui.variancePC2.textContent = '–';
+        ui.lambda1Label.textContent = 'λ₁ = –';
+        ui.lambda2Label.textContent = 'λ₂ = –';
+        ui.mseValue.textContent = '–';
+        ui.varianceBar1.style.width = '50%';
+        ui.varianceBar2.style.width = '50%';
+        ui.explanationText.textContent = points.length === 1
+          ? 'Füge mindestens einen weiteren Punkt hinzu, um Kovarianzmatrix und Hauptkomponenten zu berechnen.'
+          : 'Klicke in die Zeichenfläche oder erzeuge eine Beispiel-Ellipse, um die PCA zu starten.';
+      }
+    }
 
-        function drawPrincipalComponent(mean, eigenvector, eigenvalue, color, glowColor, progress = 1) {
-            const scale = Math.sqrt(eigenvalue) * 3 * progress;
-            const length = Math.min(scale * 50, 300);
+    function generateEllipse(replace = true) {
+      if (replace) points = [];
+      const angle = (Math.random() * 0.7 + 0.25) * Math.PI * (Math.random() < 0.5 ? 1 : -1);
+      const a = 2.6 + Math.random() * 0.9;
+      const b = 0.55 + Math.random() * 0.5;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
 
-            const x1 = mean.x - eigenvector.x * length;
-            const y1 = mean.y - eigenvector.y * length;
-            const x2 = mean.x + eigenvector.x * length;
-            const y2 = mean.y + eigenvector.y * length;
-
-            // Glow
-            ctx.strokeStyle = glowColor;
-            ctx.lineWidth = 12;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-
-            // Line
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-
-            // Arrow heads
-            const arrowSize = 12;
-            const angle = Math.atan2(eigenvector.y, eigenvector.x);
-            
-            ctx.fillStyle = color;
-            
-            // Arrow at end
-            ctx.beginPath();
-            ctx.moveTo(x2, y2);
-            ctx.lineTo(
-                x2 - arrowSize * Math.cos(angle - Math.PI / 6),
-                y2 - arrowSize * Math.sin(angle - Math.PI / 6)
-            );
-            ctx.lineTo(
-                x2 - arrowSize * Math.cos(angle + Math.PI / 6),
-                y2 - arrowSize * Math.sin(angle + Math.PI / 6)
-            );
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        function drawProjections(pca, progress = 1) {
-            if (!pca) return;
-
-            points.forEach((point, i) => {
-                // Calculate projection onto PC1
-                const centered = {
-                    x: point.x - pca.mean.x,
-                    y: point.y - pca.mean.y
-                };
-                
-                const dot = centered.x * pca.eigenvector1.x + centered.y * pca.eigenvector1.y;
-                const projX = pca.mean.x + dot * pca.eigenvector1.x * progress;
-                const projY = pca.mean.y + dot * pca.eigenvector1.y * progress;
-
-                // Draw line from point to projection
-                ctx.strokeStyle = colors.projectionLine;
-                ctx.lineWidth = 1;
-                ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                ctx.moveTo(point.x, point.y);
-                ctx.lineTo(projX, projY);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                // Draw projected point
-                drawPoint(projX, projY, 5, colors.projection, 'rgba(0, 212, 170, 0.2)');
-            });
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, rect.width, rect.height);
-            
-            drawGrid();
-
-            const pca = calculatePCA(points);
-
-            // Draw projections first (behind points)
-            if (ui.showProjections.checked && pca && points.length >= 2) {
-                drawProjections(pca, isAnimating ? animationProgress : 1);
-            }
-
-            // Draw points
-            points.forEach((point, i) => {
-                const isHovered = hoveredPoint === i;
-                drawPoint(point.x, point.y, 8, colors.point, colors.pointGlow, isHovered);
-            });
-
-            // Draw PCA components
-            if (pca && points.length >= 2) {
-                const progress = isAnimating ? animationProgress : 1;
-
-                if (ui.showPC2.checked) {
-                    drawPrincipalComponent(
-                        pca.mean,
-                        pca.eigenvector2,
-                        pca.eigenvalue2,
-                        colors.pc2,
-                        colors.pc2Glow,
-                        progress
-                    );
-                }
-
-                if (ui.showPC1.checked) {
-                    drawPrincipalComponent(
-                        pca.mean,
-                        pca.eigenvector1,
-                        pca.eigenvalue1,
-                        colors.pc1,
-                        colors.pc1Glow,
-                        progress
-                    );
-                }
-
-                // Draw mean point
-                if (ui.showMean.checked) {
-                    drawPoint(pca.mean.x, pca.mean.y, 10, colors.mean, colors.meanGlow);
-                    
-                    // Cross marker
-                    ctx.strokeStyle = colors.mean;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(pca.mean.x - 6, pca.mean.y);
-                    ctx.lineTo(pca.mean.x + 6, pca.mean.y);
-                    ctx.moveTo(pca.mean.x, pca.mean.y - 6);
-                    ctx.lineTo(pca.mean.x, pca.mean.y + 6);
-                    ctx.stroke();
-                }
-            }
-
-            updateUI(pca);
-        }
-
-        function updateUI(pca) {
-            ui.pointCount.textContent = points.length;
-
-            if (pca && points.length >= 2) {
-                const variance = Math.round(pca.varianceExplained1 * 100);
-                ui.variancePC1.textContent = variance + '%';
-                ui.varianceBar.style.width = variance + '%';
-
-                // Dynamic explanation
-                if (variance > 90) {
-                    ui.explanationText.textContent = 'Exzellent! Die Daten liegen fast auf einer Linie. PC1 erklärt fast die gesamte Varianz – ideal für Dimensionsreduktion!';
-                } else if (variance > 70) {
-                    ui.explanationText.textContent = 'Gut! PC1 erfasst den Haupttrend der Daten. Die zweite Komponente zeigt die verbleibende Streuung.';
-                } else if (variance > 50) {
-                    ui.explanationText.textContent = 'Die Daten sind relativ gleichmäßig verteilt. Beide Hauptkomponenten tragen wesentlich zur Varianz bei.';
-                } else {
-                    ui.explanationText.textContent = 'Interessant! Die Daten sind fast kreisförmig verteilt. Keine klare Hauptrichtung erkennbar.';
-                }
-            } else if (points.length === 1) {
-                ui.variancePC1.textContent = '—';
-                ui.varianceBar.style.width = '0%';
-                ui.explanationText.textContent = 'Füge mindestens einen weiteren Punkt hinzu, um die PCA zu berechnen.';
-            } else {
-                ui.variancePC1.textContent = '0%';
-                ui.varianceBar.style.width = '0%';
-                ui.explanationText.textContent = 'Klicke auf die Zeichenfläche, um Datenpunkte hinzuzufügen. PCA findet die Richtungen mit der größten Streuung.';
-            }
-        }
-
-        // === Animation ===
-        function animate() {
-            if (!isAnimating) return;
-
-            animationProgress += 0.02;
-            
-            if (animationProgress >= 1) {
-                animationProgress = 1;
-                isAnimating = false;
-                ui.btnAnimate.textContent = '▶ Animation starten';
-            }
-
-            draw();
-
-            if (isAnimating) {
-                animationId = requestAnimationFrame(animate);
-            }
-        }
-
-        function startAnimation() {
-            if (points.length < 2) return;
-
-            if (isAnimating) {
-                isAnimating = false;
-                cancelAnimationFrame(animationId);
-                ui.btnAnimate.textContent = '▶ Animation starten';
-            } else {
-                animationProgress = 0;
-                isAnimating = true;
-                ui.btnAnimate.textContent = '⏸ Pause';
-                animate();
-            }
-        }
-
-        // === Point Generation ===
-        function generateRandomPoints(count = 15) {
-            const padding = 80;
-            const w = rect.width - padding * 2;
-            const h = rect.height - padding * 2;
-
-            for (let i = 0; i < count; i++) {
-                points.push({
-                    x: padding + Math.random() * w,
-                    y: padding + Math.random() * h
-                });
-            }
-            draw();
-        }
-
-        function generateEllipseCluster() {
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const angle = Math.random() * Math.PI;
-            const a = 100 + Math.random() * 100; // Semi-major axis
-            const b = 30 + Math.random() * 40;   // Semi-minor axis
-
-            for (let i = 0; i < 20; i++) {
-                const t = Math.random() * 2 * Math.PI;
-                const r = Math.sqrt(Math.random()); // Uniform distribution in ellipse
-                
-                const x = r * a * Math.cos(t);
-                const y = r * b * Math.sin(t);
-                
-                // Rotate
-                const rotX = x * Math.cos(angle) - y * Math.sin(angle);
-                const rotY = x * Math.sin(angle) + y * Math.cos(angle);
-                
-                // Add some noise
-                const noise = 15;
-                points.push({
-                    x: centerX + rotX + (Math.random() - 0.5) * noise,
-                    y: centerY + rotY + (Math.random() - 0.5) * noise
-                });
-            }
-            draw();
-        }
-
-        // === Event Handlers ===
-        function getCanvasCoords(e) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top
-            };
-        }
-
-        function findPointAt(x, y) {
-            const threshold = 15;
-            for (let i = points.length - 1; i >= 0; i--) {
-                const dx = points[i].x - x;
-                const dy = points[i].y - y;
-                if (Math.sqrt(dx * dx + dy * dy) < threshold) {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        canvas.addEventListener('click', (e) => {
-            if (draggedPoint !== null) return;
-            
-            const coords = getCanvasCoords(e);
-            const pointIndex = findPointAt(coords.x, coords.y);
-            
-            if (pointIndex === -1) {
-                points.push(coords);
-                draw();
-            }
+      for (let i = 0; i < 24; i++) {
+        // Box-Muller-like distribution inside rotated ellipse
+        const u1 = Math.max(1e-6, Math.random());
+        const u2 = Math.random();
+        const z1 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        const z2 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
+        const lx = Math.max(-3.8, Math.min(3.8, z1 * (a * 0.55)));
+        const ly = Math.max(-2.6, Math.min(2.6, z2 * (b * 0.55)));
+        const rx = lx * cosA - ly * sinA;
+        const ry = lx * sinA + ly * cosA;
+        points.push({
+          x: Math.max(-4.5, Math.min(4.5, rx)),
+          y: Math.max(-3.3, Math.min(3.3, ry))
         });
+      }
+      stopAnimation();
+      draw();
+    }
 
-        canvas.addEventListener('dblclick', (e) => {
-            const coords = getCanvasCoords(e);
-            const pointIndex = findPointAt(coords.x, coords.y);
-            
-            if (pointIndex !== -1) {
-                points.splice(pointIndex, 1);
-                draw();
-            }
+    function generateRandomPoints(count = 16) {
+      points = [];
+      for (let i = 0; i < count; i++) {
+        points.push({
+          x: (Math.random() * 2 - 1) * 3.8,
+          y: (Math.random() * 2 - 1) * 2.8
         });
+      }
+      stopAnimation();
+      draw();
+    }
 
-        canvas.addEventListener('mousedown', (e) => {
-            const coords = getCanvasCoords(e);
-            const pointIndex = findPointAt(coords.x, coords.y);
-            
-            if (pointIndex !== -1) {
-                draggedPoint = pointIndex;
-                canvas.style.cursor = 'grabbing';
-            }
-        });
+    function stopAnimation() {
+      isAnimating = false;
+      animationProgress = 1;
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      ui.btnAnimate.textContent = '▶ Animation';
+    }
 
-        canvas.addEventListener('mousemove', (e) => {
-            const coords = getCanvasCoords(e);
-            
-            if (draggedPoint !== null) {
-                points[draggedPoint].x = coords.x;
-                points[draggedPoint].y = coords.y;
-                draw();
-            } else {
-                const pointIndex = findPointAt(coords.x, coords.y);
-                
-                if (pointIndex !== -1) {
-                    hoveredPoint = pointIndex;
-                    canvas.style.cursor = 'grab';
-                    
-                    // Show tooltip
-                    tooltip.textContent = `Punkt ${pointIndex + 1}: (${Math.round(coords.x)}, ${Math.round(coords.y)})`;
-                    tooltip.style.left = (coords.x + 15) + 'px';
-                    tooltip.style.top = (coords.y - 30) + 'px';
-                    tooltip.classList.add('visible');
-                } else {
-                    hoveredPoint = null;
-                    canvas.style.cursor = 'crosshair';
-                    tooltip.classList.remove('visible');
-                }
-                
-                if (hoveredPoint !== null || draggedPoint !== null) {
-                    draw();
-                }
-            }
-        });
+    function animateStep() {
+      if (!isAnimating) return;
+      animationProgress = Math.min(1, animationProgress + 0.022);
+      draw();
+      if (animationProgress >= 1) {
+        stopAnimation();
+      } else {
+        animationId = requestAnimationFrame(animateStep);
+      }
+    }
 
-        canvas.addEventListener('mouseup', () => {
-            draggedPoint = null;
-            canvas.style.cursor = hoveredPoint !== null ? 'grab' : 'crosshair';
-        });
-
-        canvas.addEventListener('mouseleave', () => {
-            hoveredPoint = null;
-            draggedPoint = null;
-            tooltip.classList.remove('visible');
-            draw();
-        });
-
-        // Button handlers
-        ui.btnAnimate.addEventListener('click', startAnimation);
-        ui.btnRandom.addEventListener('click', () => generateRandomPoints(12));
-        ui.btnCluster.addEventListener('click', generateEllipseCluster);
-        ui.btnClear.addEventListener('click', () => {
-            points = [];
-            isAnimating = false;
-            animationProgress = 0;
-            ui.btnAnimate.textContent = '▶ Animation starten';
-            draw();
-        });
-
-        // Checkbox handlers
-        [ui.showPC1, ui.showPC2, ui.showProjections, ui.showMean].forEach(checkbox => {
-            checkbox.addEventListener('change', draw);
-        });
-
-        // Initial draw
+    function toggleAnimation() {
+      if (points.length < 2) return;
+      if (isAnimating) {
+        stopAnimation();
         draw();
+      } else {
+        animationProgress = 0;
+        isAnimating = true;
+        ui.btnAnimate.textContent = '⏸ Pause';
+        animateStep();
+      }
+    }
 
-        // Resize handler
-        window.addEventListener('resize', () => {
-            const newRect = canvas.getBoundingClientRect();
-            canvas.width = newRect.width * dpr;
-            canvas.height = newRect.height * dpr;
-            ctx.scale(dpr, dpr);
-            draw();
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function findPointAt(px, py) {
+      const hitRadius = 14;
+      for (let i = points.length - 1; i >= 0; i--) {
+        const pos = dataToCanvas(points[i].x, points[i].y);
+        if (Math.hypot(pos.x - px, pos.y - py) <= hitRadius) return i;
+      }
+      return -1;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const pos = getCanvasCoords(e);
+      const idx = findPointAt(pos.x, pos.y);
+      didDrag = false;
+      if (idx !== -1) {
+        draggedPoint = idx;
+        canvas.style.cursor = 'grabbing';
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const pos = getCanvasCoords(e);
+      if (draggedPoint !== null) {
+        didDrag = true;
+        const d = canvasToData(pos.x, pos.y);
+        points[draggedPoint].x = Math.max(-4.8, Math.min(4.8, d.x));
+        points[draggedPoint].y = Math.max(-3.5, Math.min(3.5, d.y));
+        hoveredPoint = draggedPoint;
+        tooltip.textContent = `P${draggedPoint + 1}: (${fmtDE(points[draggedPoint].x, 2)}, ${fmtDE(points[draggedPoint].y, 2)})`;
+        tooltip.style.left = `${Math.min(canvasW - 140, pos.x + 12)}px`;
+        tooltip.style.top = `${Math.max(8, pos.y - 30)}px`;
+        tooltip.classList.add('visible');
+        draw();
+        return;
+      }
+
+      const idx = findPointAt(pos.x, pos.y);
+      const prevHovered = hoveredPoint;
+      if (idx !== -1) {
+        hoveredPoint = idx;
+        canvas.style.cursor = 'grab';
+        tooltip.textContent = `P${idx + 1}: (${fmtDE(points[idx].x, 2)}, ${fmtDE(points[idx].y, 2)})`;
+        tooltip.style.left = `${Math.min(canvasW - 140, pos.x + 12)}px`;
+        tooltip.style.top = `${Math.max(8, pos.y - 30)}px`;
+        tooltip.classList.add('visible');
+      } else {
+        hoveredPoint = null;
+        canvas.style.cursor = 'crosshair';
+        tooltip.classList.remove('visible');
+      }
+
+      if (prevHovered !== hoveredPoint) {
+        draw();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (draggedPoint !== null) {
+        draggedPoint = null;
+        canvas.style.cursor = hoveredPoint !== null ? 'grab' : 'crosshair';
+      }
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (didDrag) {
+        didDrag = false;
+        return;
+      }
+      const pos = getCanvasCoords(e);
+      if (findPointAt(pos.x, pos.y) === -1) {
+        const d = canvasToData(pos.x, pos.y);
+        points.push({
+          x: Math.max(-4.8, Math.min(4.8, d.x)),
+          y: Math.max(-3.5, Math.min(3.5, d.y))
         });
-    </script>
+        draw();
+      }
+    });
+
+    canvas.addEventListener('dblclick', (e) => {
+      const pos = getCanvasCoords(e);
+      const idx = findPointAt(pos.x, pos.y);
+      if (idx !== -1) {
+        points.splice(idx, 1);
+        hoveredPoint = null;
+        tooltip.classList.remove('visible');
+        draw();
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (draggedPoint === null && hoveredPoint !== null) {
+        hoveredPoint = null;
+        tooltip.classList.remove('visible');
+        draw();
+      } else {
+        tooltip.classList.remove('visible');
+      }
+    });
+
+    ui.btnAnimate.addEventListener('click', toggleAnimation);
+    ui.btnCluster.addEventListener('click', () => generateEllipse(true));
+    ui.btnEllipsePanel.addEventListener('click', () => generateEllipse(true));
+    ui.btnRandom.addEventListener('click', () => generateRandomPoints(18));
+    ui.btnClear.addEventListener('click', () => {
+      points = [];
+      hoveredPoint = null;
+      stopAnimation();
+      draw();
+    });
+
+    [ui.showPC1, ui.showPC2, ui.showProjections, ui.showMean].forEach((cb) => {
+      cb.addEventListener('change', draw);
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('pca_theme', theme); } catch (_) {}
+      draw();
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(canvasWrap);
+    } else {
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    (function init() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('pca_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+      generateEllipse(true);
+      resizeCanvas();
+    })();
+  </script>
 </body>
 </html>

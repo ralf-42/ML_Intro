@@ -1,25 +1,91 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Statistik Grundlagen – ML Einsteigerkurs</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0f1a;
-            --bg-secondary: #111827;
-            --bg-card: #1a2234;
-            --accent-blue: #3b82f6;
-            --accent-cyan: #06b6d4;
-            --accent-purple: #8b5cf6;
-            --accent-pink: #ec4899;
-            --accent-orange: #f97316;
-            --accent-green: #10b981;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --border: #2d3a4f;
+            --bg-page: #080c14;
+            --bg-header: rgba(12, 18, 32, 0.94);
+            --bg-card: #0f172a;
+            --bg-subtle: #111b2e;
+            --border: #1e293b;
+            --border-strong: #334155;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --indigo: #6366f1;
+            --indigo-soft: rgba(99, 102, 241, 0.16);
+            --cyan: #22d3ee;
+            --cyan-soft: rgba(34, 211, 238, 0.15);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.15);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --rose: #f43f5e;
+            --rose-soft: rgba(244, 63, 94, 0.15);
+            --violet: #a78bfa;
+            --violet-soft: rgba(167, 139, 250, 0.16);
+
+            --canvas-bg: #0b1220;
+            --canvas-grid: rgba(148, 163, 184, 0.14);
+            --canvas-axis: #64748b;
+            --canvas-text: #cbd5e1;
+            --canvas-muted: #94a3b8;
+            --canvas-point: #6366f1;
+            --canvas-point-hover: #818cf8;
+            --canvas-point-stroke: #e0e7ff;
+            --canvas-mean: #22d3ee;
+            --canvas-std-fill: rgba(244, 63, 94, 0.14);
+            --canvas-std-border: rgba(244, 63, 94, 0.7);
+            --canvas-dev-pos: rgba(16, 185, 129, 0.85);
+            --canvas-dev-neg: rgba(245, 158, 11, 0.85);
+            --canvas-dev-guide: rgba(148, 163, 184, 0.25);
+
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+        }
+
+        html[data-theme="light"] {
+            --bg-page: #f4f7fb;
+            --bg-header: rgba(255, 255, 255, 0.94);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+
+            --indigo: #4f46e5;
+            --indigo-soft: rgba(79, 70, 229, 0.1);
+            --cyan: #0284c7;
+            --cyan-soft: rgba(2, 132, 199, 0.1);
+            --emerald: #047857;
+            --emerald-soft: rgba(4, 120, 87, 0.1);
+            --amber: #b45309;
+            --amber-soft: rgba(180, 83, 9, 0.1);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.1);
+            --violet: #7c3aed;
+            --violet-soft: rgba(124, 58, 237, 0.1);
+
+            --canvas-bg: #f8fafc;
+            --canvas-grid: rgba(100, 116, 139, 0.16);
+            --canvas-axis: #475569;
+            --canvas-text: #1e293b;
+            --canvas-muted: #64748b;
+            --canvas-point: #4f46e5;
+            --canvas-point-hover: #4338ca;
+            --canvas-point-stroke: #ffffff;
+            --canvas-mean: #0284c7;
+            --canvas-std-fill: rgba(225, 29, 72, 0.1);
+            --canvas-std-border: rgba(225, 29, 72, 0.72);
+            --canvas-dev-pos: rgba(4, 120, 87, 0.85);
+            --canvas-dev-neg: rgba(180, 83, 9, 0.85);
+            --canvas-dev-guide: rgba(100, 116, 139, 0.3);
         }
 
         * {
@@ -29,66 +95,70 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            font-family: var(--font-sans);
+            background: var(--bg-page);
+            color: var(--text-main);
             min-height: 100vh;
+            line-height: 1.5;
             overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
         header {
-            text-align: center;
-            margin-bottom: 2rem;
-            position: relative;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
         }
 
-        header::before {
-            content: '';
-            position: absolute;
-            top: -100px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 600px;
-            height: 400px;
-            background: radial-gradient(ellipse, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
-            pointer-events: none;
+        @media (max-width: 760px) {
+            header { position: static; }
         }
 
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-            position: relative;
+        .header-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            font-weight: 400;
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 20px 20px 44px;
         }
 
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 380px;
-            gap: 2rem;
+            gap: 20px;
             align-items: start;
         }
 
-        .canvas-section {
+        .card {
             background: var(--bg-card);
-            border-radius: 20px;
-            padding: 1.5rem;
+            border-radius: 16px;
+            padding: 18px;
             border: 1px solid var(--border);
+        }
+
+        .canvas-section {
             position: relative;
             overflow: hidden;
         }
@@ -100,201 +170,239 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+            background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--rose));
         }
 
         .canvas-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .canvas-title {
-            font-size: 1rem;
-            font-weight: 600;
+            font-size: 0.92rem;
+            font-weight: 700;
             color: var(--text-secondary);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
         }
 
-        .canvas-title span {
+        .canvas-title .dot {
             width: 8px;
             height: 8px;
-            background: var(--accent-green);
+            background: var(--emerald);
             border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
         }
 
         .controls {
             display: flex;
-            gap: 0.5rem;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
-        button {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-        }
-
-        .btn-primary {
-            background: var(--accent-blue);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #2563eb;
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: var(--bg-secondary);
-            color: var(--text-secondary);
+        .btn {
+            font-family: inherit;
+            padding: 6px 12px;
+            border-radius: 9px;
             border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
         }
 
-        .btn-secondary:hover {
-            background: var(--border);
-            color: var(--text-primary);
+        .btn:hover {
+            border-color: var(--indigo);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-accent {
+            background: var(--indigo-soft);
+            color: var(--indigo);
+            border-color: transparent;
+        }
+
+        .btn-accent:hover {
+            border-color: var(--indigo);
+        }
+
+        .btn-amber {
+            background: var(--amber-soft);
+            color: var(--amber);
+            border-color: transparent;
+        }
+
+        .btn-amber:hover {
+            border-color: var(--amber);
         }
 
         .btn-danger {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: var(--rose-soft);
+            color: var(--rose);
+            border-color: transparent;
         }
 
         .btn-danger:hover {
-            background: rgba(239, 68, 68, 0.3);
+            border-color: var(--rose);
+        }
+
+        .canvas-wrap {
+            width: 100%;
+            height: 440px;
+            position: relative;
         }
 
         #canvas {
             width: 100%;
-            height: 400px;
-            background: var(--bg-secondary);
+            height: 100%;
+            background: var(--canvas-bg);
             border-radius: 12px;
+            border: 1px solid var(--border);
             cursor: crosshair;
             display: block;
+            touch-action: none;
         }
 
         .hint {
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            padding: 0.75rem;
-            background: rgba(59, 130, 246, 0.1);
-            border-radius: 8px;
-            border: 1px dashed var(--border);
+            font-size: 0.82rem;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            border-radius: 10px;
+            border: 1px dashed var(--border-strong);
         }
 
         .sidebar {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 16px;
         }
 
-        .stats-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .stats-card h3 {
-            font-size: 0.85rem;
+        .card h3 {
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: var(--text-muted);
-            margin-bottom: 1rem;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-subtle);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .mode-btn {
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 7px 8px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--indigo);
+            color: #ffffff;
+        }
+
+        .mode-note {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            line-height: 1.45;
         }
 
         .stat-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.75rem 0;
+            padding: 9px 0;
             border-bottom: 1px solid var(--border);
         }
 
         .stat-row:last-child {
             border-bottom: none;
+            padding-bottom: 0;
         }
 
         .stat-label {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 10px;
         }
 
         .stat-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
         }
 
-        .stat-icon.mean { background: rgba(6, 182, 212, 0.2); }
-        .stat-icon.variance { background: rgba(139, 92, 246, 0.2); }
-        .stat-icon.std { background: rgba(236, 72, 153, 0.2); }
-        .stat-icon.count { background: rgba(249, 115, 22, 0.2); }
+        .stat-icon.count { background: var(--amber-soft); color: var(--amber); }
+        .stat-icon.mean { background: var(--cyan-soft); color: var(--cyan); }
+        .stat-icon.variance { background: var(--violet-soft); color: var(--violet); }
+        .stat-icon.std { background: var(--rose-soft); color: var(--rose); }
 
         .stat-name {
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             color: var(--text-secondary);
+            font-weight: 500;
         }
 
         .stat-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.25rem;
-            font-weight: 600;
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
         }
 
-        .stat-value.mean { color: var(--accent-cyan); }
-        .stat-value.variance { color: var(--accent-purple); }
-        .stat-value.std { color: var(--accent-pink); }
-        .stat-value.count { color: var(--accent-orange); }
-
-        .formula-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .formula-card h3 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
+        .stat-value.count { color: var(--amber); }
+        .stat-value.mean { color: var(--cyan); }
+        .stat-value.variance { color: var(--violet); }
+        .stat-value.std { color: var(--rose); }
 
         .formula {
-            background: var(--bg-secondary);
+            background: var(--bg-subtle);
             border-radius: 10px;
-            padding: 1rem;
-            margin-bottom: 0.75rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            border-left: 3px solid var(--accent-blue);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--indigo);
         }
 
         .formula:last-child {
@@ -302,51 +410,39 @@
         }
 
         .formula-name {
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
-            margin-bottom: 0.5rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin-bottom: 4px;
+            font-family: var(--font-sans);
+            font-weight: 600;
         }
 
         .formula-content {
-            color: var(--text-primary);
-            line-height: 1.6;
+            color: var(--text-main);
+            line-height: 1.5;
         }
 
         .formula-content .symbol {
-            color: var(--accent-cyan);
+            color: var(--cyan);
+            font-weight: 700;
         }
 
         .formula-content .operator {
-            color: var(--accent-pink);
-        }
-
-        .legend-card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .legend-card h3 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
+            color: var(--rose);
+            font-weight: 700;
         }
 
         .legend-items {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
+            gap: 8px;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            font-size: 0.9rem;
+            gap: 10px;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
@@ -354,27 +450,31 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .legend-line {
-            width: 24px;
+            width: 22px;
             height: 3px;
             border-radius: 2px;
+            flex-shrink: 0;
         }
 
         .legend-area {
-            width: 24px;
+            width: 22px;
             height: 12px;
             border-radius: 3px;
-            opacity: 0.4;
+            flex-shrink: 0;
+            border: 1px dashed var(--rose);
+            background: var(--rose-soft);
         }
 
         .toggle-container {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 14px;
             border-top: 1px solid var(--border);
         }
 
@@ -382,27 +482,29 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
 
         .toggle-label {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
         }
 
         .toggle {
             position: relative;
-            width: 44px;
+            width: 42px;
             height: 24px;
-            background: var(--bg-secondary);
+            background: var(--bg-subtle);
             border-radius: 12px;
             cursor: pointer;
-            border: 1px solid var(--border);
-            transition: all 0.2s ease;
+            border: 1px solid var(--border-strong);
+            transition: background 0.18s ease, border-color 0.18s ease;
+            flex-shrink: 0;
         }
 
         .toggle.active {
-            background: var(--accent-blue);
-            border-color: var(--accent-blue);
+            background: var(--indigo);
+            border-color: var(--indigo);
         }
 
         .toggle::after {
@@ -412,26 +514,27 @@
             left: 2px;
             width: 18px;
             height: 18px;
-            background: white;
+            background: #ffffff;
             border-radius: 50%;
-            transition: all 0.2s ease;
+            transition: left 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
         }
 
         .toggle.active::after {
-            left: 22px;
+            left: 20px;
         }
 
         .explanation-section {
-            margin-top: 2rem;
+            margin-top: 20px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
+            gap: 16px;
         }
 
         .explanation-card {
             background: var(--bg-card);
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 18px;
             border: 1px solid var(--border);
             position: relative;
             overflow: hidden;
@@ -446,183 +549,199 @@
             height: 100%;
         }
 
-        .explanation-card.mean::before { background: var(--accent-cyan); }
-        .explanation-card.variance::before { background: var(--accent-purple); }
-        .explanation-card.std::before { background: var(--accent-pink); }
+        .explanation-card.mean::before { background: var(--cyan); }
+        .explanation-card.variance::before { background: var(--violet); }
+        .explanation-card.std::before { background: var(--rose); }
 
         .explanation-card h4 {
-            font-size: 1.1rem;
-            margin-bottom: 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 8px;
         }
 
-        .explanation-card.mean h4 { color: var(--accent-cyan); }
-        .explanation-card.variance h4 { color: var(--accent-purple); }
-        .explanation-card.std h4 { color: var(--accent-pink); }
+        .explanation-card.mean h4 { color: var(--cyan); }
+        .explanation-card.variance h4 { color: var(--violet); }
+        .explanation-card.std h4 { color: var(--rose); }
 
         .explanation-card p {
             color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.6;
+            font-size: 0.86rem;
+            line-height: 1.55;
         }
 
         .ml-hint {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            background: var(--indigo-soft);
             border-radius: 8px;
-            padding: 0.75rem;
-            margin-top: 1rem;
+            padding: 10px 12px;
+            margin-top: 12px;
             font-size: 0.8rem;
-            color: var(--accent-blue);
-            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
         }
 
         .ml-hint strong {
-            color: var(--accent-cyan);
+            color: var(--indigo);
         }
 
-        @media (max-width: 1200px) {
+        @media (max-width: 1120px) {
             .main-grid {
                 grid-template-columns: 1fr;
             }
-            
             .sidebar {
                 display: grid;
                 grid-template-columns: repeat(2, 1fr);
             }
-            
             .explanation-section {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 720px) {
             .container {
-                padding: 1rem;
+                padding: 14px 12px 32px;
             }
-            
-            h1 {
-                font-size: 1.75rem;
-            }
-            
             .sidebar {
                 grid-template-columns: 1fr;
+            }
+            .canvas-wrap {
+                height: 380px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📊 Statistik Grundlagen</h1>
-            <p class="subtitle">Interaktive Visualisierung für Machine Learning</p>
-        </header>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>📊 Statistik Grundlagen</h1>
+                <p>Mittelwert, Abweichungen, Varianz &amp; Standardabweichung interaktiv erkunden</p>
+            </div>
+            <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+            </button>
+        </div>
+    </header>
 
+    <div class="container">
         <div class="main-grid">
-            <div class="canvas-section">
+            <div class="card canvas-section">
                 <div class="canvas-header">
                     <div class="canvas-title">
-                        <span></span>
-                        Datenvisualisierung
+                        <span class="dot"></span>
+                        Datenvisualisierung auf der Zahlengerade (0 – 100)
                     </div>
                     <div class="controls">
-                        <button class="btn-secondary" onclick="addRandomPoints(5)">+5 Zufallspunkte</button>
-                        <button class="btn-secondary" onclick="addRandomPoints(10)">+10 Zufallspunkte</button>
-                        <button class="btn-danger" onclick="clearPoints()">Zurücksetzen</button>
+                        <button class="btn btn-accent" type="button" onclick="loadPreset('balanced')">Symmetrisch</button>
+                        <button class="btn btn-amber" type="button" onclick="loadPreset('outlier')">Mit Ausreißer</button>
+                        <button class="btn" type="button" onclick="addRandomPoints(5)">+5 Zufall</button>
+                        <button class="btn btn-danger" type="button" onclick="clearPoints()">Zurücksetzen</button>
                     </div>
                 </div>
-                <canvas id="canvas"></canvas>
-                <p class="hint">💡 Klicke in das Diagramm, um Datenpunkte hinzuzufügen. Ziehe Punkte, um sie zu verschieben.</p>
+                <div class="canvas-wrap">
+                    <canvas id="canvas"></canvas>
+                </div>
+                <p class="hint">
+                    💡 <strong>Klick</strong> fügt einen Datenpunkt hinzu · <strong>Ziehen</strong> (Maus &amp; Touch) verschiebt Punkte · <strong>Rechtsklick / Doppelklick</strong> löscht einen Punkt.
+                </p>
             </div>
 
             <div class="sidebar">
-                <div class="stats-card">
-                    <h3>📈 Berechnete Werte</h3>
+                <div class="card">
+                    <h3>📈 Berechnete Kennzahlen</h3>
+                    <div class="mode-switch" role="group" aria-label="Varianz-Modus">
+                        <button type="button" class="mode-btn active" id="btnSample" onclick="setVarianceMode('sample')">Stichprobe (n−1)</button>
+                        <button type="button" class="mode-btn" id="btnPopulation" onclick="setVarianceMode('population')">Population (n)</button>
+                    </div>
+                    <div class="mode-note" id="modeNote">
+                        <strong>Bessel-Korrektur (n−1):</strong> Standard in <code>pandas</code> &amp; <code>scipy</code> für unverzerrte Varianzschätzung aus Stichproben.
+                    </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon count">📍</div>
-                            <span class="stat-name">Anzahl (n)</span>
+                            <div class="stat-icon count">n</div>
+                            <span class="stat-name">Anzahl Datenpunkte</span>
                         </div>
                         <span class="stat-value count" id="count">0</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon mean">μ</div>
+                            <div class="stat-icon mean" id="meanIcon">x̄</div>
                             <span class="stat-name">Mittelwert</span>
                         </div>
                         <span class="stat-value mean" id="mean">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon variance">σ²</div>
-                            <span class="stat-name">Varianz</span>
+                            <div class="stat-icon variance" id="varIcon">s²</div>
+                            <span class="stat-name" id="varName">Stichprobenvarianz</span>
                         </div>
                         <span class="stat-value variance" id="variance">–</span>
                     </div>
                     <div class="stat-row">
                         <div class="stat-label">
-                            <div class="stat-icon std">σ</div>
+                            <div class="stat-icon std" id="stdIcon">s</div>
                             <span class="stat-name">Standardabweichung</span>
                         </div>
                         <span class="stat-value std" id="std">–</span>
                     </div>
                 </div>
 
-                <div class="formula-card">
+                <div class="card">
                     <h3>📐 Formeln</h3>
                     <div class="formula">
                         <div class="formula-name">Mittelwert (arithmetisches Mittel)</div>
-                        <div class="formula-content">
-                            <span class="symbol">μ</span> <span class="operator">=</span> (Σ xᵢ) <span class="operator">/</span> n
+                        <div class="formula-content" id="formulaMean">
+                            <span class="symbol">x̄</span> <span class="operator">=</span> (Σ xᵢ) <span class="operator">/</span> n
                         </div>
                     </div>
                     <div class="formula">
-                        <div class="formula-name">Varianz (mittlere quadratische Abweichung)</div>
-                        <div class="formula-content">
-                            <span class="symbol">σ²</span> <span class="operator">=</span> Σ(xᵢ <span class="operator">-</span> μ)² <span class="operator">/</span> n
+                        <div class="formula-name" id="formulaVarTitle">Stichprobenvarianz (Bessel-Korrektur)</div>
+                        <div class="formula-content" id="formulaVar">
+                            <span class="symbol">s²</span> <span class="operator">=</span> Σ(xᵢ <span class="operator">−</span> x̄)² <span class="operator">/</span> (n <span class="operator">−</span> 1)
                         </div>
                     </div>
                     <div class="formula">
                         <div class="formula-name">Standardabweichung</div>
-                        <div class="formula-content">
-                            <span class="symbol">σ</span> <span class="operator">=</span> √<span class="symbol">σ²</span>
+                        <div class="formula-content" id="formulaStd">
+                            <span class="symbol">s</span> <span class="operator">=</span> √<span class="symbol">s²</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="legend-card">
-                    <h3>🎨 Legende</h3>
+                <div class="card">
+                    <h3>🎨 Legende &amp; Ebenen</h3>
                     <div class="legend-items">
                         <div class="legend-item">
-                            <div class="legend-dot" style="background: var(--accent-blue);"></div>
+                            <div class="legend-dot" style="background: var(--indigo);"></div>
                             Datenpunkte (xᵢ)
                         </div>
                         <div class="legend-item">
-                            <div class="legend-line" style="background: var(--accent-cyan);"></div>
-                            Mittelwert (μ)
+                            <div class="legend-line" style="background: var(--cyan);"></div>
+                            Mittelwert (<span id="legendMeanSym">x̄</span>)
                         </div>
                         <div class="legend-item">
-                            <div class="legend-area" style="background: var(--accent-pink);"></div>
-                            Standardabweichung (±σ)
+                            <div class="legend-area"></div>
+                            Standardabweichung (<span id="legendStdSym">±s</span>)
                         </div>
                         <div class="legend-item">
-                            <div class="legend-line" style="background: var(--accent-purple); opacity: 0.5;"></div>
-                            Abweichungen vom Mittelwert
+                            <div class="legend-line" style="background: var(--emerald);"></div>
+                            Positive Abweichung (xᵢ &gt; Mittelwert)
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-line" style="background: var(--amber);"></div>
+                            Negative Abweichung (xᵢ &lt; Mittelwert)
                         </div>
                     </div>
                     <div class="toggle-container">
                         <div class="toggle-item">
                             <span class="toggle-label">Mittelwert anzeigen</span>
-                            <div class="toggle active" id="toggleMean" onclick="toggleOption('showMean')"></div>
+                            <button type="button" class="toggle active" id="toggleMean" aria-label="Mittelwert umschalten" onclick="toggleOption('showMean', this)"></button>
                         </div>
                         <div class="toggle-item">
-                            <span class="toggle-label">Abweichungen anzeigen</span>
-                            <div class="toggle active" id="toggleDeviations" onclick="toggleOption('showDeviations')"></div>
+                            <span class="toggle-label">Abweichungen aufgefächert anzeigen</span>
+                            <button type="button" class="toggle active" id="toggleDeviations" aria-label="Abweichungen umschalten" onclick="toggleOption('showDeviations', this)"></button>
                         </div>
                         <div class="toggle-item">
-                            <span class="toggle-label">Std.-Bereich anzeigen</span>
-                            <div class="toggle active" id="toggleStd" onclick="toggleOption('showStdRange')"></div>
+                            <span class="toggle-label">Std.-Bereich (±1σ / ±1s)</span>
+                            <button type="button" class="toggle active" id="toggleStd" aria-label="Standardabweichungsbereich umschalten" onclick="toggleOption('showStdRange', this)"></button>
                         </div>
                     </div>
                 </div>
@@ -631,24 +750,24 @@
 
         <div class="explanation-section">
             <div class="explanation-card mean">
-                <h4>μ Mittelwert</h4>
-                <p>Der <strong>Mittelwert</strong> (auch Durchschnitt genannt) ist der zentrale Wert aller Datenpunkte. Er zeigt den "Schwerpunkt" der Daten.</p>
+                <h4>x̄ / μ Mittelwert</h4>
+                <p>Der <strong>Mittelwert</strong> ist der Schwerpunkt aller Datenpunkte. Probiere das Preset <em>„Mit Ausreißer“</em> aus und beobachte, wie ein einziger Extremwert den Mittelwert stark zu sich zieht.</p>
                 <div class="ml-hint">
-                    <strong>ML-Relevanz:</strong> Wird für Feature-Normalisierung (z.B. Z-Score) und als Baseline für Modelle verwendet.
+                    <strong>ML-Relevanz:</strong> Grundlage für Feature-Zentrierung (Z-Score) und einfache Regressions-Baselines.
                 </div>
             </div>
             <div class="explanation-card variance">
-                <h4>σ² Varianz</h4>
-                <p>Die <strong>Varianz</strong> misst, wie stark die Datenpunkte um den Mittelwert streuen. Sie ist die durchschnittliche quadrierte Abweichung.</p>
+                <h4>s² / σ² Varianz</h4>
+                <p>Die <strong>Varianz</strong> mittelt die quadrierten Abweichungen vom Mittelwert. Bei Stichproben teilt man durch <strong>n − 1</strong> (Bessel-Korrektur), da der geschätzte Mittelwert x̄ einen Freiheitsgrad verbraucht.</p>
                 <div class="ml-hint">
-                    <strong>ML-Relevanz:</strong> Hohe Varianz kann auf informative Features hinweisen. Wichtig für PCA und Feature Selection.
+                    <strong>ML-Relevanz:</strong> Zentral für PCA (Varianzmaximierung) und Feature-Selektion. In <code>pandas</code> ist <code>ddof=1</code> (Stichprobe) Standard.
                 </div>
             </div>
             <div class="explanation-card std">
-                <h4>σ Standardabweichung</h4>
-                <p>Die <strong>Standardabweichung</strong> ist die Wurzel der Varianz und hat dieselbe Einheit wie die Originaldaten – leichter zu interpretieren!</p>
+                <h4>s / σ Standardabweichung</h4>
+                <p>Die <strong>Standardabweichung</strong> ist die Quadratwurzel der Varianz und besitzt wieder dieselbe Einheit wie die Originaldaten – dadurch lässt sich die typische Streuung direkt ablesen.</p>
                 <div class="ml-hint">
-                    <strong>ML-Relevanz:</strong> Essentiell für Standardisierung (StandardScaler) und Outlier-Erkennung (>3σ).
+                    <strong>ML-Relevanz:</strong> Basis für <code>StandardScaler</code> und einfache Ausreißer-Regeln (z. B. Werte außerhalb von ±2s oder ±3s).
                 </div>
             </div>
         </div>
@@ -657,36 +776,59 @@
     <script>
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
-        
+
         let points = [];
+        let varianceMode = 'sample'; // 'sample' (n-1) | 'population' (n)
+        let activePointerId = null;
         let draggedPoint = null;
-        let options = {
+        let hoveredPoint = -1;
+        let canvasWidth = 600;
+        let canvasHeight = 440;
+
+        const options = {
             showMean: true,
             showDeviations: true,
             showStdRange: true
         };
 
-        const colors = {
-            point: '#3b82f6',
-            pointHover: '#60a5fa',
-            mean: '#06b6d4',
-            deviation: 'rgba(139, 92, 246, 0.4)',
-            stdRange: 'rgba(236, 72, 153, 0.15)',
-            stdBorder: 'rgba(236, 72, 153, 0.5)',
-            grid: 'rgba(45, 58, 79, 0.5)',
-            axis: '#64748b',
-            text: '#94a3b8'
-        };
+        function getThemeColors() {
+            const s = getComputedStyle(document.documentElement);
+            const get = (v) => s.getPropertyValue(v).trim();
+            return {
+                bg: get('--canvas-bg'),
+                grid: get('--canvas-grid'),
+                axis: get('--canvas-axis'),
+                text: get('--canvas-text'),
+                muted: get('--canvas-muted'),
+                point: get('--canvas-point'),
+                pointHover: get('--canvas-point-hover'),
+                pointStroke: get('--canvas-point-stroke'),
+                mean: get('--canvas-mean'),
+                stdFill: get('--canvas-std-fill'),
+                stdBorder: get('--canvas-std-border'),
+                devPos: get('--canvas-dev-pos'),
+                devNeg: get('--canvas-dev-neg'),
+                devGuide: get('--canvas-dev-guide')
+            };
+        }
 
-        function resizeCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            ctx.scale(dpr, dpr);
-            canvas.style.width = rect.width + 'px';
-            canvas.style.height = rect.height + 'px';
-            draw();
+        function getLayout() {
+            const padX = Math.max(36, Math.min(54, canvasWidth * 0.06));
+            const padTop = 44;
+            const padBottom = 86;
+            const axisY = canvasHeight - padBottom;
+            const plotW = Math.max(100, canvasWidth - padX * 2);
+            return { padX, padTop, padBottom, axisY, plotW };
+        }
+
+        function valueToCanvas(value) {
+            const { padX, plotW } = getLayout();
+            return padX + (value / 100) * plotW;
+        }
+
+        function canvasToValue(x) {
+            const { padX, plotW } = getLayout();
+            return Math.max(0, Math.min(100, ((x - padX) / plotW) * 100));
         }
 
         function getCanvasCoords(e) {
@@ -697,234 +839,410 @@
             };
         }
 
-        function valueToCanvas(value) {
+        function resizeCanvas() {
             const rect = canvas.getBoundingClientRect();
-            const padding = 50;
-            const width = rect.width - padding * 2;
-            return padding + (value / 100) * width;
-        }
-
-        function canvasToValue(x) {
-            const rect = canvas.getBoundingClientRect();
-            const padding = 50;
-            const width = rect.width - padding * 2;
-            return Math.max(0, Math.min(100, ((x - padding) / width) * 100));
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
         }
 
         function calculateStats() {
-            if (points.length === 0) {
+            const n = points.length;
+            if (n === 0) {
                 return { mean: null, variance: null, std: null };
             }
-            
-            const mean = points.reduce((a, b) => a + b, 0) / points.length;
-            const variance = points.reduce((sum, x) => sum + Math.pow(x - mean, 2), 0) / points.length;
-            const std = Math.sqrt(variance);
-            
-            return { mean, variance, std };
+            const mean = points.reduce((a, b) => a + b, 0) / n;
+            const sumSq = points.reduce((sum, x) => sum + Math.pow(x - mean, 2), 0);
+            if (varianceMode === 'sample') {
+                if (n < 2) {
+                    return { mean, variance: null, std: null };
+                }
+                const variance = sumSq / (n - 1);
+                return { mean, variance, std: Math.sqrt(variance) };
+            }
+            const variance = sumSq / n;
+            return { mean, variance, std: Math.sqrt(variance) };
+        }
+
+        function setVarianceMode(mode) {
+            varianceMode = mode;
+            document.getElementById('btnSample').classList.toggle('active', mode === 'sample');
+            document.getElementById('btnPopulation').classList.toggle('active', mode === 'population');
+
+            const isSample = mode === 'sample';
+            document.getElementById('modeNote').innerHTML = isSample
+                ? '<strong>Bessel-Korrektur (n−1):</strong> Standard in <code>pandas</code> &amp; <code>scipy</code> für unverzerrte Varianzschätzung aus Stichproben.'
+                : '<strong>Populationsvarianz (÷ n):</strong> Gilt, wenn alle Elemente der Grundgesamtheit vorliegen (<code>ddof=0</code> in <code>numpy</code>).';
+
+            document.getElementById('meanIcon').textContent = isSample ? 'x̄' : 'μ';
+            document.getElementById('varIcon').textContent = isSample ? 's²' : 'σ²';
+            document.getElementById('varName').textContent = isSample ? 'Stichprobenvarianz' : 'Populationsvarianz';
+            document.getElementById('stdIcon').textContent = isSample ? 's' : 'σ';
+            document.getElementById('legendMeanSym').textContent = isSample ? 'x̄' : 'μ';
+            document.getElementById('legendStdSym').textContent = isSample ? '±s' : '±σ';
+
+            document.getElementById('formulaMean').innerHTML = isSample
+                ? '<span class="symbol">x̄</span> <span class="operator">=</span> (Σ xᵢ) <span class="operator">/</span> n'
+                : '<span class="symbol">μ</span> <span class="operator">=</span> (Σ xᵢ) <span class="operator">/</span> n';
+            document.getElementById('formulaVarTitle').textContent = isSample
+                ? 'Stichprobenvarianz (Bessel-Korrektur)'
+                : 'Populationsvarianz (Grundgesamtheit)';
+            document.getElementById('formulaVar').innerHTML = isSample
+                ? '<span class="symbol">s²</span> <span class="operator">=</span> Σ(xᵢ <span class="operator">−</span> x̄)² <span class="operator">/</span> (n <span class="operator">−</span> 1)'
+                : '<span class="symbol">σ²</span> <span class="operator">=</span> Σ(xᵢ <span class="operator">−</span> μ)² <span class="operator">/</span> n';
+            document.getElementById('formulaStd').innerHTML = isSample
+                ? '<span class="symbol">s</span> <span class="operator">=</span> √<span class="symbol">s²</span>'
+                : '<span class="symbol">σ</span> <span class="operator">=</span> √<span class="symbol">σ²</span>';
+
+            updateDisplay();
+            draw();
         }
 
         function updateDisplay() {
             const stats = calculateStats();
-            
             document.getElementById('count').textContent = points.length;
             document.getElementById('mean').textContent = stats.mean !== null ? stats.mean.toFixed(2) : '–';
-            document.getElementById('variance').textContent = stats.variance !== null ? stats.variance.toFixed(2) : '–';
-            document.getElementById('std').textContent = stats.std !== null ? stats.std.toFixed(2) : '–';
+            document.getElementById('variance').textContent = stats.variance !== null
+                ? stats.variance.toFixed(2)
+                : (varianceMode === 'sample' && points.length === 1 ? 'n≥2 nötig' : '–');
+            document.getElementById('std').textContent = stats.std !== null
+                ? stats.std.toFixed(2)
+                : (varianceMode === 'sample' && points.length === 1 ? 'n≥2 nötig' : '–');
         }
 
         function draw() {
-            const rect = canvas.getBoundingClientRect();
-            const width = rect.width;
-            const height = rect.height;
-            const padding = 50;
-            const dataAreaWidth = width - padding * 2;
-            const yCenter = height / 2;
+            const c = getThemeColors();
+            const { padX, padTop, axisY, plotW } = getLayout();
+            const isSample = varianceMode === 'sample';
+            const meanSym = isSample ? 'x̄' : 'μ';
+            const stdSym = isSample ? 's' : 'σ';
 
-            ctx.clearRect(0, 0, width, height);
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            ctx.fillStyle = c.bg;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-            // Grid
-            ctx.strokeStyle = colors.grid;
+            // Vertical grid lines & tick labels
+            ctx.strokeStyle = c.grid;
             ctx.lineWidth = 1;
+            ctx.fillStyle = c.muted;
+            ctx.font = '12px JetBrains Mono, ui-monospace, monospace';
+            ctx.textAlign = 'center';
+
             for (let i = 0; i <= 10; i++) {
-                const x = padding + (i / 10) * dataAreaWidth;
+                const x = padX + (i / 10) * plotW;
                 ctx.beginPath();
-                ctx.moveTo(x, padding);
-                ctx.lineTo(x, height - padding);
+                ctx.moveTo(x, padTop);
+                ctx.lineTo(x, axisY);
                 ctx.stroke();
+
+                // Tick mark
+                ctx.strokeStyle = c.axis;
+                ctx.beginPath();
+                ctx.moveTo(x, axisY - 4);
+                ctx.lineTo(x, axisY + 4);
+                ctx.stroke();
+                ctx.strokeStyle = c.grid;
+
+                ctx.fillText(String(i * 10), x, canvasHeight - 14);
             }
 
-            // X-Axis
-            ctx.strokeStyle = colors.axis;
+            // Main horizontal axis
+            ctx.strokeStyle = c.axis;
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(padding, yCenter);
-            ctx.lineTo(width - padding, yCenter);
+            ctx.moveTo(padX, axisY);
+            ctx.lineTo(padX + plotW, axisY);
             ctx.stroke();
-
-            // Axis labels
-            ctx.fillStyle = colors.text;
-            ctx.font = '12px JetBrains Mono';
-            ctx.textAlign = 'center';
-            for (let i = 0; i <= 10; i++) {
-                const x = padding + (i / 10) * dataAreaWidth;
-                const value = i * 10;
-                ctx.fillText(value.toString(), x, height - padding + 20);
-            }
 
             const stats = calculateStats();
 
             if (stats.mean !== null && points.length > 0) {
                 const meanX = valueToCanvas(stats.mean);
 
-                // Standard deviation range
-                if (options.showStdRange && stats.std > 0) {
+                // Standard deviation band (±1s / ±1σ)
+                if (options.showStdRange && stats.std !== null && stats.std > 0) {
                     const stdLeftX = valueToCanvas(Math.max(0, stats.mean - stats.std));
                     const stdRightX = valueToCanvas(Math.min(100, stats.mean + stats.std));
-                    
-                    ctx.fillStyle = colors.stdRange;
-                    ctx.fillRect(stdLeftX, padding, stdRightX - stdLeftX, height - padding * 2);
-                    
-                    ctx.strokeStyle = colors.stdBorder;
-                    ctx.lineWidth = 2;
+
+                    ctx.fillStyle = c.stdFill;
+                    ctx.fillRect(stdLeftX, padTop, stdRightX - stdLeftX, axisY - padTop);
+
+                    ctx.strokeStyle = c.stdBorder;
+                    ctx.lineWidth = 1.75;
                     ctx.setLineDash([5, 5]);
                     ctx.beginPath();
-                    ctx.moveTo(stdLeftX, padding);
-                    ctx.lineTo(stdLeftX, height - padding);
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.moveTo(stdRightX, padding);
-                    ctx.lineTo(stdRightX, height - padding);
+                    ctx.moveTo(stdLeftX, padTop);
+                    ctx.lineTo(stdLeftX, axisY);
+                    ctx.moveTo(stdRightX, padTop);
+                    ctx.lineTo(stdRightX, axisY);
                     ctx.stroke();
                     ctx.setLineDash([]);
 
-                    // Labels for std range
-                    ctx.fillStyle = colors.stdBorder;
-                    ctx.font = '11px JetBrains Mono';
+                    ctx.fillStyle = c.stdBorder;
+                    ctx.font = '600 11px JetBrains Mono, ui-monospace, monospace';
                     ctx.textAlign = 'center';
-                    ctx.fillText('-σ', stdLeftX, padding - 8);
-                    ctx.fillText('+σ', stdRightX, padding - 8);
+                    ctx.fillText(`−${stdSym}`, stdLeftX, padTop - 8);
+                    ctx.fillText(`+${stdSym}`, stdRightX, padTop - 8);
                 }
 
-                // Deviation lines
+                // Fanned-out deviation lines (vertically staggered lanes above the axis)
                 if (options.showDeviations) {
-                    ctx.strokeStyle = colors.deviation;
-                    ctx.lineWidth = 2;
-                    points.forEach(point => {
-                        const pointX = valueToCanvas(point);
+                    const sorted = points
+                        .map((val, idx) => ({ val, idx, diff: val - stats.mean }))
+                        .sort((a, b) => a.val - b.val);
+
+                    const devTop = padTop + 16;
+                    const devBottom = axisY - 22;
+                    const availH = Math.max(40, devBottom - devTop);
+                    const laneStep = sorted.length > 1
+                        ? Math.min(24, availH / (sorted.length - 1))
+                        : 0;
+
+                    sorted.forEach((item, rank) => {
+                        const px = valueToCanvas(item.val);
+                        const yLane = sorted.length === 1
+                            ? (devTop + devBottom) / 2
+                            : devBottom - rank * laneStep;
+                        const isPos = item.diff >= 0;
+                        const strokeCol = isPos ? c.devPos : c.devNeg;
+                        const isActive = item.idx === draggedPoint || item.idx === hoveredPoint;
+
+                        // Subtle vertical connector from axis point to its lane
+                        ctx.strokeStyle = c.devGuide;
+                        ctx.lineWidth = isActive ? 1.5 : 1;
+                        ctx.setLineDash([3, 3]);
                         ctx.beginPath();
-                        ctx.moveTo(pointX, yCenter - 8);
-                        ctx.lineTo(meanX, yCenter - 8);
+                        ctx.moveTo(px, axisY - 8);
+                        ctx.lineTo(px, yLane);
                         ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Horizontal deviation segment from meanX to px
+                        ctx.strokeStyle = strokeCol;
+                        ctx.lineWidth = isActive ? 3.5 : 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(meanX, yLane);
+                        ctx.lineTo(px, yLane);
+                        ctx.stroke();
+
+                        // Small endpoint marker on the lane
+                        ctx.fillStyle = strokeCol;
+                        ctx.beginPath();
+                        ctx.arc(px, yLane, isActive ? 4 : 3, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Signed deviation label if lanes are roomy enough or hovered
+                        if (Math.abs(px - meanX) > 36 && (laneStep >= 15 || sorted.length <= 8 || isActive)) {
+                            const midX = (meanX + px) / 2;
+                            const sign = item.diff >= 0 ? '+' : '−';
+                            const label = `${sign}${Math.abs(item.diff).toFixed(1)}`;
+                            ctx.font = isActive
+                                ? '700 11px JetBrains Mono, ui-monospace, monospace'
+                                : '600 10px JetBrains Mono, ui-monospace, monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillStyle = strokeCol;
+                            ctx.fillText(label, midX, yLane - 4);
+                        }
                     });
                 }
 
-                // Mean line
+                // Mean vertical line
                 if (options.showMean) {
-                    ctx.strokeStyle = colors.mean;
-                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = c.mean;
+                    ctx.lineWidth = 2.5;
                     ctx.beginPath();
-                    ctx.moveTo(meanX, padding);
-                    ctx.lineTo(meanX, height - padding);
+                    ctx.moveTo(meanX, padTop);
+                    ctx.lineTo(meanX, axisY);
                     ctx.stroke();
 
-                    // Mean label
-                    ctx.fillStyle = colors.mean;
-                    ctx.font = 'bold 14px JetBrains Mono';
+                    const labelText = `${meanSym} = ${stats.mean.toFixed(1)}`;
+                    const clampedX = Math.max(padX + 34, Math.min(padX + plotW - 34, meanX));
+                    ctx.fillStyle = c.mean;
+                    ctx.font = '700 13px JetBrains Mono, ui-monospace, monospace';
                     ctx.textAlign = 'center';
-                    ctx.fillText(`μ = ${stats.mean.toFixed(1)}`, meanX, padding - 15);
+                    ctx.fillText(labelText, clampedX, padTop - 22);
                 }
             }
 
-            // Data points
-            points.forEach((point, index) => {
-                const x = valueToCanvas(point);
-                
-                // Shadow
+            // Data points + anti-overlap value labels below the axis
+            const labeled = points
+                .map((val, idx) => ({ val, idx, x: valueToCanvas(val) }))
+                .sort((a, b) => a.x - b.x);
+
+            const rowLastX = [-Infinity, -Infinity, -Infinity];
+            const minLabelGap = 36;
+
+            labeled.forEach((item) => {
+                const isActive = item.idx === draggedPoint || item.idx === hoveredPoint;
+                const r = isActive ? 9 : 7.5;
+
+                // Soft halo
                 ctx.beginPath();
-                ctx.arc(x, yCenter, 12, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(59, 130, 246, 0.3)';
+                ctx.arc(item.x, axisY, r + 4, 0, Math.PI * 2);
+                ctx.fillStyle = isActive ? 'rgba(99, 102, 241, 0.28)' : 'rgba(99, 102, 241, 0.16)';
                 ctx.fill();
 
-                // Point
+                // Point circle
                 ctx.beginPath();
-                ctx.arc(x, yCenter, 8, 0, Math.PI * 2);
-                ctx.fillStyle = colors.point;
+                ctx.arc(item.x, axisY, r, 0, Math.PI * 2);
+                ctx.fillStyle = isActive ? c.pointHover : c.point;
                 ctx.fill();
-                ctx.strokeStyle = '#1e40af';
+                ctx.strokeStyle = c.pointStroke;
                 ctx.lineWidth = 2;
                 ctx.stroke();
 
-                // Value label
-                ctx.fillStyle = colors.text;
-                ctx.font = '11px JetBrains Mono';
+                // Pick lowest available row without overlapping
+                let row = 0;
+                while (row < rowLastX.length - 1 && item.x - rowLastX[row] < minLabelGap) {
+                    row++;
+                }
+                rowLastX[row] = item.x;
+
+                const labelY = axisY + 23 + row * 15;
+                if (row > 0) {
+                    ctx.strokeStyle = c.devGuide;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(item.x, axisY + r + 1);
+                    ctx.lineTo(item.x, labelY - 10);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = isActive ? c.point : c.text;
+                ctx.font = isActive
+                    ? '700 11px JetBrains Mono, ui-monospace, monospace'
+                    : '500 11px JetBrains Mono, ui-monospace, monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(point.toFixed(1), x, yCenter + 25);
+                ctx.fillText(item.val.toFixed(1), item.x, labelY);
             });
 
-            // Empty state
             if (points.length === 0) {
-                ctx.fillStyle = colors.text;
-                ctx.font = '16px Plus Jakarta Sans';
+                ctx.fillStyle = c.muted;
+                ctx.font = '15px Inter, Segoe UI, system-ui, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Klicke hier, um Datenpunkte hinzuzufügen', width / 2, yCenter);
+                ctx.fillText('Klicke in das Diagramm, um Datenpunkte hinzuzufügen', canvasWidth / 2, (padTop + axisY) / 2);
             }
         }
 
         function findPointAt(coords) {
-            const yCenter = canvas.getBoundingClientRect().height / 2;
+            const { axisY } = getLayout();
+            let bestIdx = -1;
+            let bestDist = 18;
             for (let i = points.length - 1; i >= 0; i--) {
-                const x = valueToCanvas(points[i]);
-                const dist = Math.sqrt(Math.pow(coords.x - x, 2) + Math.pow(coords.y - yCenter, 2));
-                if (dist < 15) return i;
+                const px = valueToCanvas(points[i]);
+                const dist = Math.hypot(coords.x - px, coords.y - axisY);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = i;
+                }
             }
-            return -1;
+            return bestIdx;
         }
 
-        canvas.addEventListener('mousedown', (e) => {
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.button === 2) return; // Handled by contextmenu
             const coords = getCanvasCoords(e);
-            const pointIndex = findPointAt(coords);
-            
-            if (pointIndex >= 0) {
-                draggedPoint = pointIndex;
+            const idx = findPointAt(coords);
+
+            if (idx >= 0) {
+                draggedPoint = idx;
+                activePointerId = e.pointerId;
+                canvas.setPointerCapture(e.pointerId);
                 canvas.style.cursor = 'grabbing';
+                draw();
             } else {
                 const value = canvasToValue(coords.x);
                 points.push(value);
+                draggedPoint = points.length - 1;
+                activePointerId = e.pointerId;
+                canvas.setPointerCapture(e.pointerId);
                 updateDisplay();
                 draw();
             }
         });
 
-        canvas.addEventListener('mousemove', (e) => {
+        canvas.addEventListener('pointermove', (e) => {
             const coords = getCanvasCoords(e);
-            
-            if (draggedPoint !== null) {
+            if (draggedPoint !== null && e.pointerId === activePointerId) {
                 points[draggedPoint] = canvasToValue(coords.x);
                 updateDisplay();
                 draw();
             } else {
-                const pointIndex = findPointAt(coords);
-                canvas.style.cursor = pointIndex >= 0 ? 'grab' : 'crosshair';
+                const idx = findPointAt(coords);
+                if (idx !== hoveredPoint) {
+                    hoveredPoint = idx;
+                    canvas.style.cursor = idx >= 0 ? 'grab' : 'crosshair';
+                    draw();
+                }
             }
         });
 
-        canvas.addEventListener('mouseup', () => {
-            draggedPoint = null;
-            canvas.style.cursor = 'crosshair';
+        function endDrag(e) {
+            if (activePointerId !== null && e.pointerId === activePointerId) {
+                if (canvas.hasPointerCapture(e.pointerId)) {
+                    canvas.releasePointerCapture(e.pointerId);
+                }
+                draggedPoint = null;
+                activePointerId = null;
+                canvas.style.cursor = hoveredPoint >= 0 ? 'grab' : 'crosshair';
+                draw();
+            }
+        }
+
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+        canvas.addEventListener('pointerleave', () => {
+            if (draggedPoint === null && hoveredPoint !== -1) {
+                hoveredPoint = -1;
+                canvas.style.cursor = 'crosshair';
+                draw();
+            }
         });
 
-        canvas.addEventListener('mouseleave', () => {
-            draggedPoint = null;
-            canvas.style.cursor = 'crosshair';
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const idx = findPointAt(getCanvasCoords(e));
+            if (idx >= 0) {
+                points.splice(idx, 1);
+                hoveredPoint = -1;
+                updateDisplay();
+                draw();
+            }
         });
+
+        canvas.addEventListener('dblclick', (e) => {
+            const idx = findPointAt(getCanvasCoords(e));
+            if (idx >= 0) {
+                points.splice(idx, 1);
+                hoveredPoint = -1;
+                updateDisplay();
+                draw();
+            }
+        });
+
+        function loadPreset(type) {
+            if (type === 'balanced') {
+                points = [30, 40, 46, 50, 54, 60, 70];
+            } else if (type === 'outlier') {
+                points = [22, 26, 29, 32, 35, 38, 92];
+            }
+            hoveredPoint = -1;
+            draggedPoint = null;
+            updateDisplay();
+            draw();
+        }
 
         function addRandomPoints(count) {
             for (let i = 0; i < count; i++) {
-                // Normal distribution approximation around 50
-                const u1 = Math.random();
+                const u1 = Math.max(1e-6, Math.random());
                 const u2 = Math.random();
                 const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-                const value = Math.max(5, Math.min(95, 50 + z * 20));
+                const value = Math.max(5, Math.min(95, 50 + z * 18));
                 points.push(value);
             }
             updateDisplay();
@@ -933,45 +1251,41 @@
 
         function clearPoints() {
             points = [];
+            hoveredPoint = -1;
+            draggedPoint = null;
             updateDisplay();
             draw();
         }
 
-        function toggleOption(option) {
-            options[option] = !options[option];
-            const toggleId = 'toggle' + option.charAt(4).toUpperCase() + option.slice(5);
-            const toggleEl = document.getElementById(toggleId);
-            
-            if (option === 'showMean') toggleEl.id = 'toggleMean';
-            else if (option === 'showDeviations') toggleEl.id = 'toggleDeviations';
-            else if (option === 'showStdRange') toggleEl.id = 'toggleStd';
-            
-            document.getElementById(toggleId.replace('show', 'toggle').replace('Range', '')).classList.toggle('active', options[option]);
+        function toggleOption(key, btnEl) {
+            options[key] = !options[key];
+            btnEl.classList.toggle('active', options[key]);
             draw();
         }
 
-        // Fix toggle IDs
-        document.getElementById('toggleMean').onclick = () => {
-            options.showMean = !options.showMean;
-            document.getElementById('toggleMean').classList.toggle('active', options.showMean);
+        function applyTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+            document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+            try { localStorage.setItem('statistik_01_theme', theme); } catch (_) {}
             draw();
-        };
-        document.getElementById('toggleDeviations').onclick = () => {
-            options.showDeviations = !options.showDeviations;
-            document.getElementById('toggleDeviations').classList.toggle('active', options.showDeviations);
-            draw();
-        };
-        document.getElementById('toggleStd').onclick = () => {
-            options.showStdRange = !options.showStdRange;
-            document.getElementById('toggleStd').classList.toggle('active', options.showStdRange);
-            draw();
-        };
+        }
 
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-        
-        // Start with some example data
-        addRandomPoints(5);
+        function toggleTheme() {
+            applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+        }
+
+        const resizeObserver = new ResizeObserver(() => resizeCanvas());
+        resizeObserver.observe(canvas);
+
+        (function init() {
+            let saved = 'light';
+            try { saved = localStorage.getItem('statistik_01_theme') || 'light'; } catch (_) {}
+            applyTheme(saved === 'dark' ? 'dark' : 'light');
+            setVarianceMode('sample');
+            loadPreset('balanced');
+            resizeCanvas();
+        })();
     </script>
 </body>
 </html>

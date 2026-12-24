@@ -1,344 +1,783 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skalierungs-Demonstration</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
-    <style>
-        /* Container Styles */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1.5rem;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standardisierung vs. Normalisierung – Interaktive Skalierungs-Demo</title>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(12, 18, 32, 0.94);
+      --bg-card: #0f172a;
+      --bg-subtle: #0a101d;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --indigo: #818cf8;
+      --indigo-solid: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(52, 211, 153, 0.4);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(251, 191, 36, 0.42);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(251, 113, 133, 0.42);
+      --bar-orig: #60a5fa;
+      --bar-scaled: #818cf8;
+      --bar-outlier: #fb7185;
+      --chart-grid: rgba(148, 163, 184, 0.16);
+      --chart-axis: #64748b;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+    }
 
-        /* Typography */
-        .text-3xl {
-            font-size: 1.875rem;
-            line-height: 2.25rem;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-        }
+    html[data-theme="light"] {
+      --bg-page: #f4f7fb;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo: #4f46e5;
+      --indigo-solid: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --emerald-border: rgba(4, 120, 87, 0.32);
+      --amber: #b45309;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(180, 83, 9, 0.35);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.09);
+      --rose-border: rgba(225, 29, 72, 0.3);
+      --bar-orig: #3b82f6;
+      --bar-scaled: #4f46e5;
+      --bar-outlier: #e11d48;
+      --chart-grid: rgba(100, 116, 139, 0.18);
+      --chart-axis: #64748b;
+    }
 
-        .text-xl {
-            font-size: 1.25rem;
-            line-height: 1.75rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Button Styles */
-        .button-group {
-            margin-bottom: 1rem;
-            display: flex;
-            gap: 1rem;
-        }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
 
-        .btn {
-            padding: 0.5rem 1rem;
-            border-radius: 0.25rem;
-            border: none;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
 
-        .btn-active {
-            background-color: #3b82f6;
-            color: white;
-        }
+    @media (max-width: 760px) {
+      header { position: static; }
+    }
 
-        .btn-inactive {
-            background-color: #e5e7eb;
-        }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-        /* Alert Box */
-        .alert {
-            background-color: #f3f4f6;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
 
-        /* Chart Container */
-        .chart-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-        .chart-container {
-            height: 320px;
-            position: relative;
-        }
+    .btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
 
-        @media (max-width: 768px) {
-            .chart-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    .btn:hover { border-color: var(--indigo); }
+    .btn.active {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+    .btn-primary {
+      background: var(--indigo-solid);
+      border-color: var(--indigo-solid);
+      color: #ffffff;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-outlier.active {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .formula-grid { grid-template-columns: 1fr; }
+    }
+
+    .formula-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      transition: border-color 0.18s, background 0.18s;
+    }
+
+    .formula-card.active {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .formula-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--indigo);
+      margin: 6px 0;
+    }
+
+    .formula-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .callout {
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .callout-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+    .callout-amber strong { color: var(--amber); }
+
+    .callout-rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+    }
+    .callout-rose strong { color: var(--rose); }
+
+    .callout-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .callout-emerald strong { color: var(--emerald); }
+
+    /* Charts */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .chart-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 290px;
+      position: relative;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-k {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-v {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="text-3xl">Demonstration: Standardisierung vs. Normalisierung</h1>
-        
-        <!-- Distribution Controls -->
-        <div class="button-group">
-            <h2 class="text-xl">Datenverteilung</h2>
-            <button class="btn btn-active" id="normalDist">Normalverteilung</button>
-            <button class="btn btn-inactive" id="expDist">Exponentialverteilung</button>
-        </div>
-
-        <!-- Scaling Controls -->
-        <div class="button-group">
-            <h2 class="text-xl">Skalierungsmethode</h2>
-            <button class="btn btn-active" id="standardization">Standardisierung</button>
-            <button class="btn btn-inactive" id="normalization">Normalisierung</button>
-        </div>
-
-        <!-- Stats Display -->
-        <div class="alert">
-            <div>
-                <strong>Standardisierung (z-Score):</strong> Transformiert Daten zu Mittelwert=0 und Standardabweichung=1
-            </div>
-            <div>
-                <strong>Normalisierung (Min-Max):</strong> Skaliert Daten in den Bereich [0,1]
-            </div>
-            <div id="originalStats" class="mt-4">
-                <strong>Statistiken Original:</strong>
-            </div>
-            <div id="scaledStats">
-                <strong>Statistiken Skaliert:</strong>
-            </div>
-        </div>
-
-        <!-- Charts -->
-        <div class="chart-grid">
-            <div class="chart-container">
-                <h3 class="text-xl" style="text-align: center;">Originaldaten</h3>
-                <canvas id="originalChart"></canvas>
-            </div>
-            <div class="chart-container">
-                <h3 class="text-xl" style="text-align: center;">Skalierte Daten</h3>
-                <canvas id="scaledChart"></canvas>
-            </div>
-        </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>📏 Standardisierung vs. Normalisierung</h1>
+        <p>Direkter Vergleich von z-Score und Min-Max-Skalierung auf derselben Stichprobe – inkl. Ausreißer-Effekt</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="resample()">🎲 Neue Stichprobe</button>
+        <button class="btn" type="button" onclick="toggleTheme()" aria-label="Farbschema umschalten">
+          <span id="theme-icon">🌙</span> <span id="theme-text">Dunkel</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        class ScalingDemo {
-            constructor() {
-                this.distribution = 'normal';
-                this.scalingMethod = 'standardization';
-                this.sampleSize = 1000;
-                this.bins = 30;
-                
-                this.setupEventListeners();
-                this.createCharts();
-                this.updateData();
-            }
+  <main>
+    <section class="card">
+      <div class="controls-grid">
+        <div>
+          <div class="section-label">1. Datenverteilung (n = 1.000)</div>
+          <div class="btn-row">
+            <button id="btn-normal" class="btn active" type="button" onclick="setDistribution('normal')">Normalverteilung</button>
+            <button id="btn-exp" class="btn" type="button" onclick="setDistribution('exponential')">Exponentialverteilung</button>
+          </div>
+        </div>
 
-            generateData() {
-                let rawData;
-                if (this.distribution === 'normal') {
-                    rawData = Array.from({ length: this.sampleSize }, () => {
-                        let u = 0, v = 0;
-                        while (u === 0) u = Math.random();
-                        while (v === 0) v = Math.random();
-                        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * 20 + 100;
-                    });
-                } else {
-                    rawData = Array.from({ length: this.sampleSize }, () => {
-                        return -50 * Math.log(Math.random()) + 50;
-                    });
-                }
-                return rawData;
-            }
+        <div>
+          <div class="section-label">2. Skalierungsmethode (gleiche Stichprobe!)</div>
+          <div class="btn-row">
+            <button id="btn-std" class="btn active" type="button" onclick="setMethod('standardization')">Standardisierung (z-Score)</button>
+            <button id="btn-norm" class="btn" type="button" onclick="setMethod('normalization')">Normalisierung (Min-Max)</button>
+          </div>
+        </div>
 
-            scaleData(rawData) {
-                if (this.scalingMethod === 'standardization') {
-                    const mean = rawData.reduce((a, b) => a + b) / rawData.length;
-                    const std = Math.sqrt(
-                        rawData.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / rawData.length
-                    );
-                    return rawData.map(x => (x - mean) / std);
-                } else {
-                    const min = Math.min(...rawData);
-                    const max = Math.max(...rawData);
-                    return rawData.map(x => (x - min) / (max - min));
-                }
-            }
+        <div>
+          <div class="section-label">3. Praxis-Test: Extremwerte</div>
+          <div class="btn-row">
+            <button id="btn-outliers" class="btn btn-outlier" type="button" onclick="toggleOutliers()">⚠️ Ausreißer hinzufügen (+3 Werte)</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            calculateStats(data) {
-                const mean = data.reduce((a, b) => a + b) / data.length;
-                const std = Math.sqrt(
-                    data.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / data.length
-                );
-                return {
-                    mean: mean.toFixed(2),
-                    std: std.toFixed(2),
-                    min: Math.min(...data).toFixed(2),
-                    max: Math.max(...data).toFixed(2)
-                };
-            }
+    <section class="card">
+      <div class="section-label">Mathematische Formeln</div>
+      <div class="formula-grid">
+        <div id="formula-std" class="formula-card active">
+          <div class="formula-title">Standardisierung (z-Score)</div>
+          <div class="formula-math">z = (x − μ) / σ</div>
+          <div class="formula-desc">Zentriert die Daten auf Mittelwert <strong>μ = 0</strong> und Standardabweichung <strong>σ = 1</strong>. Kein festes Intervall — deutlich robuster gegenüber einzelnen Ausreißern.</div>
+        </div>
+        <div id="formula-norm" class="formula-card">
+          <div class="formula-title">Normalisierung (Min-Max-Skalierung)</div>
+          <div class="formula-math">x' = (x − x_min) / (x_max − x_min)</div>
+          <div class="formula-desc">Skaliert alle Werte strikt in das Intervall <strong>[0, 1]</strong>. Sehr empfindlich gegenüber Ausreißern, weil <code>x_max</code> die gesamte Skala streckt.</div>
+        </div>
+      </div>
+    </section>
 
-            createHistogram(data) {
-                const min = Math.min(...data);
-                const max = Math.max(...data);
-                const binWidth = (max - min) / this.bins;
-                
-                const histogram = Array(this.bins).fill(0);
-                const binEdges = Array(this.bins + 1);
-                
-                for (let i = 0; i <= this.bins; i++) {
-                    binEdges[i] = min + i * binWidth;
-                }
-                
-                data.forEach(value => {
-                    const binIndex = Math.min(
-                        Math.floor((value - min) / binWidth),
-                        this.bins - 1
-                    );
-                    histogram[binIndex]++;
-                });
-                
-                return {
-                    counts: histogram,
-                    labels: binEdges.slice(0, -1).map((edge, i) => 
-                        ((edge + binEdges[i + 1]) / 2).toFixed(2)
-                    )
-                };
-            }
+    <div id="insight-box"></div>
 
-            createCharts() {
-                const chartConfig = {
-                    type: 'bar',
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                title: {
-                                    display: true,
-                                    text: 'Häufigkeit'
-                                }
-                            },
-                            x: {
-                                title: {
-                                    display: true,
-                                    text: 'Wert'
-                                }
-                            }
-                        }
-                    }
-                };
+    <section class="chart-grid">
+      <div class="card">
+        <div class="chart-card-head">
+          <div class="chart-title">Originaldaten</div>
+          <div id="orig-sub" class="chart-sub"></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="originalCanvas"></canvas>
+        </div>
+        <div id="orig-stats" class="stats-grid"></div>
+      </div>
 
-                this.originalChart = new Chart(
-                    document.getElementById('originalChart'),
-                    { ...chartConfig, data: { datasets: [] } }
-                );
+      <div class="card">
+        <div class="chart-card-head">
+          <div id="scaled-title" class="chart-title">Skalierte Daten (z-Score)</div>
+          <div id="scaled-sub" class="chart-sub"></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="scaledCanvas"></canvas>
+        </div>
+        <div id="scaled-stats" class="stats-grid"></div>
+      </div>
+    </section>
 
-                this.scaledChart = new Chart(
-                    document.getElementById('scaledChart'),
-                    { ...chartConfig, data: { datasets: [] } }
-                );
-            }
+    <section class="card" style="padding: 12px 18px;">
+      <div class="legend-row" style="margin-top:0;">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--bar-orig);"></span> Originaldaten</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--bar-scaled);"></span> Skalierte Daten</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--bar-outlier);"></span> Balken mit Ausreißern</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span> Gestrichelte Linie: Mittelwert μ</span>
+      </div>
+    </section>
+  </main>
 
-            updateCharts(originalHist, scaledHist) {
-                const updateConfig = (hist, color) => ({
-                    labels: hist.labels,
-                    datasets: [{
-                        label: 'Häufigkeit',
-                        data: hist.counts,
-                        backgroundColor: color,
-                        borderWidth: 1
-                    }]
-                });
+  <script>
+    const SAMPLE_SIZE = 1000;
+    const BINS = 32;
 
-                this.originalChart.data = updateConfig(originalHist, '#93c5fd');
-                this.scaledChart.data = updateConfig(scaledHist, '#3b82f6');
-                
-                this.originalChart.update();
-                this.scaledChart.update();
-            }
+    let distribution = 'normal';
+    let scalingMethod = 'standardization';
+    let includeOutliers = false;
+    let baseSample = [];
 
-            updateStats(originalStats, scaledStats) {
-                document.getElementById('originalStats').innerHTML = `
-                    <strong>Statistiken Original:</strong> 
-                    µ=${originalStats.mean}, σ=${originalStats.std}, 
-                    Min=${originalStats.min}, Max=${originalStats.max}
-                `;
-                
-                document.getElementById('scaledStats').innerHTML = `
-                    <strong>Statistiken Skaliert:</strong> 
-                    µ=${scaledStats.mean}, σ=${scaledStats.std}, 
-                    Min=${scaledStats.min}, Max=${scaledStats.max}
-                `;
-            }
-
-            updateData() {
-                const rawData = this.generateData();
-                const scaledData = this.scaleData(rawData);
-                
-                const originalStats = this.calculateStats(rawData);
-                const scaledStats = this.calculateStats(scaledData);
-                
-                const originalHist = this.createHistogram(rawData);
-                const scaledHist = this.createHistogram(scaledData);
-                
-                this.updateCharts(originalHist, scaledHist);
-                this.updateStats(originalStats, scaledStats);
-            }
-
-            setupEventListeners() {
-                document.getElementById('normalDist').addEventListener('click', () => {
-                    this.distribution = 'normal';
-                    this.updateButtonStates();
-                    this.updateData();
-                });
-
-                document.getElementById('expDist').addEventListener('click', () => {
-                    this.distribution = 'exponential';
-                    this.updateButtonStates();
-                    this.updateData();
-                });
-
-                document.getElementById('standardization').addEventListener('click', () => {
-                    this.scalingMethod = 'standardization';
-                    this.updateButtonStates();
-                    this.updateData();
-                });
-
-                document.getElementById('normalization').addEventListener('click', () => {
-                    this.scalingMethod = 'normalization';
-                    this.updateButtonStates();
-                    this.updateData();
-                });
-            }
-
-            updateButtonStates() {
-                // Distribution buttons
-                document.getElementById('normalDist').className = 
-                    `btn ${this.distribution === 'normal' ? 'btn-active' : 'btn-inactive'}`;
-                document.getElementById('expDist').className = 
-                    `btn ${this.distribution === 'exponential' ? 'btn-active' : 'btn-inactive'}`;
-                
-                // Scaling method buttons
-                document.getElementById('standardization').className = 
-                    `btn ${this.scalingMethod === 'standardization' ? 'btn-active' : 'btn-inactive'}`;
-                document.getElementById('normalization').className = 
-                    `btn ${this.scalingMethod === 'normalization' ? 'btn-active' : 'btn-inactive'}`;
-            }
-        }
-
-        // Initialize the demo when the page loads
-        window.addEventListener('DOMContentLoaded', () => {
-            new ScalingDemo();
+    function generateBaseSample(dist) {
+      if (dist === 'normal') {
+        return Array.from({ length: SAMPLE_SIZE }, () => {
+          let u = 0, v = 0;
+          while (u === 0) u = Math.random();
+          while (v === 0) v = Math.random();
+          return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * 20 + 100;
         });
-    </script>
+      }
+      return Array.from({ length: SAMPLE_SIZE }, () => {
+        let u = 0;
+        while (u === 0) u = Math.random();
+        return -50 * Math.log(u) + 50;
+      });
+    }
+
+    function getOutliers(dist) {
+      return dist === 'normal' ? [460, 495, 530] : [780, 840, 920];
+    }
+
+    function getCurrentData() {
+      if (!includeOutliers) return baseSample.slice();
+      return baseSample.concat(getOutliers(distribution));
+    }
+
+    function scaleData(rawData, method) {
+      if (rawData.length === 0) return [];
+      if (method === 'standardization') {
+        const mean = rawData.reduce((a, b) => a + b, 0) / rawData.length;
+        const variance = rawData.reduce((a, b) => a + (b - mean) ** 2, 0) / rawData.length;
+        const std = Math.sqrt(variance);
+        // Division-by-zero guard
+        if (std === 0) return rawData.map(() => 0);
+        return rawData.map(x => (x - mean) / std);
+      }
+      const min = Math.min(...rawData);
+      const max = Math.max(...rawData);
+      const range = max - min;
+      // Division-by-zero guard
+      if (range === 0) return rawData.map(() => 0);
+      return rawData.map(x => (x - min) / range);
+    }
+
+    function calcStats(data) {
+      const n = data.length;
+      if (n === 0) return { mean: 0, std: 0, min: 0, max: 0, p95: 0 };
+      const mean = data.reduce((a, b) => a + b, 0) / n;
+      const std = Math.sqrt(data.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
+      const sorted = data.slice().sort((a, b) => a - b);
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const p95 = sorted[Math.min(n - 1, Math.floor(n * 0.95))];
+      return { mean, std, min, max, p95 };
+    }
+
+    function buildHistogram(data, outlierThreshold) {
+      const min = Math.min(...data);
+      const max = Math.max(...data);
+      const span = max - min;
+      const counts = new Array(BINS).fill(0);
+      const hasOutlier = new Array(BINS).fill(false);
+
+      if (span === 0) {
+        counts[Math.floor(BINS / 2)] = data.length;
+        return { counts, hasOutlier, min: min - 1, max: max + 1, maxCount: data.length };
+      }
+
+      const binWidth = span / BINS;
+      for (let i = 0; i < data.length; i++) {
+        const val = data[i];
+        const idx = Math.min(Math.floor((val - min) / binWidth), BINS - 1);
+        counts[idx]++;
+        if (outlierThreshold !== null && val >= outlierThreshold) {
+          hasOutlier[idx] = true;
+        }
+      }
+
+      return {
+        counts,
+        hasOutlier,
+        min,
+        max,
+        maxCount: Math.max(...counts, 1)
+      };
+    }
+
+    function formatNum(v) {
+      return Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function drawHistogram(canvasId, hist, meanVal, barColorVar) {
+      const canvas = document.getElementById(canvasId);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(document.documentElement);
+      const textMuted = cs.getPropertyValue('--text-muted').trim();
+      const gridColor = cs.getPropertyValue('--chart-grid').trim();
+      const axisColor = cs.getPropertyValue('--chart-axis').trim();
+      const barColor = cs.getPropertyValue(barColorVar).trim();
+      const outlierColor = cs.getPropertyValue('--bar-outlier').trim();
+      const amberColor = cs.getPropertyValue('--amber').trim();
+
+      const W = rect.width;
+      const H = rect.height;
+      const pad = { top: 20, right: 16, bottom: 44, left: 48 };
+      const plotW = Math.max(10, W - pad.left - pad.right);
+      const plotH = Math.max(10, H - pad.top - pad.bottom);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Horizontal grid lines & Y ticks
+      const ySteps = 4;
+      ctx.font = '11px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= ySteps; i++) {
+        const frac = i / ySteps;
+        const y = pad.top + plotH - frac * plotH;
+        const val = Math.round(frac * hist.maxCount);
+
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = textMuted;
+        ctx.fillText(String(val), pad.left - 8, y);
+      }
+
+      // Bars
+      const barW = plotW / BINS;
+      const gap = Math.min(2, barW * 0.16);
+      for (let i = 0; i < BINS; i++) {
+        const count = hist.counts[i];
+        if (count === 0) continue;
+        const rawH = (count / hist.maxCount) * plotH;
+        // Make outlier bins with tiny counts clearly visible (min 4px)
+        const h = hist.hasOutlier[i] ? Math.max(5, rawH) : Math.max(2, rawH);
+        const x = pad.left + i * barW + gap / 2;
+        const y = pad.top + plotH - h;
+        ctx.fillStyle = hist.hasOutlier[i] ? outlierColor : barColor;
+        ctx.fillRect(x, y, Math.max(1, barW - gap), h);
+      }
+
+      // Axes
+      ctx.strokeStyle = axisColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+
+      // Mean dashed line
+      if (hist.max > hist.min) {
+        const meanFrac = (meanVal - hist.min) / (hist.max - hist.min);
+        if (meanFrac >= 0 && meanFrac <= 1) {
+          const mx = pad.left + meanFrac * plotW;
+          ctx.save();
+          ctx.strokeStyle = amberColor;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(mx, pad.top);
+          ctx.lineTo(mx, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = amberColor;
+          ctx.font = 'bold 10.5px JetBrains Mono, monospace';
+          ctx.textAlign = meanFrac > 0.78 ? 'right' : 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`μ=${formatNum(meanVal)}`, meanFrac > 0.78 ? mx - 5 : mx + 5, pad.top + 2);
+        }
+      }
+
+      // X ticks
+      const xSteps = 4;
+      ctx.fillStyle = textMuted;
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i <= xSteps; i++) {
+        const frac = i / xSteps;
+        const x = pad.left + frac * plotW;
+        const val = hist.min + frac * (hist.max - hist.min);
+        ctx.fillText(formatNum(val), x, pad.top + plotH + 8);
+      }
+
+      // Axis titles
+      ctx.font = 'bold 11px Inter, Segoe UI, system-ui, sans-serif';
+      ctx.fillStyle = textMuted;
+      ctx.textAlign = 'center';
+      ctx.fillText('Wert', pad.left + plotW / 2, H - 14);
+
+      ctx.save();
+      ctx.translate(13, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('Häufigkeit', 0, 0);
+      ctx.restore();
+    }
+
+    function renderStats(targetId, stats) {
+      document.getElementById(targetId).innerHTML = `
+        <div class="stat-box"><div class="stat-k">Mittelwert μ</div><div class="stat-v">${formatNum(stats.mean)}</div></div>
+        <div class="stat-box"><div class="stat-k">Std.-Abw. σ</div><div class="stat-v">${formatNum(stats.std)}</div></div>
+        <div class="stat-box"><div class="stat-k">Min</div><div class="stat-v">${formatNum(stats.min)}</div></div>
+        <div class="stat-box"><div class="stat-k">Max</div><div class="stat-v">${formatNum(stats.max)}</div></div>
+      `;
+    }
+
+    function renderInsight(scaledStats) {
+      const box = document.getElementById('insight-box');
+      if (includeOutliers && scalingMethod === 'normalization') {
+        const pct95 = (scaledStats.p95 * 100).toFixed(1).replace('.', ',');
+        box.innerHTML = `
+          <div class="callout callout-rose">
+            <span style="font-size:1.05rem;">⚠️</span>
+            <div>
+              <strong>Ausreißer-Effekt bei Min-Max-Normalisierung:</strong>
+              Nur 3 extreme Werte ziehen <code>x_max</code> so weit nach oben, dass <strong>95 % der normalen Daten auf das enge Intervall [0,00 ; ${formatNum(scaledStats.p95)}]</strong> (nur ${pct95} % der Skala!) zusammengestaucht werden. Schalte jetzt auf <strong>Standardisierung (z-Score)</strong> um — auf genau derselben Stichprobe!
+            </div>
+          </div>`;
+      } else if (includeOutliers && scalingMethod === 'standardization') {
+        box.innerHTML = `
+          <div class="callout callout-amber">
+            <span style="font-size:1.05rem;">🛡️</span>
+            <div>
+              <strong>Ausreißer-Effekt bei Standardisierung (z-Score):</strong>
+              Die Hauptmasse der Daten bleibt sauber um <strong>μ = 0</strong> verteilt, während die 3 Ausreißer klar als hohe z-Werte (bis <strong>z = ${formatNum(scaledStats.max)}</strong>) erkennbar sind. Bei extremen Ausreißern ist zusätzlich der <em>RobustScaler</em> (Median &amp; IQR) sinnvoll.
+            </div>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div class="callout callout-emerald">
+            <span style="font-size:1.05rem;">💡</span>
+            <div>
+              <strong>Gleiche Form, neue Skala:</strong>
+              Beide Verfahren verändern die <em>Form</em> der Verteilung nicht (rechtsschief bleibt rechtsschief) — sie verschieben und strecken nur die x-Achse. Aktiviere <strong>„Ausreißer hinzufügen“</strong>, um den wichtigsten Praxis-Unterschied zwischen z-Score und Min-Max zu sehen!
+            </div>
+          </div>`;
+      }
+    }
+
+    function render() {
+      const rawData = getCurrentData();
+      const scaledData = scaleData(rawData, scalingMethod);
+
+      const origStats = calcStats(rawData);
+      const scaledStats = calcStats(scaledData);
+
+      const origOutlierMin = includeOutliers ? Math.min(...getOutliers(distribution)) : null;
+      let scaledOutlierMin = null;
+      if (includeOutliers) {
+        const outlierScaled = scaledData.slice(baseSample.length);
+        scaledOutlierMin = Math.min(...outlierScaled);
+      }
+
+      const origHist = buildHistogram(rawData, origOutlierMin);
+      const scaledHist = buildHistogram(scaledData, scaledOutlierMin);
+
+      document.getElementById('orig-sub').textContent = `n = ${rawData.length.toLocaleString('de-DE')}${includeOutliers ? ' (inkl. 3 Ausreißer)' : ''}`;
+      document.getElementById('scaled-title').textContent =
+        scalingMethod === 'standardization' ? 'Skalierte Daten (z-Score)' : 'Skalierte Daten (Min-Max [0, 1])';
+      document.getElementById('scaled-sub').textContent =
+        scalingMethod === 'standardization' ? 'Ziel: μ = 0,00 · σ = 1,00' : 'Ziel: Bereich [0,00 ; 1,00]';
+
+      renderStats('orig-stats', origStats);
+      renderStats('scaled-stats', scaledStats);
+      renderInsight(scaledStats);
+
+      drawHistogram('originalCanvas', origHist, origStats.mean, '--bar-orig');
+      drawHistogram('scaledCanvas', scaledHist, scaledStats.mean, '--bar-scaled');
+    }
+
+    function updateButtons() {
+      document.getElementById('btn-normal').classList.toggle('active', distribution === 'normal');
+      document.getElementById('btn-exp').classList.toggle('active', distribution === 'exponential');
+      document.getElementById('btn-std').classList.toggle('active', scalingMethod === 'standardization');
+      document.getElementById('btn-norm').classList.toggle('active', scalingMethod === 'normalization');
+      document.getElementById('formula-std').classList.toggle('active', scalingMethod === 'standardization');
+      document.getElementById('formula-norm').classList.toggle('active', scalingMethod === 'normalization');
+      const outBtn = document.getElementById('btn-outliers');
+      outBtn.classList.toggle('active', includeOutliers);
+      outBtn.textContent = includeOutliers ? '⚠️ Ausreißer aktiv (+3 Werte)' : '⚠️ Ausreißer hinzufügen (+3 Werte)';
+    }
+
+    function setDistribution(dist) {
+      if (distribution === dist) return;
+      distribution = dist;
+      baseSample = generateBaseSample(distribution);
+      updateButtons();
+      render();
+    }
+
+    function setMethod(method) {
+      // Gleiche Stichprobe behalten!
+      scalingMethod = method;
+      updateButtons();
+      render();
+    }
+
+    function toggleOutliers() {
+      includeOutliers = !includeOutliers;
+      updateButtons();
+      render();
+    }
+
+    function resample() {
+      baseSample = generateBaseSample(distribution);
+      render();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById('theme-icon').textContent = theme === 'light' ? '🌙' : '☀️';
+      document.getElementById('theme-text').textContent = theme === 'light' ? 'Dunkel' : 'Hell';
+      try { localStorage.setItem('standardisierung_normalisierung_theme', theme); } catch (_) {}
+      render();
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    }
+
+    window.addEventListener('resize', () => { render(); });
+
+    (function init() {
+      baseSample = generateBaseSample(distribution);
+      updateButtons();
+      let saved = 'light';
+      try { saved = localStorage.getItem('standardisierung_normalisierung_theme') || 'light'; } catch (_) {}
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+    })();
+  </script>
 </body>
 </html>
