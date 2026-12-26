@@ -17,7 +17,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Raster- und Zufallssuche]({{ '/visualisierungen/grid_vs_random_search/' | relative_url }}) – Vergleichen Sie bei gleichem Suchbudget, wie viele verschiedene Werte eines einzelnen Parameters beide Verfahren testen.
+- [Raster- und Zufallssuche]({{ '/visualisierungen/grid_vs_random_search/' | relative_url }}) – Wie viele verschiedene Werte desselben Parameters testen Raster- und Zufallssuche bei gleichem Suchbudget?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -65,7 +65,7 @@ flowchart LR
 
 ## Hyperparameter vs. Modellparameter
 
-Ein fundamentales Verständnis des Unterschieds zwischen Hyperparametern und Modellparametern ist essentiell für erfolgreiches Machine Learning.
+Die Modellparameter lernt das Modell aus den Trainingsdaten. Hyperparameter legen vor dem jeweiligen Trainingslauf fest, wie das Modell aufgebaut ist oder wie es lernt.
 
 ### Vergleichstabelle
 
@@ -143,7 +143,7 @@ flowchart TB
 > [!TIP] Methodenwahl<br>
 > Bei großem Suchraum zuerst Random Search, danach fokussiertes Fine-Tuning auf einem kleineren Bereich.
 
-Es gibt verschiedene Strategien zur Suche nach optimalen Hyperparametern. Jede hat ihre Vor- und Nachteile.
+Je nach Anzahl der Parameter und Rechenbudget eignen sich unterschiedliche Suchstrategien:
 
 ```mermaid
 flowchart TB
@@ -264,7 +264,7 @@ target_pred = best_model.predict(data_test)
 
 ### Random Search (Zufallssuche)
 
-Die Random Search wählt zufällige Kombinationen aus dem Parameterraum aus. Überraschenderweise kann sie oft bessere Ergebnisse liefern als Grid Search – bei deutlich weniger Rechenaufwand.
+Random Search zieht zufällige Kombinationen aus dem Parameterraum. Bei geringerem Rechenaufwand kann sie oft bessere Ergebnisse liefern als Grid Search.
 
 #### Warum funktioniert Random Search?
 
@@ -375,7 +375,7 @@ flowchart TB
 
 ### Bayesian Optimization (Fortgeschritten)
 
-Bayesian Optimization ist eine intelligentere Suchmethode, die aus vorherigen Evaluationen lernt und vielversprechende Regionen des Parameterraums priorisiert.
+Bayesian Optimization nutzt die Ergebnisse vorheriger Durchläufe und prüft gezielt vielversprechende Bereiche des Parameterraums.
 
 ```mermaid
 flowchart LR
@@ -435,7 +435,7 @@ print(f"Bester Score: {study.best_value:.4f}")
 
 ### Halving Search (Sukzessive Halbierung)
 
-Diese neuere Methode eliminiert schlechte Kandidaten frühzeitig und konzentriert Ressourcen auf vielversprechende Konfigurationen.
+Halving Search sortiert schwache Kandidaten frühzeitig aus und konzentriert die Rechenzeit auf vielversprechende Konfigurationen.
 
 ```mermaid
 flowchart TB
@@ -507,7 +507,7 @@ print(f"Beste Parameter: {halving_search.best_params_}")
 > [!WARNING] Overtuning vermeiden<br>
 > Häufiges Nachjustieren auf denselben Validierungsdaten kann zu indirektem Overfitting führen.
 
-Cross-Validation ist unverzichtbar beim Hyperparameter-Tuning, um Overfitting auf die Trainingsdaten zu vermeiden.
+Beim Hyperparameter-Tuning zeigt die Cross-Validation, wie gut eine Einstellung auf unterschiedlichen Validierungsmengen abschneidet. Das senkt das Risiko, die Einstellung allein an die Trainingsdaten anzupassen.
 
 ### Standard K-Fold Cross-Validation
 
@@ -542,7 +542,7 @@ flowchart TB
 
 ### Nested Cross-Validation
 
-Bei der Kombination von Hyperparameter-Tuning und Modellbewertung ist Nested Cross-Validation der Goldstandard, um eine unvoreingenommene Schätzung der Modellleistung zu erhalten.
+Bei der Kombination von Hyperparameter-Tuning und Modellbewertung ist Nested Cross-Validation das Standardverfahren für eine unvoreingenommene Schätzung der Modellleistung.
 
 ```mermaid
 flowchart TB
@@ -751,7 +751,7 @@ flowchart TB
     class M output;
 ```
 
-Hyperparameter-Tuning ist ein essenzieller Schritt, um das volle Potenzial von Machine-Learning-Modellen auszuschöpfen. Die Wahl der richtigen Tuning-Methode hängt von der Anzahl der Parameter, verfügbaren Rechenressourcen und den Anforderungen des Projekts ab. Mit den hier vorgestellten Techniken und Best Practices lässt sich dieser Prozess systematisch und effizient gestalten.
+Welche Tuning-Methode passt, hängt von der Anzahl der Parameter, dem verfügbaren Rechenbudget und dem Projektziel ab. Ein fester Ablauf aus Baseline, grober Suche und gezieltem Feintuning hält den Aufwand beherrschbar.
 
 ---
 
@@ -768,7 +768,7 @@ Hyperparameter-Tuning ist ein essenzieller Schritt, um das volle Potenzial von M
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Modellauswahl](../modeling/modellauswahl.html) | Hyperparameter-Tuning optimiert Parameter *eines* Modells; Modellauswahl waehlt die Modellklasse insgesamt |
+| [Modellauswahl](../modeling/modellauswahl.html) | Hyperparameter-Tuning optimiert Parameter *eines* Modells; Modellauswahl wählt die Modellklasse insgesamt |
 | [Cross-Validation](./cross_validation.html) | Cross-Validation ist die Evaluierungsmethodik; Hyperparameter-Tuning nutzt CV zum Finden optimaler Parameter |
 | [AutoML](../modeling/automl.html) | Hyperparameter-Tuning ist manueller Optimierungsprozess mit Expertenwissen; AutoML automatisiert ihn |
 

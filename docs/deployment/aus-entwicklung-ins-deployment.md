@@ -3,7 +3,7 @@ layout: default
 title: Produktionsreife Anwendung
 parent: Deployment
 nav_order: 2
-description: Praktische Anleitung für den Weg vom Jupyter Notebook zur produktionsreifen GenAI-Anwendung
+description: Praktische Anleitung für den Weg vom Jupyter Notebook zur produktionsreifen ML-Anwendung
 has_toc: true
 ---
 
@@ -11,7 +11,7 @@ has_toc: true
 {: .no_toc }
 
 > **Vom Notebook zur Produktion**<br>
-> Eine praktische Anleitung für den Weg vom Jupyter Notebook zur produktionsreifen GenAI-Anwendung
+> Eine praktische Anleitung für den Weg vom Jupyter Notebook zur produktionsreifen ML-Anwendung
 
 ---
 
@@ -27,11 +27,11 @@ has_toc: true
 
 ## Überblick
 
-Die GenAI-Anwendung wurde in einem Jupyter Notebook entwickelt und getestet. Jetzt soll sie in den Produktivbetrieb. Diese Anleitung zeigt Schritt für Schritt, wie dieser Übergang gelingt.
+Das ML-Modell wurde in einem Jupyter Notebook entwickelt, trainiert und evaluiert. Für den Produktivbetrieb folgen nun die einzelnen Schritte von der Code-Extraktion bis zum Deployment.
 
 ```mermaid
 flowchart LR
-    A["Entwicklung\n(.ipynb)"] --> B["Vorbereitung\n(.py + ...)"]
+    A["Entwicklung\n(.ipynb)"] --> B["Vorbereitung\n(.py + Modell)"]
     B --> C["Deployment\n(Container)"]
 
     classDef default fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
@@ -51,19 +51,19 @@ Bevor die Umsetzung startet, sollte das Ziel-Betriebsmodell festgelegt werden. S
 
 ### Übersicht Deploymentvarianten für Python (2026)
 
-Die folgende Marktübersicht hilft bei der Einordnung, welche Betriebsmodelle in der Praxis dominieren:
+Die folgende Übersicht ordnet gängige Betriebsmodelle qualitativ nach ihrer Verbreitung in der Praxis ein:
 
-| Variante                         | Beschreibung                          | Geschätzter Nutzungsanteil | Typische Tools                              |
-| -------------------------------- | ------------------------------------- | -------------------------- | ------------------------------------------- |
-| **Containerisiert (Docker/K8s)** | Images mit Python + App, orchestriert | ~65-75% (wachsend)         | Docker, Podman, Kubernetes, Helm            |
-| **PaaS/Cloud (managed)**         | Provider-managed Runtime              | ~15-20%                    | Heroku, Render, Railway, Vercel, AWS Lambda |
-| **Virtuelle Umgebung (venv)**    | Server + venv + Process Manager       | ~10-15%                    | systemd, Supervisor, Gunicorn, NGINX        |
-| **Standalone-Pakete**            | PyInstaller/shiv für EXEs/Archive     | ~3-5%                      | PyInstaller, cx_Freeze, Nuitka              |
-| **Bare-Metal/System**            | System-Python + pip                   | ~2-5% (Legacy)             | apt/yum + cron/systemd                      |
+| Variante                         | Beschreibung                                | Verbreitung (Einordnung)     | Typische Tools                              |
+| -------------------------------- | ------------------------------------------- | ---------------------------- | ------------------------------------------- |
+| **Containerisiert (Docker/K8s)** | Images mit Python, App und Modell-Artefakt  | Sehr verbreitet (wachsend)   | Docker, Podman, Kubernetes, Helm            |
+| **PaaS/Cloud (managed)**         | Provider-managed Runtime                    | Verbreitet                   | Render, Railway, Google Cloud Run, AWS Lambda |
+| **Virtuelle Umgebung (venv)**    | Server + venv + Process Manager             | Verbreitet (Bestandssysteme) | systemd, Supervisor, Gunicorn, NGINX        |
+| **Standalone-Pakete**            | PyInstaller/shiv für EXEs/Archive           | Nische                       | PyInstaller, cx_Freeze, Nuitka              |
+| **Bare-Metal/System**            | System-Python + pip                         | Selten (Legacy)              | apt/yum + cron/systemd                      |
 
 **Praktische Einordnung:**
 - Container sind heute der Standard für Team-Setups, reproduzierbare Builds und CI/CD.
-- Managed Plattformen sind stark für schnelle Time-to-Market bei kleinen bis mittleren Anwendungen.
+- Managed Plattformen eignen sich für schnelle Bereitstellungen bei kleinen bis mittleren Anwendungen.
 - venv-Deployments bleiben relevant für bestehende Serverlandschaften und interne Tools.
 - Standalone- und Bare-Metal-Varianten sind eher Spezial- oder Legacy-Szenarien.
 
@@ -79,7 +79,8 @@ Bevor Code extrahiert wird, sollte das Notebook in Ordnung gebracht werden.
 **Checkliste:**
 - Alle Zellen in logischer Reihenfolge ausführbar?
 - Experimenteller Code und Sackgassen entfernt?
-- Hardcodierte Werte (API-Keys, Pfade) identifiziert?
+- Hardcodierte Werte (Dateipfade, Modellpfade, Zugangsdaten) identifiziert?
+- Trainierte Pipeline bzw. Modell sauber serialisiert (z. B. mit `joblib`)?
 - Funktionen und Klassen sauber definiert?
 
 **Tipp:** Den Kernel neu starten und alle Zellen von oben nach unten ausführen. Funktioniert alles fehlerfrei?
@@ -91,15 +92,17 @@ Bevor Code extrahiert wird, sollte das Notebook in Ordnung gebracht werden.
 Eine saubere Ordnerstruktur für das Projekt:
 
 ```
-mein-genai-projekt/
+mein-ml-projekt/
+├── models/
+│   └── pipeline.joblib       # Trainierte scikit-learn-Pipeline
 ├── src/
 │   ├── __init__.py
-│   ├── main.py           # Hauptanwendung
-│   ├── llm_client.py     # LLM-Interaktion
-│   └── utils.py          # Hilfsfunktionen
+│   ├── main.py               # Hauptanwendung / API
+│   ├── model_service.py      # Modell laden & Vorhersagen erstellen
+│   └── utils.py              # Hilfsfunktionen
 ├── tests/
-│   └── test_llm_client.py
-├── .env.example          # Vorlage für Umgebungsvariablen
+│   └── test_model_service.py
+├── .env.example              # Vorlage für Umgebungsvariablen
 ├── .gitignore
 ├── requirements.txt
 ├── Dockerfile
@@ -114,43 +117,48 @@ Der Code wird aus dem Notebook in Python-Module übertragen.
 
 **Vorher (im Notebook):**
 ```python
-# Zelle 1
-import openai
-client = openai.OpenAI(api_key="sk-abc123...")
+# Zelle 1: Trainierte Pipeline laden (hardcodierter lokaler Pfad)
+import joblib
+import pandas as pd
 
-# Zelle 5
-def frage_llm(prompt):
-    response = client.chat.completions.create(
-        model="gpt-4",
-        messages=[{"role": "user", "content": prompt}]
-    )
-    return response.choices[0].message.content
+model = joblib.load("C:/Users/name/projekt/models/pipeline.joblib")
+
+# Zelle 5: Einzelvorhersage testen
+def vorhersagen(flaeche_qm, zimmer, baujahr):
+    daten = pd.DataFrame([{
+        "flaeche_qm": flaeche_qm,
+        "zimmer": zimmer,
+        "baujahr": baujahr
+    }])
+    return float(model.predict(daten)[0])
 ```
 
-**Nachher (llm_client.py):**
+**Nachher (src/model_service.py):**
 ```python
 import os
-from openai import OpenAI
+from pathlib import Path
+import joblib
+import pandas as pd
 
-class LLMClient:
-    def __init__(self):
-        self.client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-        self.model = os.getenv("MODEL_NAME", "gpt-4")
-    
-    def frage(self, prompt: str) -> str:
-        """Stellt eine Frage an das LLM und gibt die Antwort zurück."""
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        return response.choices[0].message.content
+
+class ModelService:
+    def __init__(self, model_path: str | None = None):
+        pfad = model_path or os.getenv("MODEL_PATH", "models/pipeline.joblib")
+        self.model_path = Path(pfad)
+        self.model = joblib.load(self.model_path)
+
+    def predict(self, features: dict) -> float:
+        """Erstellt eine Vorhersage für die übergebenen Eingabemerkmale."""
+        daten = pd.DataFrame([features])
+        vorhersage = self.model.predict(daten)
+        return float(vorhersage[0])
 ```
 
 **Was hat sich geändert?**
-- API-Key kommt aus Umgebungsvariable statt hardcodiert
-- Code ist in einer Klasse organisiert
-- Konfiguration (Model-Name) ist externalisiert
-- Docstring dokumentiert die Funktion
+- Modellpfad kommt aus einer Umgebungsvariable statt hardcodiert
+- Lade- und Vorhersagelogik sind in einer Klasse organisiert
+- Die trainierte Pipeline wird beim Start einmal geladen statt bei jeder Anfrage neu
+- Docstring dokumentiert die Methode
 
 ---
 
@@ -159,34 +167,37 @@ class LLMClient:
 Eine `.env.example` als Vorlage:
 
 ```bash
-# .env.example - Zu .env kopieren und Werte eintragen
-OPENAI_API_KEY=dein-api-key-hier
-MODEL_NAME=gpt-4
+# .env.example - Zu .env kopieren und Werte anpassen
+MODEL_PATH=models/pipeline.joblib
 LOG_LEVEL=INFO
+API_TOKEN=optionaler-zugriffstoken
 ```
 
 Die Variablen werden in der Anwendung geladen:
 
 ```python
-# main.py
+# src/main.py (einfaches Skript-Beispiel)
 from dotenv import load_dotenv
 load_dotenv()  # Lädt .env automatisch
 
-from llm_client import LLMClient
+from src.model_service import ModelService
+
 
 def main():
-    client = LLMClient()
-    antwort = client.frage("Was ist GenAI?")
-    print(antwort)
+    service = ModelService()
+    beispiel = {"flaeche_qm": 85.0, "zimmer": 3, "baujahr": 2012}
+    preis = service.predict(beispiel)
+    print(f"Geschätzter Preis: {preis:.2f}")
+
 
 if __name__ == "__main__":
     main()
 ```
 
-**Wichtig:** `.env` muss in `.gitignore` eingetragen werden – API-Keys gehören nicht ins Repository!
+**Wichtig:** `.env` muss in `.gitignore` eingetragen werden – Zugangsdaten und lokale Konfiguration gehören nicht ins Repository!
 
 > [!WARNING] Security-Baseline<br>
-> Secrets niemals in Code, Notebooks oder Commit-Historie speichern. Im Zweifel Key sofort rotieren.
+> Secrets und Zugangsdaten niemals in Code, Notebooks oder Commit-Historie speichern. Im Zweifel betroffene Tokens sofort rotieren.
 
 ---
 
@@ -195,13 +206,15 @@ if __name__ == "__main__":
 Die `requirements.txt` enthält alle benötigten Pakete:
 
 ```txt
-openai>=1.0.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+pandas>=2.2.0
 python-dotenv>=1.0.0
-fastapi>=0.100.0
-uvicorn>=0.23.0
+fastapi>=0.110.0
+uvicorn>=0.29.0
 ```
 
-**Tipp:** `pip freeze > requirements.txt` liefert einen Ausgangspunkt, aber die Liste sollte aufgeräumt und auf wirklich benötigte Pakete reduziert werden.
+**Tipp:** `pip freeze > requirements.txt` liefert einen Ausgangspunkt, aber die Liste sollte aufgeräumt und auf wirklich benötigte Pakete reduziert werden. Bei serialisierten `scikit-learn`-Modellen sollten Trainings- und Produktionsversionen übereinstimmen.
 
 ---
 
@@ -213,30 +226,33 @@ Auch ohne tiefe Testing-Erfahrung lassen sich grundlegende Tests schreiben:
 > Schon wenige Smoke-Tests verhindern viele regressionsbedingte Ausfälle im Deployment.
 
 ```python
-# tests/test_llm_client.py
-import pytest
+# tests/test_model_service.py
 from unittest.mock import Mock, patch
+from src.model_service import ModelService
 
-def test_llm_client_initialisiert():
-    """Testet, ob der Client ohne Fehler erstellt wird."""
-    with patch.dict('os.environ', {'OPENAI_API_KEY': 'test-key'}):
-        from src.llm_client import LLMClient
-        client = LLMClient()
-        assert client is not None
 
-def test_frage_gibt_string_zurueck():
-    """Testet, ob die Antwort ein String ist."""
-    # Mock das API-Response
-    with patch('src.llm_client.OpenAI') as mock_openai:
-        mock_response = Mock()
-        mock_response.choices[0].message.content = "Test-Antwort"
-        mock_openai.return_value.chat.completions.create.return_value = mock_response
-        
-        from src.llm_client import LLMClient
-        client = LLMClient()
-        antwort = client.frage("Test")
-        
-        assert isinstance(antwort, str)
+def test_model_service_laedt_modell():
+    """Testet, ob der Service mit einem gemockten Modell initialisiert wird."""
+    with patch("src.model_service.joblib.load", return_value=Mock()):
+        service = ModelService(model_path="models/pipeline.joblib")
+        assert service.model is not None
+
+
+def test_predict_gibt_float_zurueck():
+    """Testet, ob predict einen numerischen Wert zurückgibt."""
+    mock_model = Mock()
+    mock_model.predict.return_value = [325000.0]
+
+    with patch("src.model_service.joblib.load", return_value=mock_model):
+        service = ModelService(model_path="models/pipeline.joblib")
+        ergebnis = service.predict({
+            "flaeche_qm": 85.0,
+            "zimmer": 3,
+            "baujahr": 2012
+        })
+
+        assert isinstance(ergebnis, float)
+        assert ergebnis == 325000.0
 ```
 
 Tests ausführen mit: `pytest tests/`
@@ -245,43 +261,49 @@ Tests ausführen mit: `pytest tests/`
 
 ## Phase 7: API-Endpunkt erstellen (optional)
 
-Wenn die App als Webservice laufen soll, bietet sich FastAPI an:
+Wenn das Modell als Webservice laufen soll, bietet sich FastAPI an:
 
 ```python
-# main.py
+# src/main.py
 from fastapi import FastAPI
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
 load_dotenv()
-from llm_client import LLMClient
+from src.model_service import ModelService
 
-app = FastAPI(title="Meine GenAI App")
-client = LLMClient()
+app = FastAPI(title="Meine ML-API")
+service = ModelService()
 
-class Anfrage(BaseModel):
-    prompt: str
 
-class Antwort(BaseModel):
-    antwort: str
+class ImmobilienMerkmale(BaseModel):
+    flaeche_qm: float
+    zimmer: int
+    baujahr: int
 
-@app.post("/frage", response_model=Antwort)
-def stelle_frage(anfrage: Anfrage):
-    ergebnis = client.frage(anfrage.prompt)
-    return Antwort(antwort=ergebnis)
+
+class VorhersageAntwort(BaseModel):
+    geschaetzter_preis: float
+
+
+@app.post("/predict", response_model=VorhersageAntwort)
+def erstelle_vorhersage(merkmale: ImmobilienMerkmale):
+    preis = service.predict(merkmale.model_dump())
+    return VorhersageAntwort(geschaetzter_preis=preis)
+
 
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
 ```
 
-Lokal testen mit: `uvicorn main:app --reload`
+Lokal testen mit: `uvicorn src.main:app --reload`
 
 ---
 
 ## Phase 8: Containerisierung mit Docker (optional)
 
-Wenn die gewählte Deployment-Strategie containerisiert ist, wird ein `Dockerfile` benötigt:
+Wenn die Anwendung als Container betrieben werden soll, wird ein `Dockerfile` benötigt:
 
 Eine allgemeine Einführung zu Docker im ML-Deployment steht im Dokument [Docker Deployment](Docker_Deployment.md).
 
@@ -297,8 +319,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Anwendungscode kopieren
+# Anwendungscode und trainiertes Modell kopieren
 COPY src/ ./src/
+COPY models/ ./models/
 
 # Port freigeben
 EXPOSE 8000
@@ -311,13 +334,13 @@ CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 ```bash
 # Image bauen
-docker build -t meine-genai-app .
+docker build -t meine-ml-app .
 
 # Container starten (mit Umgebungsvariablen)
 docker run -p 8000:8000 \
-  -e OPENAI_API_KEY="dein-key" \
-  -e MODEL_NAME="gpt-4" \
-  meine-genai-app
+  -e MODEL_PATH="models/pipeline.joblib" \
+  -e LOG_LEVEL="INFO" \
+  meine-ml-app
 ```
 
 ---
@@ -346,7 +369,8 @@ Vor dem Go-Live sollten diese Punkte geprüft werden:
 > Kein Produktionsstart, wenn Security-, Health-Check- oder Basis-Testpunkte offen sind.
 
 - [ ] Code aus Notebook in Module extrahiert
-- [ ] Keine Secrets im Code (API-Keys in Umgebungsvariablen)
+- [ ] Keine Secrets oder hardcodierten lokalen Pfade im Code (Konfiguration über Umgebungsvariablen)
+- [ ] Trainiertes Modell-Artefakt versioniert und mit passender Paketversion reproduzierbar ladbar
 - [ ] `requirements.txt` vollständig und aufgeräumt
 - [ ] `.gitignore` enthält `.env`, `__pycache__`, etc.
 - [ ] Grundlegende Tests vorhanden
@@ -359,17 +383,17 @@ Vor dem Go-Live sollten diese Punkte geprüft werden:
 
 ## Typische Fehler vermeiden
 
-**❌ API-Keys im Code**
+**❌ Hardcodierte Pfade oder Secrets im Code**
 → Immer Umgebungsvariablen verwenden
 
 **❌ Alle Notebook-Zellen 1:1 übernommen**
 → Zu sauberen Funktionen und Klassen refaktorieren
 
 **❌ `pip freeze` ohne Aufräumen**
-→ Nur benötigte Pakete behalten
+→ Nur benötigte Pakete behalten und `scikit-learn`-Version kompatibel halten
 
 **❌ Keine Fehlerbehandlung**
-→ API-Fehler abfangen und sinnvolle Meldungen ausgeben
+→ Eingabe- und Modellfehler abfangen und sinnvolle Meldungen ausgeben
 
 **❌ Kein Health-Check**
 → Deployment-Plattformen brauchen diesen Endpunkt
@@ -382,7 +406,7 @@ Vor dem Go-Live sollten diese Punkte geprüft werden:
 - [FastAPI Dokumentation](https://fastapi.tiangolo.com/)
 - [Docker für Python-Entwickler](https://docs.docker.com/language/python/)
 - [12-Factor App Prinzipien](https://12factor.net/de/)
-- [LangServe für LangChain-Apps](https://python.langchain.com/docs/langserve)
+- [scikit-learn Model Persistence](https://scikit-learn.org/stable/model_persistence.html)
 
 
 ---

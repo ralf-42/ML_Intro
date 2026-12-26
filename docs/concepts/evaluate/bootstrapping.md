@@ -240,18 +240,20 @@ def bootstrap_confidence_interval(model, X, y, n_iterations=1000,
     np.random.seed(random_state)
     scores = []
     
+    indices = np.arange(len(X))
+
     for i in range(n_iterations):
-        # Bootstrap-Stichprobe ziehen
-        X_boot, y_boot = resample(X, y, replace=True, random_state=random_state+i)
-        
+        # Bootstrap-Stichprobe über Indizes ziehen
+        boot_idx = resample(indices, replace=True, random_state=random_state + i)
+        X_boot, y_boot = X[boot_idx], y[boot_idx]
+
         # Modell trainieren und evaluieren
         model_clone = model.__class__(**model.get_params())
-        model_clone.fit(data_boot, target_boot)
-        
+        model_clone.fit(X_boot, y_boot)
+
         # Out-of-Bag Samples für Evaluation finden
-        oob_mask = ~np.isin(range(len(X)), 
-                           np.unique([hash(tuple(x)) for x in X_boot]))
-        
+        oob_mask = ~np.isin(indices, boot_idx)
+
         if oob_mask.sum() > 0:
             score = accuracy_score(y[oob_mask], model_clone.predict(X[oob_mask]))
             scores.append(score)
@@ -313,7 +315,7 @@ def bootstrap_evaluate(data_train, target_train, data_test, target_test, model, 
     return np.array(scores)
 
 # Anwendung
-data_train, data_test, target_train, target_test = train_test_split(data, target, test_size=0.2, random_state=42)
+data_train, data_test, target_train, target_test = train_test_split(X, y, test_size=0.2, random_state=42)
 model = RandomForestClassifier(n_estimators=50, random_state=42)
 
 scores = bootstrap_evaluate(data_train, target_train, data_test, target_test, model, n_bootstrap=500)
@@ -408,7 +410,7 @@ print(f"95% CI: [{np.percentile(bootstrap_scores, 2.5):.3f}, "
 
 ## Out-of-Bag (OOB) Evaluation
 
-Bei Bootstrapping werden etwa 36.8% der Daten nicht gezogen. Diese "Out-of-Bag"-Samples können zur Modellbewertung genutzt werden – ein Prinzip, das Random Forest automatisch nutzt.
+Bei Bootstrapping werden etwa 36.8% der Daten nicht gezogen. Diese "Out-of-Bag"-Samples lassen sich zur Modellbewertung heranziehen – Random Forest nutzt dieses Prinzip automatisch.
 
 ```mermaid
 flowchart LR
@@ -463,7 +465,7 @@ print(f"Test-Score: {rf.score(data_test, target_test):.3f}")
 
 ## Bootstrapping in Ensemble-Methoden
 
-Bootstrapping ist ein fundamentaler Bestandteil von Bagging (Bootstrap Aggregating) und wird von Random Forest genutzt.
+Bootstrapping bildet die Grundlage von Bagging (Bootstrap Aggregating) und kommt unter anderem im Random Forest zum Einsatz.
 
 ```mermaid
 flowchart TB
@@ -531,7 +533,7 @@ X, y = data.data, data.target
 
 # 2. Train-Test-Split
 data_train, data_test, target_train, target_test = train_test_split(
-    data, target, test_size=0.2, random_state=42, stratify=target
+    X, y, test_size=0.2, random_state=42, stratify=y
 )
 
 # 3. Bootstrap-Funktion für mehrere Metriken
@@ -615,7 +617,7 @@ plt.show()
 
 - **Ausreichend viele Iterationen** verwenden (≥1000 für Konfidenzintervalle)
 - **Reproduzierbarkeit** durch `random_state` sicherstellen
-- **Mehrere Metriken** gleichzeitig bootstrappen für umfassende Analyse
+- **Mehrere Metriken** gleichzeitig per Bootstrapping auswerten
 - **Visualisierung** der Bootstrap-Verteilung zur Überprüfung
 - **OOB-Scores** bei Ensemble-Methoden nutzen
 
@@ -659,7 +661,7 @@ flowchart TB
 | **Besonderheit** | ~63% der Daten in jeder Stichprobe, 37% OOB |
 | **Integration** | Automatisch in Bagging/Random Forest integriert |
 
-Bootstrapping ergänzt Cross-Validation optimal: Während Cross-Validation die Generalisierungsfähigkeit eines Modells bewertet, quantifiziert Bootstrapping die Unsicherheit dieser Schätzung. Beide Methoden zusammen liefern ein umfassendes Bild der Modellqualität.
+Cross-Validation schätzt, wie gut das Modell auf neue Daten übertragbar ist. Bootstrapping ergänzt diese Bewertung um eine Schätzung der Unsicherheit.
 
 ## Weiterführende Themen
 

@@ -8,9 +8,9 @@ description: Kursüberblick, Zielgruppe und Vorbereitung für den ML_Intro-Kurs
 
 # Orientierung
 
-Der [Kursüberblick](orientierung/kursueberblick.html) beschreibt den gesamten Ablauf. Wählen Sie den Abschnitt, der zu Ihrer aktuellen Frage passt.
+Der [Kursüberblick](orientierung/kursueberblick.html) beschreibt den gesamten Ablauf. Die Tabelle führt von der jeweiligen Frage zum passenden Abschnitt.
 
-| Ihre Frage | Direkter Einstieg |
+| Frage | Direkter Einstieg |
 |---|---|
 | Welche Vorkenntnisse brauche ich? | [Zielgruppe](orientierung/kursueberblick.html#zielgruppe) |
 | Was muss vor dem ersten Notebook eingerichtet sein? | [Vorbereitung](orientierung/kursueberblick.html#vorbereitung) |

@@ -7,7 +7,7 @@ description: Wichtige ML-Frameworks und Tools - Offizielle Dokumentationen
 
 # Bibliotheken und Werkzeuge
 
-Die Namen der Bibliotheken führen zur externen Dokumentation. Bei scikit-learn, SHAP und Gradio finden Sie zusätzlich ein Beispiel aus dem Kurs.
+Die Namen der Bibliotheken führen zur externen Dokumentation. Für scikit-learn, SHAP und Gradio gibt es zusätzlich je ein Beispiel aus dem Kurs.
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }

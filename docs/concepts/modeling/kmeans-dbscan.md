@@ -18,10 +18,10 @@ has_toc: true
 
 **Ausprobieren**
 
-- [K-Means]({{ '/visualisierungen/kmeans/' | relative_url }}) – Gehen Sie zwei Iterationen weiter. Wie verändern sich die Zentren und die Summe der quadrierten Abstände?
-- [DBSCAN]({{ '/visualisierungen/dbscan/' | relative_url }}) – Vergrößern Sie den Nachbarschaftsradius bei gleicher Mindestpunktzahl. Welche Punkte gelten danach noch als Rauschen?
+- [K-Means]({{ '/visualisierungen/kmeans/' | relative_url }}) – Wie verändern sich die Zentren und die Summe der quadrierten Abstände nach zwei weiteren Iterationen?
+- [DBSCAN]({{ '/visualisierungen/dbscan/' | relative_url }}) – Welche Punkte gelten noch als Rauschen, wenn der Nachbarschaftsradius wächst und die Mindestpunktzahl gleich bleibt?
 
-Beurteilen Sie anschließend die [Qualität der Cluster]({{ '/concepts/evaluate/bewertung_clustering.html' | relative_url }}).
+Wie lässt sich anschließend die [Qualität der Cluster]({{ '/concepts/evaluate/bewertung_clustering.html' | relative_url }}) beurteilen?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -33,7 +33,7 @@ Beurteilen Sie anschließend die [Qualität der Cluster]({{ '/concepts/evaluate/
 
 ## Einführung in Clustering
 
-Clustering bezeichnet Verfahren zur Entdeckung von Ähnlichkeitsstrukturen in Datenbeständen. Die gefundenen Gruppen ähnlicher Objekte werden als **Cluster** bezeichnet.
+Clustering fasst Verfahren zusammen, die Ähnlichkeitsstrukturen in Datenbeständen aufdecken. Die gefundenen Gruppen ähnlicher Objekte heißen **Cluster**.
 
 Im Gegensatz zum überwachten Lernen sind beim Clustering **keine** Labels vorhanden – der Algorithmus muss die Struktur selbst entdecken. Dies macht Clustering zu einem zentralen Werkzeug des **unüberwachten Lernens**.
 
@@ -131,10 +131,10 @@ flowchart TD
 
 ### Algorithmus-Schritte
 
-1. **Initialisierung**: Wähle K initiale Clusterzentren (zufällig oder mit K-Means++)
-2. **Zuweisung**: Ordne jeden Datenpunkt dem nächsten Clusterzentrum zu
-3. **Update**: Berechne neue Clusterzentren als Mittelwert aller zugewiesenen Punkte
-4. **Iteration**: Wiederhole Schritte 2-3 bis Konvergenz (keine Änderung mehr)
+1. **Initialisierung**: K initiale Clusterzentren wählen (zufällig oder mit K-Means++)
+2. **Zuweisung**: Jeden Datenpunkt dem nächsten Clusterzentrum zuordnen
+3. **Update**: Neue Clusterzentren als Mittelwert aller zugewiesenen Punkte berechnen
+4. **Iteration**: Schritte 2-3 wiederholen, bis Konvergenz erreicht ist (keine Änderung mehr)
 
 ### Eigenschaften von K-Means
 
@@ -333,7 +333,7 @@ flowchart TB
 | Thema | Abgrenzung |
 |-------|------------|
 | [Modellauswahl](./modellauswahl.html) | Modellauswahl entscheidet zwischen Supervised und Unsupervised; K-Means und DBSCAN sind Unsupervised-Algorithmen |
-| [Bewertung: Clustering](../evaluate/bewertung_clustering.html) | Clustering-Algorithmen erzeugen Gruppen; Metriken (Silhouette, Davies-Bouldin) bewerten die Guete der Zuordnung |
+| [Bewertung: Clustering](../evaluate/bewertung_clustering.html) | Clustering-Algorithmen erzeugen Gruppen; Metriken (Silhouette, Davies-Bouldin) bewerten die Güte der Zuordnung |
 | [Isolation Forest](./isolation-forest.html) | DBSCAN markiert Ausreißer als Noise im Clustering; Isolation Forest bewertet auffällige Punkte direkt über Anomaly Scores |
 
 ---

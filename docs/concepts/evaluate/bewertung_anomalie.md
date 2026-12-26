@@ -11,14 +11,14 @@ has_toc: true
 # Bewertung: Anomalieerkennung
 {: .no_toc }
 
-> **Anomalieerkennung bewertet nicht nur Klassen, sondern vor allem Auffälligkeitswerte.**<br>
+> **Bei der Anomalieerkennung zählt neben der Klassenzuordnung vor allem, wie auffällig ein Fall ist.**<br>
 > Ein Modell liefert meist zuerst einen Score pro Datenpunkt. Erst ein Schwellenwert macht daraus die Entscheidung "normal" oder "anomal".
 
 ---
 
 **Ausprobieren**
 
-- [Rekonstruktionsfehler]({{ '/visualisierungen/autoencoder/' | relative_url }}) – Vergleichen Sie den Fehler eines typischen und eines auffälligen Beispiels. Wo würden Sie die Alarmschwelle setzen?
+- [Rekonstruktionsfehler]({{ '/visualisierungen/autoencoder/' | relative_url }}) – Wie unterscheiden sich die Fehler eines typischen und eines auffälligen Beispiels? Wo wäre eine sinnvolle Alarmschwelle?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -66,7 +66,7 @@ Viele scikit-learn-Modelle für Anomalieerkennung stellen eine Methode `decision
 scores = model.decision_function(data)
 ```
 
-Diese Zeile berechnet für jede Zeile in `data` einen numerischen Score.
+Dieser Aufruf berechnet für jeden Datenpunkt in `data` einen numerischen Score.
 
 Wichtig bei `IsolationForest` in scikit-learn:
 
@@ -112,7 +112,7 @@ Wenn bekannte Anomalien vorhanden sind, kann Anomalieerkennung wie eine stark un
 | **PR-AUC** | Besonders hilfreich bei seltenen Anomalien |
 | **ROC-AUC** | Trennfähigkeit über verschiedene Thresholds |
 
-Bei seltenen Anomalien ist **PR-AUC** oft aussagekräftiger als ROC-AUC, weil sie stärker auf die Qualität der positiven Treffer fokussiert.
+Bei seltenen Anomalien ist **PR-AUC** oft aussagekräftiger als ROC-AUC, weil sie die Qualität der positiven Treffer stärker gewichtet.
 
 ```python
 from sklearn.metrics import precision_score, recall_score, f1_score, average_precision_score

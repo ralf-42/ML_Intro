@@ -24,7 +24,7 @@ has_toc: true
 
 ## Überblick
 
-Professionelle ML-Entwicklung erfordert strukturierte Arbeitsweisen. Vier bewährte Methoden unterstützen dabei:
+Vier Arbeitsweisen helfen, ML-Projekte strukturiert und nachvollziehbar umzusetzen:
 
 ```mermaid
 flowchart LR
@@ -60,7 +60,7 @@ Ein **Transfer-Case** ist ein vergleichbares, bereits gelöstes Problem mit doku
 
 ### Einsatzbereiche
 
-Ein KI-Chatbot kann beim Coden unterstützend eingesetzt werden, wenn es darum geht, schnelle Antworten auf Fragen zu Syntax, Fehlerbehebungen oder Best Practices zu erhalten:
+Ein KI-Chatbot unterstützt beim Programmieren mit schnellen Antworten zu Syntax, Fehlerbehebung oder Best Practices:
 
 ```mermaid
 mindmap
@@ -117,7 +117,7 @@ mindmap
 
 ### Warum Checklisten?
 
-In der Fliegerei werden Checklisten verwendet, um sicherzustellen, dass wichtige Schritte ordnungsgemäß durchgeführt werden und keine Details übersehen werden. Diese Prinzipien lassen sich direkt auf ML-Projekte übertragen:
+In der Fliegerei sorgen Checklisten dafür, dass wichtige Schritte vollständig ausgeführt und keine Details übersehen werden. Dieses Prinzip lässt sich auf ML-Projekte übertragen:
 
 ```mermaid
 flowchart TD
@@ -209,7 +209,7 @@ Die folgende Checkliste deckt alle wesentlichen Phasen eines ML-Projekts ab:
 
 ### Was sind Code-Snippets?
 
-Code-Snippets sind vorgefertigte Codefragmente, die in der Programmierung wiederverwendet werden können. Sie werden in verschiedenen IDEs (Integrated Development Environments) unterstützt, um Zeit zu sparen und die Effizienz zu steigern.
+Code-Snippets sind wiederverwendbare Codeabschnitte. Viele Entwicklungsumgebungen (Integrated Development Environments, IDEs) fügen sie per Kürzel ein. So entfällt bei wiederkehrenden Aufgaben ein Teil der Tipparbeit.
 
 ```mermaid
 flowchart TD
@@ -338,7 +338,7 @@ def evaluate_classifier(y_true, y_pred, model_name="Model"):
 
 > **Tipp**
 >
-> Erstelle eine persönliche Snippet-Bibliothek mit bewährten Lösungen. Mit der Zeit entsteht so ein wertvoller Werkzeugkasten, der die Entwicklungsgeschwindigkeit erheblich steigert.
+> Es lohnt sich, eine persönliche Snippet-Bibliothek mit bewährten Lösungen aufzubauen. Mit der Zeit entsteht so ein wertvoller Werkzeugkasten, der die Entwicklungsgeschwindigkeit erheblich steigert.
 
 ---
 
@@ -383,7 +383,7 @@ flowchart LR
 
 ## Zusammenfassung
 
-Effiziente ML-Entwicklung basiert auf vier Säulen:
+Die vier Arbeitsweisen ergänzen sich im ML-Alltag:
 
 ```mermaid
 flowchart TB
@@ -416,16 +416,14 @@ flowchart TB
 - **Code-Snippets** ermöglichen schnelle Implementierung bewährter Lösungen
 - **Transfer-Cases** liefern vergleichbare gelöste Probleme, deren Lösungsansätze auf die eigene Aufgabe übertragen werden können
 
-Die Kombination dieser vier Methoden führt zu höherer Codequalität, besserer Reproduzierbarkeit und effizienterer Projektarbeit.
-
 ---
 
 ## Abgrenzung zu verwandten Dokumenten
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [ML Workflow Erklaerung](./ml_workflow_erklaerung.html) | Coding-Arbeitsweisen sind Produktivitaetstechniken (KI-Assistenz, Checklisten, Code-Snippets, Transfer-Cases); ML-Workflow beschreibt Projektphasen |
-| [Modellauswahl](../modeling/modellauswahl.html) | Coding-Arbeitsweisen unterstuetzen effizientes Arbeiten; Modellauswahl entscheidet, welcher Algorithmus eingesetzt wird |
+| [ML Workflow Erklärung](./ml_workflow_erklaerung.html) | Coding-Arbeitsweisen sind Produktivitätstechniken (KI-Assistenz, Checklisten, Code-Snippets, Transfer-Cases); ML-Workflow beschreibt Projektphasen |
+| [Modellauswahl](../modeling/modellauswahl.html) | Coding-Arbeitsweisen unterstützen effizientes Arbeiten; Modellauswahl entscheidet, welcher Algorithmus eingesetzt wird |
 | [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | Arbeitsweisen optimieren den Entwicklungsprozess; Tuning optimiert Algorithmus-Parameter |
 
 ---

@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Lasso und Ridge]({{ '/visualisierungen/regularization/' | relative_url }}) – Erhöhen Sie die Regularisierungsstärke. Bei welchem Verfahren können einzelne Koeffizienten ganz verschwinden?
+- [Lasso und Ridge]({{ '/visualisierungen/regularization/' | relative_url }}) – Bei welchem Verfahren können einzelne Koeffizienten ganz verschwinden, wenn die Regularisierungsstärke steigt?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -571,7 +571,7 @@ from sklearn.metrics import accuracy_score, classification_report
 # 1. Daten laden
 df = load_breast_cancer()
 data, target = df.data, df.target
-feature_names = data.feature_names
+feature_names = df.feature_names
 
 print(f"Dataset: {data.shape[0]} Samples, {data.shape[1]} Features")
 
@@ -612,14 +612,14 @@ print(f"CV Accuracy: {grid_search.best_score_:.4f}")
 
 # 6. Test-Evaluation
 best_model = grid_search.best_estimator_
-y_pred = best_model.predict(data_test)
+target_pred = best_model.predict(data_test)
 
 print("\n" + "=" * 50)
 print("Test-Ergebnisse")
 print("=" * 50)
 print(f"Test Accuracy: {accuracy_score(target_test, target_pred):.4f}")
 print("\nKlassifikationsbericht:")
-print(classification_report(target_test, target_pred, target_names=data.target_names))
+print(classification_report(target_test, target_pred, target_names=df.target_names))
 
 # 7. Feature Importance
 classifier = best_model.named_steps['classifier']
@@ -705,7 +705,7 @@ flowchart TB
 | **Dropout** | Regularisierung für Neuronale Netze |
 | **Skalierung** | **Immer erforderlich** vor Regularisierung |
 
-Regularisierung ist ein unverzichtbares Werkzeug im Machine Learning. Die richtige Wahl und Stärke der Regularisierung kann den Unterschied zwischen einem überangepassten und einem robusten Modell ausmachen.
+Wie stark die Regularisierung das Overfitting begrenzt, hängt vom Verfahren und seiner Einstellung ab. Ein Vergleich auf Validierungsdaten zeigt, welche Variante bei neuen Beobachtungen besser abschneidet.
 
 ## Abgrenzung zu verwandten Dokumenten
 

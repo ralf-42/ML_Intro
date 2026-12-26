@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Fehlende Werte]({{ '/visualisierungen/missing_values/' | relative_url }}) – Vergleichen Sie das Löschen und das Ersetzen fehlender Werte. Wie ändern sich Stichprobengröße und Verteilung?
+- [Fehlende Werte]({{ '/visualisierungen/missing_values/' | relative_url }}) – Wie verändern sich Stichprobengröße und Verteilung beim Löschen von Zeilen mit fehlenden Werten und beim Ersetzen der fehlenden Werte?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -182,8 +182,8 @@ class wrong,result1,result2,result3,result4 stop;
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Outlier-Behandlung](./outlier.html) | Beide behandeln Datenqualitaetsprobleme; Missing Values sind Abwesenheit von Daten, Outliers sind extreme Werte |
-| [Train-Test-Split](./train_test_split.html) | Missing Values werden *vor* dem Split behandelt; Split trennt Daten erst *nach* der Bereinigung |
+| [Outlier-Behandlung](./outlier.html) | Beide behandeln Datenqualitätsprobleme; Missing Values sind Abwesenheit von Daten, Outliers sind extreme Werte |
+| [Train-Test-Split](./train_test_split.html) | Der Split erfolgt *vor* der Imputation; Imputer werden nur auf Trainingsdaten gefittet und auf Testdaten angewendet (idealerweise in einer Pipeline) |
 | [Prepare nach Modell](./prepare_nach_modell.html) | Zeigt, welche Kursmodelle fehlende Werte direkt akzeptieren und wann Imputation trotzdem sinnvoll ist |
 | [Feature Engineering](./feature-engineering.html) | Feature Engineering nutzt den bereinigten Datensatz; Missing Values sind ein vorgelagerter Bereinigungsschritt |
 

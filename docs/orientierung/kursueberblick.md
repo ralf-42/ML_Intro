@@ -24,9 +24,9 @@ has_toc: true
 
 ## Worum es in diesem Kurs geht
 
-Machine Learning steht hier nicht für einen abstrakten Sammelbegriff, sondern für einen konkreten Arbeitsablauf: Daten verstehen, vorbereiten, ein Modell auswählen, die Qualität prüfen und das Ergebnis so bereitstellen, dass es außerhalb des Notebooks nutzbar bleibt.
+Im Kurs steht Machine Learning für einen konkreten Arbeitsablauf: Daten verstehen, vorbereiten, ein Modell auswählen, die Qualität prüfen und das Ergebnis so bereitstellen, dass es außerhalb des Notebooks nutzbar bleibt.
 
-Der rote Faden sind wiederkehrende Datensätze wie Titanic, Diamonds und Breast Cancer Wisconsin. Sie ziehen sich durch mehrere Module — vom ersten Decision Tree über Ensemble-Methoden und Hyperparameter-Tuning bis zum gespeicherten, deploybaren Modell — und machen sichtbar, wie sich dieselbe Aufgabe mit unterschiedlichen Methoden lösen lässt.
+Die Datensätze Titanic, Diamonds und Breast Cancer Wisconsin kommen in mehreren Modulen vor. So lässt sich dieselbe Aufgabe mit unterschiedlichen Methoden lösen und vergleichen. Der Weg führt vom ersten Entscheidungsbaum über Ensemble-Methoden und Hyperparameter-Tuning bis zum gespeicherten Modell, das sich in einer Anwendung einsetzen lässt.
 
 Der Fokus liegt auf praktischer Umsetzung mit Python und scikit-learn. Theorie wird so weit erklärt, wie sie für Verständnis, Modellwahl und Bewertung nötig ist.
 
@@ -51,7 +51,7 @@ Nach dem Kurs ist es möglich:
 - Hyperparameter systematisch zu tunen und Overfitting zu erkennen,
 - ein Modell zu speichern, per Gradio bereitzustellen und mit XAI-Methoden zu erklären.
 
-Das praktische Ergebnis ist kein einzelnes Modell, sondern ein wiederholbarer Workflow: von Datensatz über Vorbereitung, Modellierung und Evaluation bis zum nutzbaren Ergebnis — übertragbar auf neue Datensätze außerhalb der Notebooks.
+Das praktische Ergebnis ist ein wiederholbarer Workflow vom Datensatz über Vorbereitung, Modellierung und Evaluation bis zum nutzbaren Ergebnis, der sich auf neue Datensätze außerhalb der Notebooks übertragen lässt.
 
 ## Kursstruktur
 
@@ -172,7 +172,7 @@ Die Grenze bleibt wichtig: KI ersetzt nicht das eigene Verständnis von Daten, M
 
 ## Kompetenzillusion vermeiden
 
-Bei Teilnehmenden kann eine Kompetenzillusion entstehen, wenn hohe Trainingsgenauigkeit, überzeugend klingende SHAP-Erklärungen oder ein AutoML-Ergebnis mit gutem Score den Eindruck vermitteln, sie hätten das Modell und seine Ergebnisse bereits verstanden. Ein guter Wert oder eine plausible Erklärung belegt weder das eigene Verständnis noch, dass das Modell auf neue Daten übertragbar ist. Seine Qualität zeigt sich erst bei der Bewertung auf Testdaten, in der Fehleranalyse und bei der Anwendung auf neue Daten.
+Eine hohe Trainingsgenauigkeit, eine plausible SHAP-Erklärung oder ein guter AutoML-Score können den Eindruck vermitteln, das Modell sei bereits verstanden. Wie gut es auf neue Daten übertragbar ist, zeigt sich erst auf Testdaten und im Einsatz. Die Fehleranalyse hilft zu verstehen, in welchen Fällen das Modell scheitert.
 
 <img src="https://raw.githubusercontent.com/ralf-42/ML_Intro/main/07_image/kompetenzillusion.png" alt="Kompetenzillusion beim Lernen mit KI" width="700">
 <p><small>KI-generiertes Bild</small></p>

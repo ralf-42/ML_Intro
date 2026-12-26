@@ -60,7 +60,7 @@ has_toc: true
 
 **Regulatorische Grundlagen:**
 
-- Der **EU AI Act** ist das weltweit erste umfassende Gesetz zur Regulierung von KI und unterteilt Systeme in vier Risikokategorien. Besonders generative KI mit hohem Einfluss auf Meinungsbildung und Kreativbereiche steht dabei unter besonderer Beobachtung.
+- Der **EU AI Act** ist das weltweit erste umfassende Gesetz zur Regulierung von KI und unterteilt Systeme in vier Risikokategorien. Insbesondere generative KI mit hohem Einfluss auf Meinungsbildung und Kreativbereiche steht dabei unter strenger Beobachtung.
 
 - **OECD- und UNESCO-Richtlinien** setzen wichtige normative Standards, die Fairness, Erklärbarkeit und Rechenschaftspflicht als universelle Prinzipien formulieren.
 
@@ -76,13 +76,13 @@ has_toc: true
 
 - Interne Ethikboards, Compliance-Beauftragte und Prozesse zur Ethikfolgenabschätzung gewinnen an Bedeutung.
 
-- Wichtig ist nicht nur die Existenz, sondern die Integration ethischer Reflexion in agile Entwicklungsprozesse.
+- Entscheidend ist, ethische Reflexion fest in laufende Entwicklungsprozesse einzubinden.
 
 **Rolle von Bildung & Forschung:**
 
 - Hochschulen und Ausbildungsinstitutionen entwickeln spezialisierte Curricula zu KI-Ethik.
 
-- Praxisnahe Formate wie Fallanalysen, Planspiele oder interdisziplinäre Projektarbeit sind besonders wirksam.
+- In Fallanalysen, Planspielen und interdisziplinären Projekten lassen sich ethische Fragen an konkreten Entscheidungen untersuchen.
 
 ## 3 Risiken & Fehlerquellen
 
@@ -94,7 +94,7 @@ has_toc: true
 
 - **Bias:** Diskriminierung aufgrund einseitiger Trainingsdaten ist ein zentrales Problem.
 
-- **Rechtsunsicherheit:** Unklarheiten bei Urheberrecht und Datenschutz hemmen klare Verantwortungszuweisung.
+- **Rechtsunsicherheit:** Unklarheiten bei Urheberrecht und Datenschutz erschweren eine klare Verantwortungszuweisung.
 
 - **Sicherheitsrisiken:** Prompt Injection, Jailbreaking oder Training mit vergifteten Daten sind reale Angriffsvektoren.
 
@@ -172,11 +172,11 @@ has_toc: true
 
 **Organisatorische Strategien:**
 
-- Etablierung klarer Verantwortlichkeiten für KI im Unternehmen.
+- Klare Verantwortlichkeiten für KI im Unternehmen festlegen.
 
-- Entwicklung und Pflege von KI-Ethik-Kodizes.
+- KI-Ethik-Kodizes entwickeln und regelmäßig pflegen.
 
-- Integration von ethischer Reflexion in Produktentwicklung und -bewertung.
+- Ethische Prüfungen fest in Produktentwicklung und -bewertung einbinden.
 
 **Bildungs- und Schulungsinitiativen:**
 

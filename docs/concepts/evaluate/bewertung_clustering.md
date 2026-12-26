@@ -17,7 +17,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Silhouettenwerte]({{ '/visualisierungen/silhouette_score/' | relative_url }}) – Suchen Sie die kleinsten Silhouettenwerte. Was verraten sie über die Lage der Punkte zum benachbarten Cluster?
+- [Silhouettenwerte]({{ '/visualisierungen/silhouette_score/' | relative_url }}) – Welche Punkte haben die kleinsten Silhouettenwerte? Was verrät das über ihre Lage zum benachbarten Cluster?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -29,7 +29,7 @@ has_toc: true
 
 ## Grundkonzept
 
-Der Silhouette-Koeffizient ist ein weit verbreitetes Maß zur Bewertung der Qualität einer Clusterbildung. Er beantwortet die zentrale Frage: **Wie gut passt jeder Datenpunkt zu seinem zugewiesenen Cluster?**
+Der Silhouette-Koeffizient bewertet, wie klar Cluster voneinander getrennt sind. Er beantwortet die Frage: **Wie gut passt jeder Datenpunkt zu seinem zugewiesenen Cluster?**
 
 ```mermaid
 flowchart LR
@@ -134,7 +134,7 @@ Der Silhouette-Koeffizient liegt immer im Bereich **[-1, +1]**:
 
 ## Silhouette-Plot
 
-Der Silhouette-Plot ist eine Visualisierung, die die Qualität **aller Datenpunkte** auf einen Blick zeigt.
+Der Silhouette-Plot visualisiert die Zuordnungsqualität **aller Datenpunkte** gleichzeitig.
 
 ### Aufbau des Plots
 
@@ -151,7 +151,7 @@ Der Silhouette-Plot ist eine Visualisierung, die die Qualität **aller Datenpunk
 
 ### Anwendungen des Silhouette-Plots
 
-Der Silhouette-Plot hilft bei wichtigen Entscheidungen:
+Der Silhouette-Plot unterstützt bei diesen Entscheidungen:
 
 ```mermaid
 flowchart TD

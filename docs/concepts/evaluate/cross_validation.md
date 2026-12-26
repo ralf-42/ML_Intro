@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [K-Fold-Aufteilung]({{ '/visualisierungen/cross_validation/' | relative_url }}) – Verfolgen Sie einen Datenpunkt durch alle Durchläufe. Wie oft gehört er zur Validierungsmenge?
+- [K-Fold-Aufteilung]({{ '/visualisierungen/cross_validation/' | relative_url }}) – Wie oft gehört ein bestimmter Datenpunkt über alle Durchläufe hinweg zur Validierungsmenge?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -69,7 +69,7 @@ class M output;
 
 ## Warum Cross-Validation?
 
-Ein einfacher Train-Test-Split hat Limitierungen:
+Ein einfacher Train-Test-Split hat mehrere Grenzen:
 
 | Problem | Auswirkung | Lösung durch CV |
 |---------|------------|-----------------|
@@ -613,7 +613,7 @@ model_pipeline = Pipeline([
 ])
 
 # Cross-Validation
-scores = cross_val_score(model_pipeline, data, target, cv=5, scoring='accuracy')
+scores = cross_val_score(model_pipeline, X, y, cv=5, scoring='accuracy')
 print(f"Accuracy: {scores.mean():.3f} (+/- {scores.std() * 2:.3f})")
 ```
 
@@ -740,7 +740,7 @@ class A6 output;
 
 ## Zusammenfassung
 
-Cross-Validation ist ein unverzichtbares Werkzeug für die robuste Bewertung von Machine-Learning-Modellen:
+Bei der Bewertung mit Cross-Validation sind folgende Punkte wichtig:
 
 | Aspekt | Einfacher Split | Cross-Validation |
 |--------|-----------------|------------------|
@@ -764,7 +764,7 @@ Cross-Validation ist ein unverzichtbares Werkzeug für die robuste Bewertung von
 
 | Thema                                                 | Abgrenzung                                                                                                  |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [Train-Test-Split](../prepare/train_test_split.html)  | Cross-Validation macht mehrfache, ueberlappende Splits; Train-Test-Split ist ein einzelner, einfacher Split |
+| [Train-Test-Split](../prepare/train_test_split.html)  | Cross-Validation macht mehrfache, überlappende Splits; Train-Test-Split ist ein einzelner, einfacher Split |
 | [Hyperparameter-Tuning](./hyperparameter_tuning.html) | Cross-Validation ist die Evaluierungsmethodik; Hyperparameter-Tuning nutzt CV zur robusten Optimierung      |
 | [Overfitting](./overfitting.html)                     | Cross-Validation liefert robuste Metriken; hohe Score-Varianz zwischen Folds ist ein Overfitting-Signal     |
 

@@ -18,9 +18,9 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Entropie eines Knotens]({{ '/visualisierungen/entropy/' | relative_url }}) – Vergleichen Sie einen reinen Knoten mit zwei gleich häufigen Klassen. Wann ist die Unsicherheit am größten?
-- [Titanic-Daten aufteilen]({{ '/visualisierungen/dt_split/' | relative_url }}) – Vergleichen Sie zwei mögliche Trennregeln. Welche verringert die gewichtete Unreinheit stärker?
-- [Titanic-Entscheidungsbaum]({{ '/visualisierungen/entscheidungsbaum/' | relative_url }}) – Verfolgen Sie einen Pfad bis zum Blatt. Welche Regeln muss eine Person erfüllen, um dort zu landen?
+- [Entropie eines Knotens]({{ '/visualisierungen/entropy/' | relative_url }}) – Wie unterscheidet sich die Unsicherheit eines reinen Knotens von der eines Knotens mit zwei gleich häufigen Klassen?
+- [Titanic-Daten aufteilen]({{ '/visualisierungen/dt_split/' | relative_url }}) – Welche der beiden Trennregeln verringert die gewichtete Unreinheit stärker?
+- [Titanic-Entscheidungsbaum]({{ '/visualisierungen/entscheidungsbaum/' | relative_url }}) – Welche Regeln muss eine Person auf dem Weg von der Wurzel zu einem bestimmten Blatt erfüllen?
 
 Weiter mit dem [Titanic-Notebook](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/b110_sl_dt_titanic.ipynb) und der [Auswertung der Klassifikation]({{ '/concepts/evaluate/bewertung_klassifizierung.html' | relative_url }}).
 
@@ -34,9 +34,9 @@ Weiter mit dem [Titanic-Notebook](https://colab.research.google.com/github/ralf-
 
 ## Überblick
 
-Der Entscheidungsbaum ist ein fundamentaler Lernalgorithmus im überwachten maschinellen Lernen. Er eignet sich sowohl für **Klassifizierungs-** als auch für **Regressionsaufgaben** und zeichnet sich durch seine intuitive Interpretierbarkeit aus.
+Der Entscheidungsbaum ist ein grundlegender Algorithmus im überwachten maschinellen Lernen. Er eignet sich für **Klassifizierungs-** und **Regressionsaufgaben** und lässt sich gut interpretieren.
 
-Das Grundprinzip: Aus dem Trainingsdatensatz wird eine hierarchische Struktur von Regeln abgeleitet. Ausgehend von der Wurzel werden regelbasierte Verzweigungen durchgeführt, bis eine Entscheidung (Vorhersage) getroffen werden kann.
+Das Grundprinzip: Aus dem Trainingsdatensatz entsteht eine hierarchische Struktur von Regeln. Von der Wurzel aus verzweigt der Baum Schritt für Schritt anhand dieser Regeln, bis ein Blatt die Vorhersage liefert.
 
 ```mermaid
 flowchart LR
@@ -297,7 +297,7 @@ Der Entscheidungsbaum ist ein grundlegender Algorithmus, der das Fundament für 
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Random Forest](./random-forest.html) | Decision Tree ist der Basis-Algorithmus; Random Forest kombiniert viele Baeume zu einem robusteren Ensemble |
+| [Random Forest](./random-forest.html) | Decision Tree ist der Basis-Algorithmus; Random Forest kombiniert viele Bäume zu einem robusteren Ensemble |
 | [Ensemble-Methoden](./ensemble.html) | Ensemble-Methoden beschreiben Kombinationsstrategien; Decision Tree ist die grundlegende Komponente dieser Verfahren |
 | [Modellauswahl](./modellauswahl.html) | Modellauswahl entscheidet, wann ein Decision Tree sinnvoll ist — z.B. bei Interpretierbarkeitsanforderungen |
 

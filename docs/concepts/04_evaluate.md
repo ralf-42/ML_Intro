@@ -9,7 +9,7 @@ description: Bewertung und Evaluation von ML-Modellen
 
 # Modelle bewerten
 
-In der Phase **Evaluate** prüfen Sie, wie gut ein Modell bei neuen Daten abschneidet. Wählen Sie zuerst eine Metrik für die Aufgabe. Nutzen Sie Validierungsdaten für Modellentscheidungen und halten Sie die Testdaten für die abschließende Bewertung zurück.
+In der Phase **Evaluate** geht es darum, wie gut ein Modell bei neuen Daten abschneidet. Die Wahl der Metrik richtet sich nach der Aufgabe. Die Validierungsdaten helfen bei der Modellauswahl. Die Testdaten bleiben der abschließenden Bewertung vorbehalten.
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -19,9 +19,9 @@ In der Phase **Evaluate** prüfen Sie, wie gut ein Modell bei neuen Daten abschn
 
 ## Metriken nach Aufgabentyp
 
-**[Allgemein](evaluate/bewertung_allgemein.html)** – *Wie wird die Grundlogik der Modellbewertung verstanden?* Grundlagen der Modellbewertung: Trainings- vs. Testfehler, Bias-Variance-Tradeoff.
+**[Allgemein](evaluate/bewertung_allgemein.html)** – *Was ist die Grundlogik der Modellbewertung?* Grundlagen der Modellbewertung: Trainings- vs. Testfehler, Bias-Variance-Tradeoff.
 
-**[Klassifizierung](evaluate/bewertung_klassifizierung.html)** – *Welche Metriken zeigen, ob ein Klassifikationsmodell wirklich taugt?* Confusion Matrix, Precision, Recall, F1-Score und ROC-AUC.
+**[Klassifizierung](evaluate/bewertung_klassifizierung.html)** – *Welche Metriken zeigen, wie gut ein Klassifikationsmodell abschneidet?* Confusion Matrix, Precision, Recall, F1-Score und ROC-AUC.
 
 **[Regression bewerten](evaluate/bewertung_regression.html)** – *Woran wird die Qualität eines Regressionsmodells gemessen?* R², MSE, RMSE, MAE und Residuenanalyse.
 
@@ -41,8 +41,8 @@ Bei der Kreuzvalidierung wechseln die Rollen der Datenblöcke zwischen Training 
 
 **[Overfitting](evaluate/overfitting.html)** – *Woran wird Overfitting erkannt und wie wird es verhindert?* Learning Curves, Bias-Variance Tradeoff und praktische Gegenmaßnahmen.
 
-**[Regularisierung](evaluate/regularisierung.html)** – Wie lässt sich die Anpassung an zufällige Schwankungen begrenzen? Vergleichen Sie L1, L2 und Elastic Net.
+**[Regularisierung](evaluate/regularisierung.html)** – Wie begrenzen L1, L2 und Elastic Net die Anpassung an zufällige Schwankungen?
 
 ## Hyperparameter optimieren
 
-**[Hyperparameter-Tuning](evaluate/hyperparameter_tuning.html)** – Welche Einstellungen liefern bei derselben Validierung die besten Ergebnisse? Vergleichen Sie Grid Search, Random Search und bayessche Optimierung.
+**[Hyperparameter-Tuning](evaluate/hyperparameter_tuning.html)** – Welche Einstellungen finden Grid Search, Random Search und bayessche Optimierung? Wie gut schneiden sie bei derselben Validierung ab?

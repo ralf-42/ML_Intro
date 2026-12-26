@@ -11,14 +11,14 @@ has_toc: true
 # Random Forest
 {: .no_toc }
 
-Random Forest ist ein Ensemble-Algorithmus, der multiple Entscheidungsbäume kombiniert, um robuste und genaue Vorhersagen zu treffen.
+Random Forest ist ein Ensemble-Algorithmus, der mehrere Entscheidungsbäume kombiniert, um robuste und genaue Vorhersagen zu treffen.
 Durch Bagging und Feature-Randomisierung reduziert er Overfitting und liefert zuverlässige Ergebnisse für Klassifikation und Regression.
 
 ---
 
 **Ausprobieren**
 
-- [Abstimmung im Wald]({{ '/visualisierungen/random_forest/' | relative_url }}) – Verfolgen Sie die Abstimmung für eine Frucht. Wie viele Bäume stimmen gegen die Mehrheit?
+- [Abstimmung im Wald]({{ '/visualisierungen/random_forest/' | relative_url }}) – Wie viele Bäume stimmen bei der Klassifikation einer bestimmten Frucht gegen die Mehrheit?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -30,7 +30,7 @@ Durch Bagging und Feature-Randomisierung reduziert er Overfitting und liefert zu
 
 ## Grundkonzept
 
-Random Forest ist eine **Ensemble-Methode**, die mehrere Entscheidungsbäume zu einem leistungsfähigen Gesamtmodell kombiniert. Der Name leitet sich aus der Kombination zweier Konzepte ab:
+Random Forest ist eine **Ensemble-Methode**, die mehrere Entscheidungsbäume zu einem Gesamtmodell kombiniert. Der Name leitet sich aus der Kombination zweier Konzepte ab:
 
 - **Random**: Zufällige Auswahl von Daten und Features
 - **Forest**: Sammlung (Wald) von Entscheidungsbäumen
@@ -228,7 +228,7 @@ xychart-beta
 
 ## Out-of-Bag (OOB) Score
 
-Durch **Bootstrap-Sampling** werden ca. **37% der Daten** pro Baum nicht für ein Training verwendet. Diese können zur Validierung genutzt werden:
+Durch **Bootstrap-Sampling** werden ca. **37% der Daten** pro Baum nicht für das Training verwendet. Diese können zur Validierung genutzt werden:
 
 ```python
 model = RandomForestClassifier(
@@ -255,7 +255,7 @@ Der **OOB-Score** dient beim Random Forest als interne Validierungsmetrik. Da er
 
 Man nutzt ihn vor allem für:
 
-1. **Validierung ohne Testset:** Er spart Daten, da man kein separates Validierungset abspalten muss.
+1. **Validierung ohne Testset:** Er spart Daten, da man kein separates Validierungsset abspalten muss.
     
 2. **Effizientes Tuning:** Man kann Hyperparameter (wie die Tiefe der Bäume) optimieren, ohne teure Cross-Validation-Schleifen durchzuführen.
     
@@ -267,8 +267,6 @@ Man nutzt ihn vor allem für:
 ### Code-Beispiel: OOB-Fehler-Kurve
 
 Dieses Skript zeigt, wie sich die Fehlerrate stabilisiert, je mehr Bäume dem Wald hinzugefügt werden.
-
-Python
 
 ```Python
 import pandas as pd
@@ -390,7 +388,7 @@ flowchart TD
 | Für Extrapolation verwenden      | Kann nur innerhalb des Trainingsdatenbereichs vorhersagen |
 
 > [!SUCCESS] Kernaussage<br>
-> Random Forest kombiniert die Einfachheit von Entscheidungsbaeumen mit der Robustheit von Ensemble-Methoden. 
+> Random Forest kombiniert die Einfachheit von Entscheidungsbäumen mit der Robustheit von Ensemble-Methoden.
 
 ---
 [1] Mathematisch gesehen liegt die Wahrscheinlichkeit, dass ein spezifischer Datensatz bei einer Stichprobengröße von $n$ nicht ausgewählt wird, bei:
@@ -403,8 +401,8 @@ Für große $n$ nähert sich dieser Wert $1/e \approx 0,368$ an.
 | Thema                                     | Abgrenzung                                                                                                          |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | [Entscheidungsbaum](./decision_tree.html) | Random Forest ist ein Ensemble aus Decision Trees; einzelner Baum ist die grundlegende Komponente                   |
-| [XGBoost](./xgboost.html)                 | Random Forest nutzt Bagging (parallele, unabhaengige Baeume); XGBoost nutzt Boosting (sequentielle Fehlerkorrektur) |
-| [Ensemble-Methoden](./ensemble.html)      | Random Forest implementiert die Bagging-Strategie; Ensemble-Methoden umfassen zusaetzlich Boosting und Stacking     |
+| [XGBoost](./xgboost.html)                 | Random Forest nutzt Bagging (parallele, unabhängige Bäume); XGBoost nutzt Boosting (sequentielle Fehlerkorrektur)   |
+| [Ensemble-Methoden](./ensemble.html)      | Random Forest implementiert die Bagging-Strategie; Ensemble-Methoden umfassen zusätzlich Boosting und Stacking      |
 
 ---
 

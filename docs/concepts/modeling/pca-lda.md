@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Hauptkomponenten]({{ '/visualisierungen/pca/' | relative_url }}) – In welcher Richtung streuen die projizierten Punkte am stärksten? Vergleichen Sie diese Richtung mit der ersten Hauptkomponente.
+- [Hauptkomponenten]({{ '/visualisierungen/pca/' | relative_url }}) – In welcher Richtung streuen die projizierten Punkte am stärksten? Stimmt diese Richtung mit der ersten Hauptkomponente überein?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -32,7 +32,7 @@ has_toc: true
 
 ### Das Problem: Zu viele Informationen
 
-Heutzutage werden enorme Datenmengen gesammelt. Für das Training von KI-Systemen ist das einerseits gut, da mehr Daten oft zu besseren Ergebnissen führen. Andererseits benötigen diese riesigen Mengen extrem viel **Speicherplatz und Rechenzeit**, was besonders bei Echtzeitanwendungen zum Problem wird.
+Mehr Daten können das Training verbessern. Mit der Zahl der Merkmale steigen aber oft auch der Bedarf an **Speicherplatz und Rechenzeit**. Besonders bei Echtzeitanwendungen kann das die Vorhersage verzögern.
 
 ### Die Lösung: Dimensionsreduktion
 
@@ -55,9 +55,9 @@ Das Prinzip der PCA lässt sich vereinfacht mit einem **Schattenwurf** erklären
 
 - **Hauptkomponenten**: Dies sind die neuen Koordinatenachsen, auf die die Daten projiziert werden. Die erste Hauptkomponente zeigt immer in die Richtung der größten Streuung.
 - **Vorteile**: Neben der Ersparnis von Rechenzeit und Speicher kann die PCA auch dabei helfen, unerwünschtes **Rauschen** (Störsignale) in den Daten zu unterdrücken.
-- **Risiko**: Man muss vorsichtig sein. In manchen Fällen kann die Reduktion dazu führen, dass verschiedene Datenklassen (zum Beispiel unterschiedliche Pflanzentypen) so stark überlappen, dass man sie nach der PCA nicht mehr voneinander unterscheiden kann.
+- **Risiko**: In manchen Fällen kann die Reduktion dazu führen, dass verschiedene Datenklassen (zum Beispiel unterschiedliche Pflanzentypen) so stark überlappen, dass man sie nach der PCA nicht mehr voneinander unterscheiden kann.
 
-Zusammenfassend ist die PCA also eine Methode, um die **Komplexität von Daten zu verringern**, indem man sie auf ihre wichtigsten Bestandteile reduziert, ähnlich wie ein aussagekräftiger Schatten ein komplexes Objekt vereinfacht darstellt.
+Die PCA **verringert die Zahl der Dimensionen** und erhält dabei möglichst viel von der Streuung der Daten. Ähnlich kann schon der Schatten eines Körpers seine charakteristische Form erkennen lassen.
 
 ---
 
@@ -67,7 +67,7 @@ Zusammenfassend ist die PCA also eine Methode, um die **Komplexität von Daten z
 
 ## Principal Component Analysis (PCA)
 
-Die **Hauptkomponentenanalyse (PCA)** ist die am häufigsten verwendete Methode zur Dimensionsreduktion. Sie projiziert Datenpunkte in einen Unterraum mit weniger Dimensionen, wobei die **Varianz der Daten maximiert** wird.
+Die **Hauptkomponentenanalyse (PCA)** ist eine weit verbreitete Methode zur Dimensionsreduktion. Sie projiziert Datenpunkte in einen Unterraum mit weniger Dimensionen, wobei die **Varianz der Daten maximiert** wird.
 
 ### Funktionsweise
 
@@ -98,7 +98,7 @@ flowchart TD
 | ----------------------- | ------------------------------------------------- |
 | **Lerntyp**             | Unüberwacht (keine Labels erforderlich)           |
 | **Ziel**                | Maximierung der Gesamtvarianz                     |
-| **Interpretierbarkeit** | Neue Achsen sind interpretierbar                  |
+| **Interpretierbarkeit** | Gering / eingeschränkt (Linearkombinationen der Originalmerkmale) |
 | **Anwendung**           | Datenkompression, Visualisierung, Rauschreduktion |
 
 ---
@@ -177,7 +177,7 @@ flowchart TD
 | **Labels erforderlich** | ❌ Nein | ✅ Ja |
 | **Max. Komponenten** | min(n_samples, n_features) | n_classes - 1 |
 | **Overfitting-Risiko** | Gering | Höher (bei wenig Daten) |
-| **Interpretierbarkeit** | Hoch | Moderat |
+| **Interpretierbarkeit** | Gering (Linearkombinationen) | Moderat |
 | **Typische Anwendung** | Datenkompression, Visualisierung | Klassifikation, Vorverarbeitung |
 
 ### Visuelle Unterschiede
@@ -246,7 +246,7 @@ mindmap
     Gemeinsamkeiten
       Lineare Projektion
       Reduzieren Dimensionen
-      Interpretierbare Komponenten
+      Linearkombinationen der Merkmale
 ```
 
 | Aspekt | PCA | LDA |

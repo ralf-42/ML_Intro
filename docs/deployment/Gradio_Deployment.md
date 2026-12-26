@@ -107,7 +107,7 @@ flowchart TD
 
 ## Gradio: Schnelle Web-Interfaces für ML
 
-Gradio ist ein Open-Source-Framework, das die Erstellung interaktiver Web-Anwendungen für ML-Modelle erheblich vereinfacht. Mit wenigen Codezeilen lassen sich Benutzeroberflächen erstellen, die Modelle demonstrieren und testen.
+Gradio ist ein Open-Source-Framework für interaktive Web-Anwendungen von ML-Modellen. Mit wenigen Codezeilen entstehen Benutzeroberflächen, über die sich Modelle demonstrieren und testen lassen.
 
 ### Vorteile von Gradio
 
@@ -441,7 +441,7 @@ demo.launch(auth=("username", "password"))
 
 ### Hugging Face Spaces
 
-Die einfachste Möglichkeit, Gradio-Apps öffentlich bereitzustellen:
+Für die öffentliche Bereitstellung von Gradio-Apps bieten sich Hugging Face Spaces an:
 
 ```python
 # app.py für Hugging Face Spaces
@@ -551,7 +551,7 @@ def predict(text):
 
 ## Zusammenfassung
 
-Gradio ermöglicht die schnelle Erstellung von Web-Interfaces für ML-Modelle:
+Mit Gradio lassen sich Web-Interfaces für ML-Modelle mit geringem Aufwand erstellen:
 
 ```mermaid
 flowchart LR

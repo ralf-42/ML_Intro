@@ -25,7 +25,7 @@ Vorverarbeitung ist kein fester Block, der für jedes Modell gleich aussieht. Ei
 
 ## Entscheidungslogik
 
-Die wichtigste Frage ist nicht, ob ein Schritt grundsätzlich existiert, sondern ob das gewählte Verfahren davon abhängt. Einige Modelle vergleichen Zahlen direkt miteinander: große Wertebereiche können dann stärker wirken als kleine, auch wenn sie fachlich nicht wichtiger sind. Baumverfahren sind dagegen meist robuster gegenüber unterschiedlichen Skalen. Association-Rules-Verfahren wie Apriori benötigen wiederum keine klassische Skalierung, sondern eine transaktionale, binäre Datenstruktur.
+Welche Vorbereitung die Daten brauchen, hängt vom Verfahren ab. Bei Modellen, die Abstände berechnen, können Merkmale mit großen Wertebereichen das Ergebnis dominieren, selbst wenn sie fachlich wenig bedeuten. Baumverfahren reagieren meist weniger empfindlich auf unterschiedliche Skalen. Apriori benötigt Transaktionen, in denen für jedes Element feststeht, ob es vorkommt.
 
 ```mermaid
 flowchart TD
@@ -107,13 +107,13 @@ flowchart TD
 
 ### Supervised Learning
 
-Baum- und Ensemble-Modelle sind gegenüber unterschiedlichen Wertebereichen meist robust. Ein Decision Tree, Random Forest oder XGBoost profitiert deshalb selten von Skalierung. Kategoriale Features bleiben trotzdem ein Thema, weil scikit-learn-Modelle numerische Eingaben erwarten. Bei fehlenden Werten ist die Lage versions- und libraryabhängig: moderne scikit-learn-Bäume akzeptieren `NaN`, klassische Gradient-Boosting-Varianten nicht immer.
+Decision Trees, Random Forests und XGBoost profitieren selten von einer Skalierung. Bei Modellen in scikit-learn, die numerische Eingaben erwarten, müssen kategoriale Merkmale dennoch kodiert werden. Ob ein Modell fehlende Werte akzeptiert, hängt von der Bibliothek und ihrer Version ab. Moderne scikit-learn-Bäume können `NaN` verarbeiten, klassische Gradient-Boosting-Varianten nicht immer.
 
 Lineare Modelle, KNN und SVM reagieren deutlich stärker auf die Datenaufbereitung. Lineare Regression und Logistic Regression leiden unter Ausreißern und profitieren meist von skalierten numerischen Features. KNN und SVM sind noch strenger: Ohne Skalierung bildet oft nicht die fachliche Ähnlichkeit die Nachbarschaft, sondern nur der größte Zahlenbereich.
 
 ### Unsupervised Learning
 
-K-Means und DBSCAN sind Distanzverfahren. Skalierung verändert dort unmittelbar, welche Punkte als ähnlich gelten. Isolation Forest ist baumbasiert und weniger direkt von Skalen abhängig, benötigt aber numerische, vollständige Eingaben und eine fachlich begründete Behandlung des Anomalie-Signals. PCA ist varianzbasiert und braucht ebenfalls skalierte numerische Daten, wenn Features unterschiedliche Einheiten haben. Apriori folgt einer anderen Logik: Nicht Mittelwerte, Distanzen oder Gradienten sind relevant, sondern Transaktionen und binäre Item-Indikatoren.
+K-Means und DBSCAN vergleichen Abstände. Die Skalierung beeinflusst daher, welche Punkte als ähnlich gelten. Isolation Forest nutzt Bäume und reagiert weniger auf unterschiedliche Skalen. Für das Verfahren sind vollständige numerische Eingaben und eine fachliche Bewertung auffälliger Fälle wichtig. Bei der PCA zählt die Varianz. Bei unterschiedlichen Maßeinheiten empfiehlt sich deshalb eine Skalierung. Apriori arbeitet mit Transaktionen und binären Angaben zum Vorkommen der einzelnen Elemente.
 
 ### Neural Network
 

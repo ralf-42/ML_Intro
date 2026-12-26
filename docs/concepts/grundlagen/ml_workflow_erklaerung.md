@@ -23,25 +23,25 @@ has_toc: true
 
 ---
 
-Der Machine-Learning-Workflow beschreibt den systematischen Prozess von der ersten Problemstellung bis zur produktiven Anwendung eines ML-Modells. Die folgenden fünf Phasen bilden das Fundament jedes erfolgreichen ML-Projekts.
+Der Machine-Learning-Workflow beschreibt den systematischen Prozess von der ersten Problemstellung bis zur produktiven Anwendung eines ML-Modells. Er gliedert sich in fünf Phasen.
 
 <img src="https://raw.githubusercontent.com/ralf-42/ML_Intro/main/07_image/ml_prozess.png" class="logo" width="1050"/>
 
 ## 1. Understand – Das Problem verstehen
 
-Die erste Phase bildet das Fundament für den gesamten ML-Workflow. Hier geht es darum, das Geschäftsproblem vollständig zu erfassen und in eine maschinell lösbare Aufgabe zu übersetzen.
+Die erste Phase bildet die Grundlage für den gesamten ML-Workflow: Das Geschäftsproblem wird geklärt und in eine maschinell lösbare Aufgabe übersetzt.
 
 Zentrale Fragen dieser Phase sind: Welches Problem soll gelöst werden? Welche Daten stehen zur Verfügung? Wie sieht Erfolg aus und wie wird er gemessen? Ohne ein klares Verständnis des Problems riskiert man, ein technisch perfektes Modell zu bauen, das am eigentlichen Bedarf vorbeigeht.
 
-Diese Phase umfasst mehrere Teilschritte: **Problem** verstehen, **Datensammlung** und -integration aus verschiedenen Quellen, explorative **Datenanalyse** (EDA) zur Erkennung von Mustern und Besonderheiten.
+Typische Teilschritte sind: **Problem** verstehen, **Datensammlung** und -integration aus verschiedenen Quellen sowie explorative **Datenanalyse** (EDA) zur Erkennung von Mustern und Besonderheiten.
 
-In dieser Phase werden auch die Erfolgskriterien definiert – sowohl aus geschäftlicher Sicht (z.B. Kosteneinsparung, Zeitgewinn) als auch aus technischer Perspektive (z.B. Mindest-Accuracy, maximale Latenz).
+Auch die Erfolgskriterien werden hier festgelegt – sowohl geschäftlich (z.B. Kosteneinsparung, Zeitgewinn) als auch technisch (z.B. Mindest-Accuracy, maximale Latenz).
 
 ## 2. Prepare – Daten aufbereiten
 
 Die Datenaufbereitung ist häufig die zeitaufwändigste Phase eines ML-Projekts. Rohdaten sind selten direkt für das Training geeignet – sie enthalten fehlende Werte, Ausreißer, inkonsistente Formate oder irrelevante Informationen.
 
-Diese Phase umfasst mehrere Teilschritte: Datenbereinigung (Handling von Missing Values, Duplikaten, Ausreißern), Skalierung von Daten mit unterschiedlichen Wertebereichen, Feature Engineering zur Erstellung aussagekräftiger Merkmale sowie die Aufteilung in Trainings-, Validierungs- und Testdaten.
+Zu den Aufgaben gehören Datenbereinigung (Missing Values, Duplikate, Ausreißer), Skalierung von Daten mit unterschiedlichen Wertebereichen, Feature Engineering zur Erstellung aussagekräftiger Merkmale sowie die Aufteilung in Trainings-, Validierungs- und Testdaten.
 
 Die Qualität der Datenaufbereitung bestimmt maßgeblich die Qualität des späteren Modells – nach dem Prinzip **Garbage in, garbage out**.
 
@@ -63,9 +63,9 @@ Wichtig ist die Bewertung auf ungesehenen Testdaten, um Overfitting zu erkennen.
 
 ## 5. Deploy – Modell bereitstellen
 
-Die Deployment-Phase überführt das validierte Modell in eine produktive Umgebung, wo es echte Vorhersagen für Endanwender liefert. Dieser Schritt erfordert oft **zusätzliche** Arbeit jenseits des reinen ML-Codes.
+Die Deployment-Phase überführt das validierte Modell in eine produktive Umgebung, in der es Vorhersagen für Endanwender liefert. Dieser Schritt erfordert oft **zusätzliche** Arbeit jenseits des reinen ML-Codes.
 
-Aspekte dieser Phase umfassen: Integration in bestehende Systeme und Workflows, Skalierung für den Produktionsbetrieb, Monitoring der Modellleistung über Zeit, Versionierung und Reproduzierbarkeit sowie Strategien für Modell-Updates.
+Dazu gehören die Integration in bestehende Systeme und Workflows, die Skalierung für den Produktionsbetrieb, das Monitoring der Modellleistung über die Zeit, Versionierung und Reproduzierbarkeit sowie Strategien für Modell-Updates.
 
 Ein **deployed Model** ist kein Endpunkt, sondern der Beginn eines kontinuierlichen Zyklus. Die gestrichelten Rückpfeile im Diagramm verdeutlichen: Wenn sich Daten oder Anforderungen ändern (Data Drift, Concept Drift), muss der Prozess erneut durchlaufen werden – von der Problemanalyse bis zur erneuten Bereitstellung.
 
@@ -73,12 +73,12 @@ Ein **deployed Model** ist kein Endpunkt, sondern der Beginn eines kontinuierlic
 
 Die gestrichelten Pfeile im Diagramm sind kein Zeichen von Fehlern, sondern ein wesentliches Merkmal erfolgreicher ML-Projekte. Machine Learning ist ein **iterativer Prozess**: Erkenntnisse aus späteren Phasen führen regelmäßig zu Verbesserungen in früheren Schritten.
 
-Ein Modell mit unbefriedigender Performance kann auf Probleme in der Datenaufbereitung hinweisen. Feedback aus dem Produktivbetrieb kann neue Feature-Ideen liefern. Veränderte Geschäftsanforderungen erfordern eine Neubewertung des ursprünglichen Problems. Diese Flexibilität und Bereitschaft zur Iteration unterscheidet erfolgreiche ML-Projekte von gescheiterten.
+Ein Modell mit unbefriedigender Performance kann auf Probleme in der Datenaufbereitung hinweisen. Feedback aus dem Produktivbetrieb kann neue Feature-Ideen liefern. Veränderte Geschäftsanforderungen erfordern eine Neubewertung des ursprünglichen Problems.
 ## Abgrenzung zu verwandten Dokumenten
 
 | Thema                                                           | Abgrenzung                                                                                                                        |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| [ML Grundlagen](./machine_learning_grundlagen.html)             | Grundlagen erklaeren *was* ML ist; der Workflow zeigt *wie* Projekte phasenweise durchgefuehrt werden                             |
+| [ML Grundlagen](./machine_learning_grundlagen.html)             | Grundlagen erklären *was* ML ist; der Workflow zeigt *wie* Projekte phasenweise durchgeführt werden                               |
 | [Workflow-Design (Pipelines)](./workflow-design.html)           | ML-Workflow beschreibt die 5 Phasen übergeordnet; Workflow-Design konkretisiert *technische Umsetzung* mit scikit-learn Pipelines |
 | [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | Der Workflow rahmt alle Phasen ein; Hyperparameter-Tuning ist eine spezialisierte *Optimierungstechnik* in Phase 3                |
 

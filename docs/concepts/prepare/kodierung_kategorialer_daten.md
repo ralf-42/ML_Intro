@@ -18,8 +18,8 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Ordinal- und One-Hot-Kodierung]({{ '/visualisierungen/encoding/' | relative_url }}) – Welche Darstellung legt eine Reihenfolge zwischen den Kategorien nahe? Zählen Sie die erzeugten Spalten.
-- [Target Encoding]({{ '/visualisierungen/target_encoding/' | relative_url }}) – Erhöhen Sie die Glättung. Wie verändert sich der Wert einer seltenen Kategorie im Vergleich zum Gesamtmittel?
+- [Ordinal- und One-Hot-Kodierung]({{ '/visualisierungen/encoding/' | relative_url }}) – Welche Darstellung legt eine Reihenfolge zwischen den Kategorien nahe? Wie viele Spalten entstehen jeweils?
+- [Target Encoding]({{ '/visualisierungen/target_encoding/' | relative_url }}) – Wie verändert sich der Wert einer seltenen Kategorie im Verhältnis zum Gesamtmittel, wenn die Glättung zunimmt?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -31,9 +31,9 @@ has_toc: true
 
 ## Einführung
 
-Die **meisten** Machine-Learning-Algorithmen können **nur** mit **numerischen Daten** arbeiten. Kategoriale Daten – also Merkmale mit diskreten Ausprägungen wie Farben, Kategorien oder Bewertungen – müssen daher in numerische Formate umgewandelt werden. Dieser Prozess wird als **Kodierung** (Encoding) bezeichnet.
+Die meisten Machine-Learning-Algorithmen können nur mit **numerischen Daten** arbeiten. Kategoriale Daten – also Merkmale mit diskreten Ausprägungen wie Farben, Produktgruppen oder Bewertungen – müssen daher in numerische Formate umgewandelt werden. Dieser Schritt heißt **Kodierung** (Encoding).
 
-Die Wahl der richtigen Kodierungsmethode hängt dabei maßgeblich vom **Skalenniveau** der Daten ab.
+Welche Kodierungsmethode passt, hängt vom **Skalenniveau** der Daten ab.
 
 ## Skalenniveaus kategorialer Daten
 
@@ -170,7 +170,7 @@ df['bildung_encoded'] = encoder.fit_transform(df[['bildung']])
 
 ### 2. OneHotEncoder (für nominale Daten)
 
-Der **OneHotEncoder** erstellt für jede Kategorie eine eigene binäre Spalte. Diese Methode ist ideal für **nominale Daten ohne natürliche Rangfolge**.
+Der **OneHotEncoder** erstellt für jede Kategorie eine eigene binäre Spalte. Diese Methode eignet sich für **nominale Daten ohne natürliche Rangfolge**.
 
 #### Funktionsweise
 
@@ -366,7 +366,7 @@ flowchart TB
 | **Supervised**         | Nein           | Nein             | Ja (benötigt Target) |
 | **Overfitting-Risiko** | Gering         | Gering           | Höher                |
 
-Die Wahl der richtigen Kodierung ist entscheidend für die Modellperformance. Grundregel: **Ordinale Daten** mit OrdinalEncoder, **nominale Daten** mit OneHotEncoder (wenige Kategorien) oder TargetEncoder (viele Kategorien).
+Die Wahl der Kodierung beeinflusst die Modellperformance direkt. Grundregel: **Ordinale Daten** mit OrdinalEncoder, **nominale Daten** mit OneHotEncoder (wenige Kategorien) oder TargetEncoder (viele Kategorien).
 ## Abgrenzung zu verwandten Dokumenten
 
 | Thema | Abgrenzung |

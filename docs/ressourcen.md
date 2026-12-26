@@ -8,7 +8,7 @@ description: Nützliche Ressourcen und Tools
 
 # Ressourcen
 
-Die Ressourcenseiten ergänzen den Kurs dort, wo zusätzliche Werkzeuge, Visualisierungen oder Sammlungen wirklich helfen. Sie sind nicht als unendliches Linkarchiv gedacht, sondern als gezielte Unterstützung für typische Lern- und Projektfragen.
+Hier stehen Werkzeuge, interaktive Visualisierungen und Links für typische Fragen aus dem Kurs und der Projektarbeit.
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }

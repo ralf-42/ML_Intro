@@ -18,8 +18,8 @@ Machine Learning beschreibt Verfahren, die aus Daten Muster ableiten und diese f
 **Ausprobieren**
 
 - [Mittelwert und Streuung]({{ '/visualisierungen/statistik_01/' | relative_url }}) – Wie verändert sich die Streuung, wenn ein Messwert weit vom Mittelwert entfernt liegt?
-- [Boxplot und Histogramm]({{ '/visualisierungen/verteilungsmasse/' | relative_url }}) – Wo liegen die mittleren 50 Prozent der Werte im Boxplot? Vergleichen Sie diesen Bereich mit dem Histogramm.
-- [Klassenverteilung]({{ '/visualisierungen/haeufigkeit_entropie/' | relative_url }}) – Vergleichen Sie eine ausgeglichene Verteilung mit einer dominierenden Klasse. Wann ist die Entropie größer?
+- [Boxplot und Histogramm]({{ '/visualisierungen/verteilungsmasse/' | relative_url }}) – Wo liegen die mittleren 50 Prozent der Werte im Boxplot? Welchem Bereich im Histogramm entspricht das?
+- [Klassenverteilung]({{ '/visualisierungen/haeufigkeit_entropie/' | relative_url }}) – Wie verändert sich die Entropie, wenn aus einer ausgeglichenen Verteilung eine mit einer dominierenden Klasse wird?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -31,12 +31,10 @@ Machine Learning beschreibt Verfahren, die aus Daten Muster ableiten und diese f
 
 ## Was ist Lernen?
 
-Lernen bezeichnet allgemein die Veränderung von Wissen, Verhalten oder Fähigkeiten durch Erfahrung, Rückmeldung oder Wiederholung:
-
-**Lernen** ist ein Prozess, bei dem:
+**Lernen** bezeichnet einen Prozess, bei dem durch Erfahrung, Rückmeldung oder Wiederholung:
 - **Wissen**, **Fähigkeiten**, **Verhaltensweisen** oder **Einstellungen** erworben, verändert oder verstärkt werden
 - Informationen aufgenommen, verarbeitet und behalten werden
-- Anpassung an neue Situationen ermöglicht wird
+- eine Anpassung an neue Situationen ermöglicht wird
 
 Lernen kann auf verschiedene Weisen erfolgen:
 
@@ -567,10 +565,10 @@ flowchart TB
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [ML Workflow](./ml_workflow_erklaerung.html) | Grundlagen erklaeren *was* ML ist; der Workflow beschreibt *wie* Projekte strukturiert durchgefuehrt werden |
-| [Entscheidungsbaum](../modeling/decision_tree.html) | Grundlagen behandeln Lernparadigmen uebergreifend; Entscheidungsbaum ist eine konkrete Implementierung von Supervised Learning |
-| [Clustering (K-Means & DBSCAN)](../modeling/kmeans-dbscan.html) | Grundlagen definieren Unsupervised Learning als Paradigma; Clustering implementiert es praktisch ohne Labels |
-| [Isolation Forest](../modeling/isolation-forest.html) | Grundlagen nennen Anomalieerkennung als Aufgabentyp; Isolation Forest zeigt ein konkretes Verfahren dafuer |
+| [ML Workflow](./ml_workflow_erklaerung.html) | Grundlagen erklären *was* ML ist; der Workflow beschreibt *wie* Projekte strukturiert durchgeführt werden |
+| [Entscheidungsbaum](../modeling/decision_tree.html) | Der Entscheidungsbaum zeigt, wie ein Modell aus Beispielen mit bekannten Zielwerten lernt (Supervised Learning). |
+| [Clustering (K-Means & DBSCAN)](../modeling/kmeans-dbscan.html) | Clustering gruppiert Daten ohne vorgegebene Klassen (Unsupervised Learning). |
+| [Isolation Forest](../modeling/isolation-forest.html) | Grundlagen nennen Anomalieerkennung als Aufgabentyp; Isolation Forest zeigt ein konkretes Verfahren dafür |
 
 ---
 

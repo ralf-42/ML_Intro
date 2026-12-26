@@ -168,10 +168,6 @@ flowchart LR
     class OF stop;
 ```
 
-**Hinweis:** 
-- **Hoher Bias** = Modell macht systematische Fehler (zu einfach)
-- **Hohe Varianz** = Modell reagiert stark auf kleine Änderungen in Trainingsdaten (zu komplex)
-
 ## Erkennung von Overfitting
 
 > [!WARNING] Frühes Warnsignal<br>
@@ -573,7 +569,7 @@ X, y = make_classification(
 )
 
 data_train, data_test, target_train, target_test = train_test_split(
-    data, target, test_size=0.2, random_state=42
+    X, y, test_size=0.2, random_state=42
 )
 
 # 2. Overfitting demonstrieren
@@ -702,9 +698,9 @@ flowchart TB
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Cross-Validation](./cross_validation.html) | Overfitting ist das Problem; Cross-Validation ist eine Methode, es zuverlaessig zu erkennen |
+| [Cross-Validation](./cross_validation.html) | Overfitting ist das Problem; Cross-Validation ist eine Methode, es zuverlässig zu erkennen |
 | [Hyperparameter-Tuning](./hyperparameter_tuning.html) | Overfitting entsteht durch falsche Hyperparameter; Tuning optimiert Parameter zur Vermeidung |
-| [Modellauswahl](../modeling/modellauswahl.html) | Overfitting entsteht durch zu komplexe Modelle; Modellauswahl beruecksichtigt den Komplexitaets-Trade-off von Anfang an |
+| [Modellauswahl](../modeling/modellauswahl.html) | Overfitting entsteht durch zu komplexe Modelle; Modellauswahl berücksichtigt den Komplexitäts-Trade-off von Anfang an |
 
 ---
 

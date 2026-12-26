@@ -15,11 +15,11 @@ Erklärbare KI (*Explainable AI*, kurz XAI) hilft dabei, Vorhersagen zu untersuc
 
 | Frage | Passende Erklärung |
 |---|---|
-| Welche Merkmale beeinflussen die Vorhersage für eine bestimmte Person? | Lokale Erklärung mit [SHAP](xai_erklaerbare_ki.html#shap-lokal) oder [LIME](xai_erklaerbare_ki.html#lime) – Betrachten Sie Richtung und Größe der Beiträge für diesen Fall. |
-| Welche Merkmale spielen über viele Passagiere hinweg eine große Rolle? | [Globale Erklärung](xai_erklaerbare_ki.html#shap-global) – Vergleichen Sie die durchschnittlichen absoluten SHAP-Beiträge über viele Fälle. |
+| Welche Merkmale beeinflussen die Vorhersage für eine bestimmte Person? | Lokale Erklärung mit [SHAP](xai_erklaerbare_ki.html#shap-lokal) oder [LIME](xai_erklaerbare_ki.html#lime) – In welche Richtung und wie stark verschiebt jedes Merkmal die Vorhersage? |
+| Welche Merkmale spielen über viele Passagiere hinweg eine große Rolle? | [Globale Erklärung](xai_erklaerbare_ki.html#shap-global) – Welche Merkmale haben im Durchschnitt die größten absoluten SHAP-Beiträge? |
 
 ## Ausprobieren
 
-Öffnen Sie die [interaktive Titanic-Erklärung]({{ '/visualisierungen/xai_shap_lime/' | relative_url }}). Stellen Sie die Merkmale eines Passagiers ein und suchen Sie im SHAP-Diagramm den stärksten Beitrag. Vergleichen Sie das Merkmal mit der Rangfolge der Permutationswichtigkeit. Diese misst, wie sich die Modellgüte verändert, wenn die Werte eines Merkmals vertauscht werden. Warum können die beiden Rangfolgen voneinander abweichen?
+Die [interaktive Titanic-Erklärung]({{ '/visualisierungen/xai_shap_lime/' | relative_url }}) erlaubt es, die Merkmale eines Passagiers zu verändern. Welches Merkmal trägt im SHAP-Diagramm am stärksten zur Vorhersage für diesen Passagier bei? Welchen Rang hat es bei der Permutationswichtigkeit? Diese misst, wie sich die Modellgüte verändert, wenn die Werte eines Merkmals vertauscht werden. Warum können die beiden Rangfolgen voneinander abweichen?
 
 Die Fachseite [Erklärbare KI (XAI)](xai_erklaerbare_ki.html) vertieft die Methoden und ihre Grenzen.

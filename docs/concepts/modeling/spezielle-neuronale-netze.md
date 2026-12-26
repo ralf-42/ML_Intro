@@ -17,11 +17,11 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Bildfaltung]({{ '/visualisierungen/cnn_demo/' | relative_url }}) – Verfolgen Sie das Filterfenster um eine Position weiter. Welche Pixel tragen nun zum Ausgabewert bei?
-- [Bildfilter]({{ '/visualisierungen/cnn_filter/' | relative_url }}) – Wählen Sie für dasselbe Bild zwei Filter. Welche Kanten treten jeweils hervor?
-- [Embeddings in 2D]({{ '/visualisierungen/embedding_visual_2d/' | relative_url }}) – Wählen Sie zwei Fahrzeuge. Wie hängt der Winkel zwischen ihren Vektoren mit der Kosinusähnlichkeit zusammen?
-- [Embeddings in 3D]({{ '/visualisierungen/embedding_visual_3d/' | relative_url }}) – Drehen Sie die Ansicht. Warum bleibt die Kosinusähnlichkeit desselben Fahrzeugpaars gleich?
-- [Zeitfenster für Prognosen]({{ '/visualisierungen/rnn_lstm_zeitreihen/' | relative_url }}) – Verschieben Sie das Zeitfenster um einen Schritt. Welcher Wert fällt heraus und welcher wird zum neuen Ziel?
+- [Bildfaltung]({{ '/visualisierungen/cnn_demo/' | relative_url }}) – Welche Pixel tragen zum Ausgabewert bei, wenn das Filterfenster um eine Position weiterrückt?
+- [Bildfilter]({{ '/visualisierungen/cnn_filter/' | relative_url }}) – Welche Kanten heben zwei verschiedene Filter im selben Bild hervor?
+- [Embeddings in 2D]({{ '/visualisierungen/embedding_visual_2d/' | relative_url }}) – Wie hängt der Winkel zwischen den Vektoren zweier Fahrzeuge mit ihrer Kosinusähnlichkeit zusammen?
+- [Embeddings in 3D]({{ '/visualisierungen/embedding_visual_3d/' | relative_url }}) – Warum bleibt die Kosinusähnlichkeit desselben Fahrzeugpaars gleich, wenn sich die Ansicht dreht?
+- [Zeitfenster für Prognosen]({{ '/visualisierungen/rnn_lstm_zeitreihen/' | relative_url }}) – Welcher Wert fällt aus dem Zeitfenster und welcher wird zum neuen Ziel, wenn das Fenster um einen Schritt weiterrückt?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -105,7 +105,7 @@ X_test = X_test.reshape(-1, 28, 28, 1)
 
 ## Convolutional Neural Networks (CNN)
 
-Convolutional Neural Networks sind mehrschichtige neuronale Netze, die besonders gut darin sind, Merkmale aus Bilddaten zu extrahieren. Sie funktionieren hervorragend mit Bildern und benötigen wenig Vorverarbeitung.
+Convolutional Neural Networks lernen in mehreren Schichten, Merkmale aus Bildern zu extrahieren. Dafür genügt oft wenig Vorverarbeitung.
 
 ### Grundprinzip
 
@@ -294,7 +294,7 @@ output = Dense(10, activation='softmax')
 
 > **Best Practice**
 >
-> Beginne mit wenigen Filtern (32) und erhöhe die Anzahl in tieferen Schichten. Die räumliche Auflösung nimmt ab, während die Anzahl der Feature Maps zunimmt.
+> In der Praxis empfiehlt es sich, mit wenigen Filtern (32) zu beginnen und die Anzahl in tieferen Schichten zu erhöhen. Die räumliche Auflösung nimmt ab, während die Anzahl der Feature Maps zunimmt.
 
 ---
 
@@ -307,7 +307,7 @@ Sequenzmodellierung befasst sich mit Daten, bei denen die Reihenfolge wichtig is
 
 ### Natural Language Processing (NLP)
 
-NLP ist der Bereich, der sich mit der Verarbeitung und dem Verständnis menschlicher Sprache befasst.
+NLP befasst sich mit der Verarbeitung und dem Verständnis menschlicher Sprache.
 
 ```mermaid
 flowchart LR
@@ -426,7 +426,7 @@ flowchart TD
 
 ## Recurrent Neural Networks (RNN)
 
-Recurrent Neural Networks sind eine Architektur für die Verarbeitung von sequenziellen Daten. Sie haben eingebaute Rückkopplungsschleifen, die es ermöglichen, Informationen aus vorherigen Zeitschritten zu nutzen.
+Recurrent Neural Networks verarbeiten Daten Schritt für Schritt. Über Rückkopplungen fließen Informationen aus früheren Schritten in die Verarbeitung des nächsten Werts ein.
 
 ### Grundkonzept
 
@@ -450,7 +450,7 @@ flowchart LR
     class O1,O2 output;
 ```
 
-**Kernidee:** Ein RNN nutzt nicht nur die aktuelle Eingabe, sondern auch das "Gedächtnis" aus vorherigen Schritten.
+**Kernidee:** Ein RNN verknüpft die aktuelle Eingabe mit seinem Zustand aus dem vorherigen Zeitschritt.
 
 ### RNN aufgefaltet
 
@@ -492,7 +492,7 @@ flowchart LR
 
 ### Problem: Vanishing Gradients
 
-RNNs haben Schwierigkeiten, langfristige Abhängigkeiten zu lernen. Bei langen Sequenzen werden die Gradienten während des Backpropagation entweder sehr klein (vanishing) oder sehr groß (exploding).
+RNNs haben Schwierigkeiten, langfristige Abhängigkeiten zu lernen. Bei langen Sequenzen werden die Gradienten während der Backpropagation entweder sehr klein (vanishing) oder sehr groß (exploding).
 
 ```mermaid
 flowchart LR
@@ -520,7 +520,7 @@ flowchart LR
 
 ## Long Short-Term Memory (LSTM)
 
-LSTMs sind eine spezielle RNN-Architektur, die das Problem der verschwindenden Gradienten löst. Sie können Informationen über lange Zeiträume hinweg effektiv speichern und verarbeiten.
+LSTMs sind eine spezielle RNN-Architektur. Sie mildern das Problem verschwindender Gradienten und können Informationen über viele Zeitschritte hinweg speichern und verarbeiten.
 
 ### LSTM-Zelle Architektur
 
@@ -582,7 +582,7 @@ flowchart TD
 
 > **Best Practice**
 >
-> Verwende LSTMs für die meisten Sequenzprobleme. Für sehr lange Sequenzen oder wenn Kontextverständnis in beide Richtungen wichtig ist, nutze bidirektionale LSTMs.
+> Für die meisten Sequenzprobleme eignen sich LSTMs als solide Basis. Bei sehr langen Sequenzen oder wenn Kontextverständnis in beide Richtungen wichtig ist, bieten sich bidirektionale LSTMs an.
 
 ---
 
@@ -637,11 +637,11 @@ flowchart LR
 
 ### Anomalieerkennung mit AutoEncoder
 
-AutoEncoder eignen sich hervorragend zur Anomalieerkennung: Anomalien werden schlechter rekonstruiert als normale Daten.
+AutoEncoder eignen sich gut zur Anomalieerkennung: Anomalien werden schlechter rekonstruiert als normale Daten.
 
 ### Denoising AutoEncoder
 
-Ein Denoising AutoEncoder lernt, verrauschte Eingaben zu bereinigen:
+Ein Denoising AutoEncoder lernt, verrauschte Eingaben zu bereinigen.
 
 ---
 

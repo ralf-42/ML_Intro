@@ -17,7 +17,7 @@ Explainable AI macht Modellvorhersagen prüfbar. Es zeigt, welche Merkmale ein M
 
 **Ausprobieren**
 
-- [Titanic mit SHAP und LIME]({{ '/visualisierungen/xai_shap_lime/' | relative_url }}) – Welche Merkmale sprechen bei einer Person für das Überleben? Vergleichen Sie diese lokale Erklärung mit der globalen Permutationswichtigkeit.
+- [Titanic mit SHAP und LIME]({{ '/visualisierungen/xai_shap_lime/' | relative_url }}) – Welche Merkmale sprechen bei einer bestimmten Person für das Überleben? Wie unterscheidet sich diese lokale Erklärung von der globalen Permutationswichtigkeit?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -29,7 +29,7 @@ Explainable AI macht Modellvorhersagen prüfbar. Es zeigt, welche Merkmale ein M
 
 ## Einordnung
 
-Machine-Learning-Modelle liefern oft gute Vorhersagen, aber nicht automatisch gute Begründungen. Bei einem Entscheidungsbaum lässt sich ein Pfad durch die Regeln verfolgen. Bei einem Random Forest, einem neuronalen Netz oder einem komplexen Ensemble bleibt meist nur die Input-Output-Beziehung sichtbar. XAI-Verfahren setzen genau dort an: Sie untersuchen das Modellverhalten nach dem Training und erzeugen Erklärungen, die Menschen auswerten können.
+Bei einem Entscheidungsbaum lässt sich der Weg zur Vorhersage von der Wurzel bis zum Blatt verfolgen. Bei einem Random Forest, einem neuronalen Netz oder einem komplexen Ensemble ist dieser Weg schwerer nachzuvollziehen. XAI-Verfahren untersuchen nach dem Training, wie das Modell von den Eingaben zur Vorhersage kommt.
 
 ```mermaid
 flowchart LR
@@ -55,7 +55,7 @@ XAI ersetzt keine Modellbewertung. Eine plausible Erklärung kann zu einem schle
 
 ## Grundbegriffe
 
-Einige Begriffe bestimmen fast jede XAI-Diskussion. **Lokal** bedeutet, dass eine einzelne Vorhersage erklärt wird, etwa warum das Modell für eine bestimmte Person eine hohe Überlebenschance prognostiziert. **Global** bedeutet, dass das Gesamtverhalten des Modells betrachtet wird, etwa welche Merkmale über viele Datenpunkte hinweg wichtig sind. **Modell-agnostisch** sind Verfahren, die nur Eingaben und Ausgaben des Modells benötigen; **modellspezifisch** sind Verfahren, die die interne Struktur eines Modelltyps ausnutzen.
+Eine **lokale** Erklärung bezieht sich auf eine einzelne Vorhersage. Warum prognostiziert das Modell etwa für eine bestimmte Person eine hohe Überlebenschance? Eine **globale** Erklärung zeigt, welche Merkmale über viele Fälle hinweg wichtig sind. **Modell-agnostische** Verfahren arbeiten allein mit den Ein- und Ausgaben des Modells. **Modellspezifische** Verfahren nutzen auch seine interne Struktur.
 
 | Begriff | Bedeutung im XAI-Kontext |
 |---|---|
@@ -65,7 +65,7 @@ Einige Begriffe bestimmen fast jede XAI-Diskussion. **Lokal** bedeutet, dass ein
 | **Surrogate-Modell** | Einfaches Ersatzmodell, das das Verhalten eines komplexeren Modells approximiert |
 | **Counterfactual** | Alternative Eingabe, bei der das Modell eine andere Entscheidung treffen würde |
 
-Perturbation ist dabei ein zentrales Arbeitsprinzip. LIME erzeugt ähnliche Datenpunkte um einen konkreten Fall herum. Permutation Importance mischt ein Feature im Testdatensatz und misst, wie stark die Modellleistung fällt. SHAP-Varianten untersuchen gedanklich viele Feature-Kombinationen. Die gemeinsame Idee ist immer: Wenn eine gezielte Änderung die Vorhersage stark verändert, nutzt das Modell dieses Merkmal.
+Wie reagiert das Modell, wenn sich die Eingaben gezielt ändern? Solche Änderungen heißen Perturbationen. LIME erzeugt ähnliche Datenpunkte in der Umgebung eines Einzelfalls. Permutation Importance vertauscht die Werte eines Merkmals im Testdatensatz und misst den Leistungsabfall. SHAP-Varianten untersuchen den Beitrag eines Merkmals in verschiedenen Merkmalskombinationen.
 
 ---
 
@@ -119,7 +119,7 @@ Globale Erklärungen beantworten die Frage, welche Merkmale das Modell insgesamt
 
 Feature Importance ist bei baumbasierten Modellen direkt verfügbar. Beim Random Forest misst sie, wie stark ein Merkmal über alle Bäume hinweg zur Aufteilung der Daten beiträgt. Im Titanic-Beispiel liefert das schnell eine Rangfolge, in der `sex` und `pclass` dominieren.
 
-Die Methode ist ein guter Einstieg, weil sie ohne zusätzliche Bibliothek funktioniert und sofort lesbar ist. Ihre Grenze liegt in der Interpretation: Sie zeigt Wichtigkeit, aber keine Richtung. Außerdem kann sie bei korrelierten Merkmalen verzerrt wirken, weil sich mehrere Features dieselbe Informationsquelle teilen.
+Die Wichtigkeitswerte lassen sich ohne zusätzliche Bibliothek ablesen. Sie zeigen, wie wichtig ein Merkmal ist, aber nicht, in welche Richtung es wirkt. Die Interpretation wird schwieriger, wenn mehrere Merkmale miteinander korrelieren und ähnliche Informationen enthalten.
 
 ```python
 feature_importance = DataFrame({
@@ -132,7 +132,7 @@ feature_importance = DataFrame({
 
 Permutation Importance misst, wie stark die Modellleistung sinkt, wenn die Werte eines Features im Testdatensatz zufällig gemischt werden. Wenn das Modell danach deutlich schlechter wird, war das Feature wichtig. ELI5 macht diese Logik mit wenig Code sichtbar und eignet sich deshalb gut für den Einstieg.
 
-In der Praxis ist die Methode besonders nützlich, wenn eine modellunabhängige Wichtigkeitsmessung gebraucht wird. Sie bleibt aber global und erklärt nicht, warum eine einzelne Person genau diese Vorhersage erhalten hat. Bei stark korrelierten Features kann die Wichtigkeit unterschätzt werden, weil ein anderes Feature die gleiche Information teilweise ersetzt.
+Die Permutationswichtigkeit lässt sich unabhängig vom Modelltyp berechnen. Als globales Maß erklärt sie keine einzelne Vorhersage. Bei stark korrelierten Merkmalen kann sie den Einfluss eines Merkmals unterschätzen, weil ein anderes ähnliche Informationen liefert.
 
 ```python
 perm = PermutationImportance(model, random_state=42).fit(data_test, target_test)
@@ -143,7 +143,7 @@ df_weights = eli5.explain_weights_df(perm, feature_names=data_train.columns.toli
 
 SHAP ordnet Features Beiträge zu, die auf Shapley-Werten aus der Spieltheorie beruhen. Global entsteht daraus ein aggregierter Blick: Welche Features liefern im Durchschnitt große Beiträge zur Vorhersage? Anders als einfache Feature Importance kann SHAP zusätzlich zeigen, ob hohe oder niedrige Feature-Werte die Vorhersage eher erhöhen oder senken.
 
-Für den Kurs ist SHAP der zentrale Brückenschlag zwischen mathematisch fundierter Erklärung und verständlicher Visualisierung. Der Preis ist höhere Komplexität. Teilnehmende müssen verstehen, dass die Baseline ein Modellwert ist und nicht automatisch der reale Klassenanteil.
+SHAP stellt die berechneten Beiträge der Merkmale grafisch dar. Für die Interpretation ist die Baseline wichtig. Dieser Ausgangswert des Modells kann vom tatsächlichen Anteil der Klasse im Datensatz abweichen.
 
 ```python
 shap_explainer = shap.TreeExplainer(model)
@@ -171,13 +171,13 @@ result = ale(
 
 Sobol-Indizes stammen aus der globalen Sensitivitätsanalyse. Sie zerlegen die Varianz der Modellvorhersagen in Anteile, die einzelnen Features und deren Interaktionen zugeschrieben werden. Im Kurs ist Sobol als Vertiefung einzuordnen, nicht als Einstiegsmethode.
 
-Die Methode ist relevant, wenn nicht nur die Stärke einzelner Features interessiert, sondern auch deren Wechselwirkungen. Sie erfordert viele Modellaufrufe und eine saubere Definition der Feature-Bereiche. Bei kategorischen Merkmalen wie `sex` oder `pclass` muss zusätzlich darauf geachtet werden, dass generierte Werte wieder realistisch auf Kategorien abgebildet werden.
+Sobol-Indizes zeigen, wie stark einzelne Merkmale und ihre Wechselwirkungen zur Varianz beitragen. Die Berechnung erfordert viele Modellaufrufe und klar definierte Wertebereiche. Bei kategorischen Merkmalen wie `sex` oder `pclass` müssen die erzeugten Werte realistischen Kategorien entsprechen.
 
 ---
 
 ## Lokale Erklärungen
 
-Lokale Erklärungen beantworten, warum eine konkrete Vorhersage entstanden ist. Im Titanic-Beispiel werden dafür Rose und Jack als bewusst einfache Testpersonen verwendet. Das ist didaktisch stark, weil die Erklärungen sofort mit Domänenwissen abgeglichen werden können: Geschlecht und Passagierklasse sollten im Modell eine sichtbare Rolle spielen.
+Lokale Erklärungen beantworten, warum eine konkrete Vorhersage entstanden ist. Im Titanic-Beispiel werden dafür Rose und Jack als bewusst einfache Testpersonen verwendet. Das erleichtert den Abgleich mit Domänenwissen: Geschlecht und Passagierklasse sollten im Modell eine sichtbare Rolle spielen.
 
 ### LIME
 
@@ -202,7 +202,7 @@ rose_lime_exp = lime_explainer.explain_instance(
 
 ### ELI5 Prediction
 
-ELI5 kann neben Permutation Importance auch einzelne Vorhersagen aufschlüsseln. Die Darstellung ist weniger mächtig als SHAP, aber für einen ersten lokalen Blick oft ausreichend. Der Nutzen liegt in der niedrigen Einstiegshürde: Feature-Beiträge werden tabellarisch sichtbar, ohne dass zunächst Shapley-Werte erklärt werden müssen.
+ELI5 zeigt neben der Permutation Importance auch die Beiträge einzelner Merkmale zu einer Vorhersage in einer Tabelle. Die Darstellung bietet weniger Möglichkeiten als SHAP, lässt sich aber ohne Vorkenntnisse zu Shapley-Werten lesen.
 
 **Grenze:** Je nach Modell arbeitet ELI5 auf internen Skalen wie Log-Odds. Das muss erklärt werden, sonst werden Gewichte schnell mit Prozentpunkten verwechselt.
 
@@ -227,7 +227,7 @@ Für den Einstieg ist InterpretML nicht zwingend nötig. Der Mehrwert entsteht, 
 
 Ceteris-Paribus-Analysen variieren ein Feature, während alle anderen gleich bleiben. Damit beantworten sie eine leicht verständliche Frage: Was passiert mit der Vorhersage, wenn Jack in einer anderen Klasse gereist wäre? Oder wenn Rose ein anderes Alter hätte?
 
-Die Methode ist didaktisch stark, weil sie direkt an Was-wäre-wenn-Fragen anschließt. Sie darf aber nicht mit echter Kausalität verwechselt werden. Wenn das Modell bei geänderter Passagierklasse anders vorhersagt, heißt das nicht, dass eine reale Person durch diese Änderung zwangsläufig dasselbe historische Ergebnis erfahren hätte.
+Die Methode beantwortet eine Was-wäre-wenn-Frage zum Modell. Eine andere Passagierklasse kann die vorhergesagte Überlebenschance verändern. Daraus folgt keine Aussage darüber, ob die Person damals in einer anderen Klasse tatsächlich überlebt hätte.
 
 ### Counterfactual Explanations
 
@@ -242,7 +242,7 @@ Fortgeschritten wird diese Methode erst, wenn realistische Nebenbedingungen einb
 
 ## Fortgeschrittene XAI-Themen
 
-Die fortgeschrittenen XAI-Themen erweitern den Einstieg um Fragen, die in realen Projekten häufig wichtiger sind als eine weitere Visualisierung. Die zentrale Frage verschiebt sich: Nicht nur "Was sagt die Erklärung?", sondern "Ist diese Erklärung belastbar, fair und korrekt interpretierbar?"
+Wie belastbar ist eine Erklärung? Gilt sie für unterschiedliche Personengruppen gleichermaßen? Und welche Schlussfolgerungen lassen die Ergebnisse überhaupt zu?
 
 ### Fairness und Bias
 
@@ -254,7 +254,7 @@ XAI macht solche Muster sichtbar, bewertet sie aber nicht automatisch moralisch 
 
 Eine Erklärung ist nur dann brauchbar, wenn sie nicht bei jedem Seed oder Split stark kippt. Deshalb werden LIME-Gewichte über mehrere Läufe und SHAP-Ergebnisse über verschiedene Train-Test-Splits verglichen. Wenn `sex` und `pclass` stabil oben bleiben, ist diese Kernaussage robuster als die genaue Rangfolge schwacher Features wie `sibsp` oder `parch`.
 
-In Trainings zeigt sich häufig, dass Teilnehmende die erste Erklärung als endgültige Wahrheit lesen. Stabilitätschecks brechen diese Gewohnheit. Sie machen sichtbar, welche Aussagen zuverlässig sind und welche eher Artefakte eines konkreten Laufs.
+Ein einzelner Lauf kann eine plausible Erklärung liefern. Erst der Vergleich mehrerer Läufe zeigt, welche Aussagen stabil bleiben und welche vom jeweiligen Lauf abhängen.
 
 ### Surrogate Models und EBM
 
@@ -290,7 +290,7 @@ Dieser Ansatz ist intuitiv, weil Menschen häufig über Vergleiche argumentieren
 
 ## Framework- und Methodenvergleich
 
-Die folgende Tabelle ordnet die im Kurs eingesetzten Methoden nach Einsatzbereich. Die Sterne beschreiben nicht wissenschaftliche Qualität, sondern Einstiegshürde im Unterricht.
+Die folgende Tabelle ordnet die im Kurs eingesetzten Methoden nach Einsatzbereich. Die Spalte Einstieg beschreibt nicht die wissenschaftliche Qualität, sondern die Einstiegshürde im Unterricht.
 
 | Methode | Scope | Typischer Nutzen | Grenze | Einstieg |
 |---|---|---|---|---|
@@ -301,7 +301,7 @@ Die folgende Tabelle ordnet die im Kurs eingesetzten Methoden nach Einsatzbereic
 | Sobol | Global | Varianz und Interaktionen untersuchen | Rechenintensiv, abstrakt | schwer |
 | LIME | Lokal | Einzelne Vorhersage intuitiv erklären | Instabil bei Sampling und Randfällen | leicht |
 | ELI5 Prediction | Lokal | Schnelle lokale Beitragsdarstellung | Interne Skalen können verwirren | leicht |
-| SHAP Waterfall | Lokal | Fundierte Einzelfall-Erklärung | Baseline und Klassenbezug müssen klar sein | mittel |
+| SHAP Waterfall | Lokal | Merkmalsbeiträge zu einer Vorhersage | Baseline und Klassenbezug müssen klar sein | mittel |
 | Ceteris Paribus | Lokal | Was-wäre-wenn-Fragen beantworten | Keine kausale Aussage | leicht |
 | Counterfactuals | Lokal | Entscheidungsgrenze sichtbar machen | Änderbarkeit und Plausibilität nötig | leicht bis mittel |
 | Fairness/Bias | Prüfung | Gruppenunterschiede sichtbar machen | Normative Bewertung bleibt extern | mittel |
@@ -351,7 +351,7 @@ In Kursprojekten reicht für den Einstieg meist eine Kombination aus Feature Imp
 
 ## Best Practices
 
-XAI sollte nicht als einzelner Plot am Ende einer Analyse erscheinen. Sinnvoller ist ein kleiner Prüfablauf: zuerst globale Treiber identifizieren, dann zwei bis drei Einzelfälle erklären, anschließend die Erklärung gegen Fachwissen und Stabilität prüfen. Bei Titanic heißt das konkret: Wenn `sex` und `pclass` dominieren, passt das zum historischen Kontext; wenn ein zufälliges oder technisch erzeugtes Merkmal oben steht, wäre ein Datenleck zu vermuten.
+Zuerst geht es um die wichtigsten Merkmale im gesamten Modell, dann um zwei bis drei Einzelfälle. Bleiben die Erklärungen bei wiederholten Läufen stabil? Passen sie zum Fachwissen? Bei der Titanic wäre ein großer Einfluss von `sex` und `pclass` historisch plausibel. Steht ein zufälliges oder technisch erzeugtes Merkmal an der Spitze, lohnt sich eine Prüfung auf Datenleckage.
 
 Eine einzelne Methode reicht selten. Feature Importance liefert Tempo, SHAP liefert Richtung, LIME liefert einen intuitiven lokalen Einstieg, Ceteris Paribus macht Modellgrenzen als Was-wäre-wenn-Frage sichtbar. Widersprechen sich Methoden, ist das kein Fehler der Dokumentation, sondern ein Analysehinweis.
 
@@ -362,7 +362,7 @@ Eine einzelne Methode reicht selten. Feature Importance liefert Tempo, SHAP lief
 
 ## Grenzen von XAI
 
-Erklärbarkeit kann Vertrauen begründen, aber auch falsches Vertrauen erzeugen. Besonders riskant sind drei Verwechslungen: Modelllogik mit Kausalität, Feature-Wichtigkeit mit ethischer Zulässigkeit und lokale Erklärungen mit globaler Wahrheit. Das Titanic-Beispiel ist dafür gut geeignet, weil die wichtigsten Merkmale fachlich plausibel sind und zugleich zeigen, wie schnell sensible Merkmale in Vorhersagen eingehen.
+Am Titanic-Beispiel zeigt sich, wie schnell sensible Merkmale in eine Vorhersage einfließen. Dass ein Merkmal für das Modell wichtig ist, rechtfertigt seine Verwendung noch nicht. Auch eine plausible Erklärung beschreibt zunächst das Verhalten des Modells. Sie belegt keine Ursache, und ein einzelner Fall lässt sich nicht ohne Weiteres auf alle Fälle übertragen.
 
 Nicht geeignet ist XAI als Ersatz für Datenprüfung, Modellvalidierung oder fachliche Verantwortung. Ein gut erklärtes Modell kann unfair sein. Ein faires Modell kann schwer erklärbar sein. Und ein erklärbares Modell kann trotzdem schlecht generalisieren.
 

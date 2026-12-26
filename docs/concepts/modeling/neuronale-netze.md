@@ -17,7 +17,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Training eines neuronalen Netzes]({{ '/visualisierungen/nn_training_neu/' | relative_url }}) – Verfolgen Sie einen Trainingsschritt. Wie verändert sich ein Gewicht nach der Rückwärtsrechnung?
+- [Training eines neuronalen Netzes]({{ '/visualisierungen/nn_training_neu/' | relative_url }}) – Wie verändert sich das Gewicht einer Verbindung in einem Trainingsschritt nach der Rückwärtsrechnung?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -29,7 +29,7 @@ has_toc: true
 
 ## Überblick
 
-Künstliche neuronale Netze (englisch: Artificial Neural Networks, ANN) sind Netze aus künstlichen Neuronen, die nach dem biologischen Vorbild des Nervensystems modelliert sind. Man kann neuronale Netze für unterschiedliche Lernstrategien eingesetzen.
+Künstliche neuronale Netze (englisch: Artificial Neural Networks, ANN) sind Netze aus künstlichen Neuronen, die nach dem biologischen Vorbild des Nervensystems modelliert sind. Man kann neuronale Netze für unterschiedliche Lernstrategien einsetzen.
 
 ```mermaid
 flowchart LR
@@ -310,7 +310,7 @@ Neuronale Netze werden auch im unüberwachten Lernen eingesetzt:
 ### Checkliste für neuronale Netze
 
 - [ ] **Daten normalisieren**: StandardScaler oder MinMaxScaler verwenden
-- [ ] **Passende Architektur**: Starte klein, erweitere bei Bedarf
+- [ ] **Passende Architektur**: Klein starten und bei Bedarf erweitern
 - [ ] **ReLU in Hidden Layers**: Standard-Wahl für die meisten Aufgaben
 - [ ] **Passende Output-Aktivierung**: Sigmoid (binär), Softmax (multi-class), Linear (Regression)
 - [ ] **Passende Loss-Funktion**: Muss zur Aufgabe passen

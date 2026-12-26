@@ -191,7 +191,7 @@ Künstliche neuronale Netze bestehen aus Schichten von Knoten (Neuronen) und kö
 - Kann komplexe, nichtlineare Muster lernen
 - Flexibel einsetzbar
 - Gut skalierbar
-- State-of-the-Art für viele Aufgaben
+- Hohe Genauigkeit bei großen, unstrukturierten Datensätzen (z.B. Bild- und Textdaten)
 
 **Nachteile**
 - "Black Box" - schwer interpretierbar
@@ -267,7 +267,7 @@ XGBoost (Extreme Gradient Boosting) ist eine optimierte Implementierung von Grad
 
 **Beschreibung**
 
-Die Linear Discriminant Analysis ist eine Technik zur Dimensionsreduktion, die sich auf die Maximierung der Trennbarkeit zwischen bekannten Kategorien konzentriert. Die Methode sucht nach einer linearen Kombination der Merkmale, die die größte Varianz zwischen den Klassen und die kleinste Varianz innerhalb jeder Klasse aufweist. LDA kann auch direkt zur Klassifikation verwendet werden.
+Die Linear Discriminant Analysis reduziert Dimensionen so, dass bekannte Kategorien möglichst deutlich getrennt werden. Die Methode sucht nach einer linearen Kombination der Merkmale, die die größte Varianz zwischen den Klassen und die kleinste Varianz innerhalb jeder Klasse aufweist. LDA kann auch direkt zur Klassifikation verwendet werden.
 
 **Vorteile**
 - Kombiniert Dimensionsreduktion mit Klassenziel
@@ -427,7 +427,7 @@ Isolation Forest ist ein Ensemble aus zufälligen Isolation Trees. Anomalien lie
 
 **Beschreibung**
 
-Der Apriori-Algorithmus dient dem Auffinden von Zusammenhängen in transaktionsbasierten Datenbanken. Er identifiziert häufig gemeinsam auftretende Items und generiert daraus Assoziationsregeln. Klassische Anwendung ist die Warenkorbanalyse: Welche Produkte werden häufig zusammen gekauft?
+Der Apriori-Algorithmus findet Zusammenhänge in Transaktionsdaten. Er identifiziert häufig gemeinsam auftretende Items und generiert daraus Assoziationsregeln. Klassische Anwendung ist die Warenkorbanalyse: Welche Produkte werden häufig zusammen gekauft?
 
 **Vorteile**
 - Intuitive Ergebnisse
@@ -531,7 +531,7 @@ flowchart TD
 | [Isolation Forest](./isolation-forest.html) | Wie funktioniert ein konkretes Verfahren zur unüberwachten Anomalieerkennung? |
 | [Regressionsmodelle](./regression.html) | Welche Verfahren eignen sich speziell für numerische Zielgrößen? |
 | [Decision Tree](./decision_tree.html) | Wie funktioniert ein einzelnes, häufig genutztes Basismodell im Detail? |
-| [XGBoost](./xgboost.html) | Wie sieht ein leistungsstarkes Boosting-Verfahren im Vergleich aus? |
+| [XGBoost](./xgboost.html) | Wie unterscheidet sich XGBoost von den anderen Boosting-Verfahren? |
 
 ---
 

@@ -17,7 +17,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Warenkorbanalyse]({{ '/visualisierungen/association_analysis/' | relative_url }}) – Vergleichen Sie Konfidenz und Lift einer Regel. Wie häufig wird das Produkt auf der rechten Seite ohnehin gekauft?
+- [Warenkorbanalyse]({{ '/visualisierungen/association_analysis/' | relative_url }}) – Wie unterscheiden sich Konfidenz und Lift derselben Regel? Wie häufig wird das Produkt auf der rechten Seite ohnehin gekauft?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -29,7 +29,7 @@ has_toc: true
 
 ## Überblick
 
-Der **Apriori-Algorithmus** ist ein klassisches Verfahren zur Assoziationsanalyse im Bereich des unüberwachten Lernens. Er dient dem Auffinden von Zusammenhängen in transaktionsbasierten Datenbasen, die in Form sogenannter **Assoziationsregeln** dargestellt werden.
+Der **Apriori-Algorithmus** ist ein klassisches Verfahren zur Assoziationsanalyse im unüberwachten Lernen. Er findet Zusammenhänge in Transaktionsdaten und stellt sie als **Assoziationsregeln** dar.
 
 ```mermaid
 flowchart LR
@@ -203,14 +203,14 @@ flowchart TB
     
     subgraph Counts["📊 Zählung"]
         C1["Milch, Windel, Bier: 2"]
-        C2["Milch, Windel: 3"]
+        C2["Milch, Windel: 2"]
         C3["Bier: 3"]
     end
     
     subgraph Results["📈 Ergebnisse"]
         S["Support = 2/5 = 0.4"]
-        Co["Confidence = 2/3 = 0.67"]
-        L["Lift = 0.4/(0.6×0.6) = 1.11"]
+        Co["Confidence = 2/2 = 1.0"]
+        L["Lift = 0.4/(0.4×0.6) = 1.67"]
     end
     
     Daten --> Counts
@@ -229,15 +229,15 @@ In 40% aller Einkäufe werden Milch, Windel und Bier zusammen gekauft.
 
 **Schritt 2: Confidence berechnen**
 
-$$\text{Confidence} = \frac{P(\text{Milch, Windel, Bier})}{P(\text{Milch, Windel})} = \frac{2}{3} = 0.67$$
+$$\text{Confidence} = \frac{P(\text{Milch, Windel, Bier})}{P(\text{Milch, Windel})} = \frac{2}{2} = 1.0$$
 
-Wenn Milch und Windel gekauft werden, wird in 67% der Fälle auch Bier gekauft.
+Wenn Milch und Windel gekauft werden, wird in diesem Beispiel in 100% der Fälle auch Bier gekauft.
 
 **Schritt 3: Lift berechnen**
 
-$$\text{Lift} = \frac{0.4}{0.6 \times 0.6} = \frac{0.4}{0.36} = 1.11$$
+$$\text{Lift} = \frac{0.4}{0.4 \times 0.6} = \frac{0.4}{0.24} \approx 1.67$$
 
-Der Lift von 1.11 zeigt einen leicht positiven Zusammenhang – Milch und Windel begünstigen den Kauf von Bier etwas mehr als der Zufall erwarten ließe.
+Der Lift von 1.67 zeigt einen deutlich positiven Zusammenhang – Milch und Windel begünstigen den Kauf von Bier spürbar mehr als der Zufall erwarten ließe.
 
 ---
 
@@ -286,14 +286,14 @@ flowchart TB
 
 ### Datenaufbereitung
 
-1. **Bereinigung**: Entferne sehr seltene Items (< 0.1% Vorkommen)
-2. **Gruppierung**: Fasse ähnliche Items zusammen (z.B. "Cola", "Fanta" → "Softdrinks")
-3. **Zeitfenster**: Berücksichtige saisonale Effekte durch separate Analysen
+1. **Bereinigung**: Sehr seltene Items entfernen (< 0.1% Vorkommen)
+2. **Gruppierung**: Ähnliche Items zusammenfassen (z.B. "Cola", "Fanta" → "Softdrinks")
+3. **Zeitfenster**: Saisonale Effekte durch separate Analysen berücksichtigen
 
 ### Interpretation
 
 1. **Lift priorisieren**: Regeln mit hohem Lift sind oft interessanter als solche mit hohem Support
-2. **Domain-Wissen einbeziehen**: Prüfe, ob Regeln geschäftlich Sinn ergeben
+2. **Domain-Wissen einbeziehen**: Prüfen, ob Regeln geschäftlich sinnvoll sind
 3. **Vorsicht bei Trivialitäten**: "Burger → Pommes" ist offensichtlich und wenig hilfreich
 
 ### Typische Fallstricke

@@ -78,7 +78,7 @@ data = scaler.fit_transform(data)  # Original verloren!
 
 ### Speicherplatz
 
-Bei sehr großen Datensätzen könnte die direkte Anwendung auf die Daten effizienter sein, da weniger Speicher verbraucht wird. In diesem Fall sollte man sich bewusst sein, dass die Originaldaten verloren gehen.
+Bei sehr großen Datensätzen könnte die direkte Anwendung auf die Daten effizienter sein, da weniger Speicher verbraucht wird. Dabei gehen die Originaldaten jedoch verloren.
 
 ### Klarheit und Wartbarkeit
 
@@ -128,15 +128,15 @@ flowchart TD
 
 ### Mögliche Auswirkungen von Data Leakage
 
-Data Leakage kann zu einer massiven, aber unbegründeten Leistungssteigerung in verschiedenen Fachbereichen führen:
+Durch Data Leakage kann die gemessene Leistung deutlich besser ausfallen als die Leistung bei neuen Daten. Beispiele aus verschiedenen Fachbereichen:
 
-- **Sprachmodelle (LLMs):** Bei Aufgaben zum Textverständnis (CBT) verfälscht Leakage die Ergebnisse extrem. Während die reale Leistung bei **19,41 %** liegt, täuscht der Kontakt mit Testdaten im Training einen Wert von **52,06 %** vor. Auch bei der SQuAD-Beantwortung steigt die Genauigkeit künstlich von ca. 42 % auf über 53 %.
+- **Sprachmodelle (LLMs):** Bei Aufgaben zum Textverständnis (CBT) verfälscht Leakage die Ergebnisse stark. Während die reale Leistung bei **19,41 %** liegt, täuscht der Kontakt mit Testdaten im Training einen Wert von **52,06 %** vor. Auch bei der SQuAD-Beantwortung steigt die Genauigkeit künstlich von ca. 42 % auf über 53 %.
     
 - **Medizinische Diagnostik:** Bei der KI-basierten Altersschätzung aus MRT-Daten sinkt der Vorhersagefehler durch unzulässige Datenmischung fälschlicherweise von **6,2 auf 3,8 Jahre**. Ähnliche Verzerrungen zeigen sich bei der Vorhersage von Sepsis oder Demenz, wo die Trefferquoten (AUC) signifikant steigen.
     
-- **Zufallsdaten & Statistik:** Besonders eindrucksvoll ist das Beispiel mit reinen Zufallszahlen. Erwartbar wäre eine Genauigkeit von 0,5 (Raten). Durch falsche Merkmalsauswahl auf dem gesamten Datensatz erreicht das Modell jedoch scheinbar **0,76**, ohne echten Vorhersagewert zu besitzen.
+- **Zufallsdaten & Statistik:** Selbst bei reinen Zufallszahlen entsteht ein scheinbarer Effekt. Erwartbar wäre eine Genauigkeit von 0,5 (Raten). Durch falsche Merkmalsauswahl auf dem gesamten Datensatz erreicht das Modell jedoch scheinbar **0,76**, ohne echten Vorhersagewert zu besitzen.
     
-- **Politikwissenschaft:** Bei der Vorhersage von Bürgerkriegen schrumpfte der vermeintliche Vorsprung komplexer Modelle gegenüber simplen Methoden nach der Leakage-Korrektur von **0,14 auf fast unbedeutende 0,01** AUC-Punkte.
+- **Politikwissenschaft:** Bei der Vorhersage von Bürgerkriegen schrumpfte der vermeintliche Vorsprung komplexer Modelle gegenüber simplen Methoden nach der Leakage-Korrektur von **0,14 auf 0,01** AUC-Punkte.
     
 
 ### Vermeidung von Data Leakage
@@ -181,7 +181,7 @@ scores = cross_val_score(pipeline, data_train, target_train, cv=5)
 ---
 ## Pipelines
 
-Eine Pipeline ist eine Reihe von Aufgaben, die nacheinander ausgeführt werden. Die Ausgabe einer Aufgabe ist die Eingabe der nächsten Aufgabe, bis am Ende das Endprodukt (z.B. eine Vorhersage) ausgegeben wird.
+Eine Pipeline verkettet mehrere Verarbeitungsschritte nacheinander. Die Ausgabe eines Schritts dient als Eingabe für den nächsten, bis am Ende das Ergebnis (z.B. eine Vorhersage) entsteht.
 
 > [!TIP] Standardisieren<br>
 > Pipelines als Default-Struktur nutzen, um Preprocessing, Modelltraining und Inferenz sauber zu kapseln.
@@ -259,7 +259,7 @@ target_pred = pipeline.predict(data_test)
 
 ## Pipeline und ColumnTransformer
 
-In der Praxis werden oft beide Komponenten kombiniert, wobei der ColumnTransformer innerhalb einer Pipeline genutzt wird, um komplexe Datenverarbeitungs-Workflows zu erstellen.
+In der Praxis werden oft beide Komponenten kombiniert: Ein ColumnTransformer innerhalb einer Pipeline verarbeitet unterschiedliche Spaltentypen in einem gemeinsamen Workflow.
 
 ### Funktionsvergleich
 
@@ -316,13 +316,13 @@ target_pred = full_pipeline.predict(data_test)
 
 ### Zugriff auf Zwischenergebnisse
 
-In einer scikit-learn Pipeline hat man **keinen direkten Zugriff** auf die Zwischenergebnisse der Transformationen. Die Pipeline ist so konzipiert, dass sie einen sequenziellen Prozess kapselt, wobei der Fokus auf der Endvorhersage liegt.
+Beim normalen `.fit()`- oder `.predict()`-Aufruf gibt eine scikit-learn Pipeline die Zwischenergebnisse der Transformationen **nicht direkt** zurück, da sie den sequenziellen Ablauf auf die Endvorhersage hin kapselt.
 
-Um auf transformierte Daten zuzugreifen, muss man die Transformationen **manuell außerhalb** der Pipeline durchführen oder nachbauen.
+Werden transformierte Zwischenstände benötigt, lassen sie sich per Pipeline-Slicing (z. B. `full_pipeline[:-1].transform(...)`, siehe unten) abrufen oder für einzelne Teilschritte gezielt über `named_steps` anwenden.
 
 ### Zugriff auf Pipeline-Schritte
 
-Man kann jedoch auf Teilschritte und deren Eigenschaften zugreifen. Jeder Schritt wird als Tupel aus einem Namen und einem Transformer oder Modell definiert:
+Einzelne Teilschritte und deren Eigenschaften sind jedoch zugänglich. Jeder Schritt wird als Tupel aus einem Namen und einem Transformer oder Modell definiert:
 
 ```python
 # Zugriff auf einen bestimmten Schritt
@@ -386,7 +386,7 @@ model = keras.Sequential([
     layers.Dense(1, activation='sigmoid')
 ])
 
-model.compile(optimizer='adam', loss='binartaget_crossentropy')
+model.compile(optimizer='adam', loss='binary_crossentropy')
 model.fit(data_train, target_train, epochs=10)
 ```
 

@@ -19,7 +19,7 @@ has_toc: true
 **Ausprobieren**
 
 - [Nächste Nachbarn]({{ '/visualisierungen/knn/' | relative_url }}) – Wie verändert sich die Klassengrenze, wenn mehr Nachbarn über die Zuordnung abstimmen?
-- [Support Vector Machine]({{ '/visualisierungen/svm/' | relative_url }}) – Vergleichen Sie zwei Werte für C. Was geschieht mit der Breite des Trennbereichs und den Fehlklassifikationen?
+- [Support Vector Machine]({{ '/visualisierungen/svm/' | relative_url }}) – Wie unterscheiden sich die Breite des Trennbereichs und die Zahl der Fehlklassifikationen bei zwei verschiedenen Werten für C?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -31,7 +31,7 @@ has_toc: true
 
 ## Übersicht
 
-Die Modellauswahl ist einer der kritischsten Schritte im Machine-Learning-Prozess. Ein falsch gewähltes Modell kann trotz perfekter Datenaufbereitung zu unbefriedigenden Ergebnissen führen. Die Auswahl erfolgt anhand zweier Hauptperspektiven: den **Dateneigenschaften** und den **Anforderungen des Use Cases**.
+Ein unpassendes Modell liefert selbst bei gut aufbereiteten Daten schwache Ergebnisse. Die Modellauswahl stützt sich auf zwei Perspektiven: die **Dateneigenschaften** und die **Anforderungen des Use Cases**.
 
 ```mermaid
 flowchart TB
@@ -156,7 +156,7 @@ flowchart LR
     class A output;
 ```
 
-**Empfehlung:** Immer mit einem einfachen Baseline-Modell starten und Komplexität nur bei Bedarf erhöhen:
+**Empfehlung:** Immer mit einem einfachen Baseline-Modell starten und Komplexität nur bei Bedarf erhöhen.
 
 ### Interpretability: Nachvollziehbarkeit der Entscheidungen
 
@@ -183,7 +183,7 @@ Das Modell muss in angemessener Zeit trainierbar und mit verfügbarer Hardware a
 
 ### Competition: Systematischer Modellvergleich
 
-Wenn mehrere Modelle die Grundanforderungen erfüllen, hilft ein systematischer Vergleich:
+Wenn mehrere Modelle die Grundanforderungen erfüllen, hilft ein systematischer Vergleich.
 
 ---
 
@@ -241,17 +241,17 @@ flowchart TD
 
 - **Nicht das komplexeste Modell wählen:** Komplexität ≠ bessere Performance
 - **Nicht nur Accuracy betrachten:** Besonders bei unbalancierten Daten irreführend
-- **Nicht blind kopieren:** Was bei anderen funktioniert, passt nicht automatisch zu Ihren Daten
+- **Übertragbarkeit prüfen:** Eine Methode, die bei anderen funktioniert, kann bei den vorliegenden Daten ungeeignet sein.
 - **Nicht Trainingszeit ignorieren:** Produktionsanforderungen berücksichtigen
-- **Nicht Interpretierbarkeit vernachlässigen:** Stakeholder müssen Ergebnisse verstehen
+- **Nicht Interpretierbarkeit vernachlässigen:** Fachabteilungen und Entscheidungsträger müssen Ergebnisse nachvollziehen können
 ## Abgrenzung zu verwandten Dokumenten
 
 | Thema | Abgrenzung |
 |-------|------------|
 | [Regressionsmodelle](./regression.html) | Modellauswahl ist strategische Entscheidung über die Algorithmusklasse; Aufgabentyp (Regression/Klassifikation) bestimmt Richtung |
-| [Isolation Forest](./isolation-forest.html) | Isolation Forest ist eine konkrete Wahl für unueberwachte Anomalieerkennung ohne gelabelte Zielvariable |
-| [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | Modellauswahl waehlt den Algorithmus; Hyperparameter-Tuning optimiert dessen Einstellungen danach |
-| [Overfitting](../evaluate/overfitting.html) | Modellauswahl beruecksichtigt Komplexitaets-Trade-offs; Overfitting ist ein haeufiges Ergebnis zu komplexer Modelle |
+| [Isolation Forest](./isolation-forest.html) | Isolation Forest ist eine konkrete Wahl für unüberwachte Anomalieerkennung ohne gelabelte Zielvariable |
+| [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | Modellauswahl wählt den Algorithmus; Hyperparameter-Tuning optimiert dessen Einstellungen danach |
+| [Overfitting](../evaluate/overfitting.html) | Modellauswahl berücksichtigt Komplexitäts-Trade-offs; Overfitting ist ein häufiges Ergebnis zu komplexer Modelle |
 
 ---
 

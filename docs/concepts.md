@@ -8,7 +8,7 @@ description: Theoretische Grundlagen und technische Konzepte
 
 # Konzepte
 
-Die Konzeptseiten erklären nicht möglichst viel auf einmal, sondern genau die Stellen, an denen im Kurs die wichtigsten Unterschiede entstehen: Welche Art von Problem liegt vor, wie werden Daten sinnvoll vorbereitet, woran erkennt sich ein geeignetes Modell und wie wird Qualität belastbar bewertet? Die Sammlung ist deshalb entlang des typischen ML-Workflows aufgebaut.
+Die Konzeptseiten erklären nicht möglichst viel auf einmal, sondern genau die Stellen, an denen im Kurs die wichtigsten Unterschiede entstehen: Welche Art von Problem liegt vor, wie werden Daten sinnvoll vorbereitet, wie lässt sich ein geeignetes Modell erkennen und wie wird Qualität belastbar bewertet? Die Sammlung ist deshalb entlang des typischen ML-Workflows aufgebaut.
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -24,7 +24,7 @@ Hier beginnt der Kurs fachlich. Die Dokumente klären, was Machine Learning von 
 
 ## Daten vorbereiten
 
-Viele Qualitätsprobleme entstehen vor dem ersten Modelltraining. Dieser Block behandelt deshalb die Schritte, die in Projekten oft unterschätzt werden: fehlende Werte, Ausreißer, Skalierung, Kodierung und die saubere Trennung von Trainings- und Testdaten.
+Viele Qualitätsprobleme entstehen vor dem ersten Modelltraining. Dieser Block behandelt deshalb die zentralen Vorbereitungsschritte: fehlende Werte, Ausreißer, Skalierung, Kodierung und die saubere Trennung von Trainings- und Testdaten.
 
 - **[Daten vorbereiten](concepts/02_prepare.html)** – *Wie werden Rohdaten modellfähig gemacht?* Datenaufbereitung, Transformation und typische Fehlerquellen.
 

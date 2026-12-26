@@ -140,14 +140,14 @@ Die **IQR-Methode** (Interquartilsabstand) wird genutzt, um **Ausreißer zu erke
 
 **Schritte:**
 
-1. Bestimme die Quartile:
+1. Quartile bestimmen:
     - **Q1** = unteres Quartil (25 %)
     - **Q3** = oberes Quartil (75 %)
-2. Berechne den Abstand:
+2. Abstand berechnen:
     - **IQR = Q3 − Q1**
-3. Definiere Grenzen:
-    - Untere **Grenze:** **Q1 − 1,5 · IQR**
-    - Obere **Grenze:** **Q3 + 1,5 · IQR**
+3. Grenzen definieren:
+    - **Untere Grenze:** **Q1 − 1,5 · IQR**
+    - **Obere Grenze:** **Q3 + 1,5 · IQR**
 
 **Interpretation:**
 
@@ -158,8 +158,8 @@ flowchart TB
     subgraph iqr["<b>IQR-Methode"]
         direction TB
         calc["IQR = Q3 - Q1"]
-        lower["<b>Untere **Grenze:**<br/>Q1 - 1.5 × IQR"]
-        upper["<b>Obere **Grenze:**<br/>Q3 + 1.5 × IQR"]
+        lower["<b>Untere Grenze:</b><br/>Q1 - 1.5 × IQR"]
+        upper["<b>Obere Grenze:</b><br/>Q3 + 1.5 × IQR"]
     end
 
     calc --> lower
@@ -283,7 +283,7 @@ class outlier,linreg,knn,nn stop;
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Missing Values](./missing_values.html) | Outliers sind extreme Werte; Missing Values sind fehlende Eintraege — unterschiedliche Erkennungs- und Behandlungsstrategien |
+| [Missing Values](./missing_values.html) | Outliers sind extreme Werte; Missing Values sind fehlende Einträge — unterschiedliche Erkennungs- und Behandlungsstrategien |
 | [Isolation Forest](../modeling/isolation-forest.html) | Isolation Forest ist ein konkretes ML-Verfahren zur Erkennung auffälliger Datenpunkte; Outlier beschreibt zusätzlich Ursachenanalyse und Behandlung |
 | [Skalierung](./skalierung.html) | Outliers werden idealerweise vor der Skalierung behandelt; Skalierung transformiert den Wertebereich nach der Bereinigung |
 | [Prepare nach Modell](./prepare_nach_modell.html) | Zeigt, bei welchen Kursalgorithmen Ausreißer kritisch sind und wo sie eher beobachtet statt entfernt werden |

@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Z-Score und Min-Max-Skalierung]({{ '/visualisierungen/standardisierung_normalisierung/' | relative_url }}) – Vergleichen Sie dieselbe Stichprobe mit und ohne Ausreißer. Wie viel Platz bleibt den übrigen Werten auf der Min-Max-Skala?
+- [Z-Score und Min-Max-Skalierung]({{ '/visualisierungen/standardisierung_normalisierung/' | relative_url }}) – Wie viel Platz bleibt den übrigen Werten auf der Min-Max-Skala, wenn dieselbe Stichprobe einmal mit und einmal ohne Ausreißer skaliert wird?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -260,7 +260,7 @@ Bei der Normalisierung werden durch den Ausreißer alle anderen Werte auf einen 
 
 ## Robuste Skalierung
 
-Für Daten mit starken Ausreißern bietet scikit-learn den `RobustScaler`, der Median und Interquartilsabstand statt Mittelwert und Standardabweichung verwendet:
+Für Daten mit starken Ausreißern bietet scikit-learn den `RobustScaler`, der Median und Interquartilsabstand statt Mittelwert und Standardabweichung verwendet.
 
 ---
 
@@ -325,13 +325,13 @@ flowchart LR
 | Kategorische Daten skalieren | Sinnlose Transformation | Nur numerische Features skalieren |
 
 > [!NOTE] Kernbotschaft: <br>
-> Skalierung ist ein unverzichtbarer Vorverarbeitungsschritt für viele Machine-Learning-Algorithmen. Standardisierung ist die sichere Wahl für die meisten Anwendungsfälle, während Normalisierung bei spezifischen Anforderungen (fester Wertebereich, ausreißerfreie Daten) bevorzugt werden kann. Entscheidend ist die korrekte Anwendung: fit nur auf Trainingsdaten, transform auf alle Daten.
+> Viele Verfahren reagieren empfindlich auf unterschiedliche Größenordnungen der Merkmale. Oft eignet sich die Standardisierung. Wenn die Daten keine Ausreißer enthalten und ein fester Wertebereich gewünscht ist, bietet sich die Normalisierung an. Der Skalierer lernt seine Parameter nur aus den Trainingsdaten (fit). Mit diesen Parametern transformiert er anschließend alle Datensätze (transform).
 
 ## Abgrenzung zu verwandten Dokumenten
 
 | Thema                                                               | Abgrenzung                                                                                                             |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [Outlier-Behandlung](./outlier.html)                                | Outliers verfaelschen Skalierungsergebnisse; RobustScaler verringert diesen Einfluss — Behandlungsreihenfolge beachten |
+| [Outlier-Behandlung](./outlier.html)                                | Outliers verfälschen Skalierungsergebnisse; RobustScaler verringert diesen Einfluss — Behandlungsreihenfolge beachten |
 | [Kodierung kategorialer Daten](./kodierung_kategorialer_daten.html) | Skalierung normalisiert numerische Features; Kodierung konvertiert kategoriale in numerische Merkmale                  |
 | [Prepare nach Modell](./prepare_nach_modell.html)                   | Zeigt, bei welchen Kursalgorithmen Skalierung notwendig, kritisch oder meist überflüssig ist                           |
 | [Modellauswahl](../modeling/modellauswahl.html)                     | Skalierungsbedarf ist algorithmusabhängig: k-NN und SVM benötigen sie; Entscheidungsbäume nicht                        |

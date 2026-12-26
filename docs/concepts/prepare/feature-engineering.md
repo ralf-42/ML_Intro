@@ -30,7 +30,7 @@ has_toc: true
 
 ## Grundlagen des Feature Engineering
 
-Feature Engineering ist der Prozess der Nutzung von Domänenwissen und statistischen Techniken, um aus Rohdaten informative Merkmale zu erstellen. Die Qualität der Features beeinflusst die Modellperformance oft stärker als die Wahl des Algorithmus.
+Feature Engineering nutzt Domänenwissen und statistische Techniken, um aus Rohdaten informative Merkmale zu erstellen. Die Qualität der Features beeinflusst die Modellperformance oft stärker als die Wahl des Algorithmus.
 
 ```mermaid
 flowchart TB
@@ -610,7 +610,7 @@ print(kunden_features.round(2))
 
 ## Domain Knowledge Integration
 
-Die Integration von Domänenwissen ist oft der Schlüssel zu wirklich aussagekräftigen Features. Expertenwissen ermöglicht es, Zusammenhänge zu erkennen, die rein datengetriebene Methoden übersehen würden.
+Domänenwissen hilft dabei, aussagekräftige Features zu entwickeln. Fachexpertise macht Zusammenhänge sichtbar, die rein datengetriebene Methoden übersehen würden.
 
 ```mermaid
 flowchart TB
@@ -670,11 +670,11 @@ Verschiedene Branchen haben charakteristische Feature-Typen, die aus Domänenwis
 
 | Empfehlung                      | Beschreibung                                                                                    |
 | ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Iterativ vorgehen**           | Feature Engineering ist ein iterativer Prozess – beginne einfach und verfeinere schrittweise    |
+| **Iterativ vorgehen**           | Feature Engineering ist ein iterativer Prozess – einfach beginnen und schrittweise verfeinern   |
 | **Domänenexperten einbeziehen** | Fachexperten können wertvolle Hinweise auf relevante Zusammenhänge geben                        |
-| **Features dokumentieren**      | Halte fest, wie jedes Feature berechnet wird und welche Annahmen zugrunde liegen                |
-| **Validierung nicht vergessen** | Prüfe neue Features auf Korrelation mit dem Target und auf Data Leakage                         |
-| **Skalierung beachten**         | Viele Algorithmen erfordern skalierte Features – berücksichtige dies bei der Feature-Erstellung |
+| **Features dokumentieren**      | Festhalten, wie jedes Feature berechnet wird und welche Annahmen zugrunde liegen                |
+| **Validierung nicht vergessen** | Neue Features auf Korrelation mit dem Target und auf Data Leakage prüfen                        |
+| **Skalierung beachten**         | Viele Algorithmen erfordern skalierte Features – dies bei der Feature-Erstellung berücksichtigen |
 
 ### Häufige Fehler vermeiden
 
@@ -744,14 +744,14 @@ flowchart TB
     class E,F,G,H,I output;
 ```
 
-Feature Engineering ist eine Kunst, die Domänenwissen, statistische Methoden und Kreativität vereint. Die wichtigsten Erkenntnisse:
+Feature Engineering verbindet Domänenwissen mit statistischen Methoden:
 
 - **Feature Creation** erweitert den Informationsgehalt durch neue Merkmale aus bestehenden Daten
 - **Feature Selection** reduziert Dimensionalität und verbessert Modellperformance
 - **Feature Extraction** transformiert Daten in kompaktere Repräsentationen
 - **Domänenwissen** ist oft der entscheidende Faktor für aussagekräftige Features
 
-Der iterative Prozess aus Hypothese, Implementierung und Validierung führt schrittweise zu einem optimalen Feature-Set für das jeweilige Problem.
+Der iterative Prozess aus Hypothese, Implementierung und Validierung verbessert das Feature-Set schrittweise für das jeweilige Problem.
 ## Abgrenzung zu verwandten Dokumenten
 
 | Thema                                                                | Abgrenzung                                                                                                            |
@@ -759,7 +759,7 @@ Der iterative Prozess aus Hypothese, Implementierung und Validierung führt schr
 | [Kodierung kategorialer Daten](./kodierung_kategorialer_daten.html)  | Kodierung konvertiert Datentypen; Feature Engineering erschafft neue informative Merkmale aus bestehenden             |
 | [Prepare nach Modell](./prepare_nach_modell.html)                    | Zeigt, welche vorbereitenden Schritte pro Kursalgorithmus vor dem Feature Engineering besonders wichtig sind          |
 | [Modellauswahl](../modeling/modellauswahl.html)                      | Feature Engineering optimiert die Eingabedaten; Modellauswahl wählt die Algorithmusklasse                             |
-| [Feature Importance (Random Forest)](../modeling/random-forest.html) | Feature Engineering konstruiert Merkmale; Feature Importance bewertet nachtraeglich, welche Merkmale das Modell nutzt |
+| [Feature Importance (Random Forest)](../modeling/random-forest.html) | Feature Engineering konstruiert Merkmale; Feature Importance bewertet nachträglich, welche Merkmale das Modell nutzt |
 
 ---
 

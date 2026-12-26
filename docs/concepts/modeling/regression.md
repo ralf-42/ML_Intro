@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Lineare Regression]({{ '/visualisierungen/lineare_regression/' | relative_url }}) – Ändern Sie die Steigung und übernehmen Sie anschließend die optimale Gerade. Wie verändert sich die Summe der Fehlerquadrate?
+- [Lineare Regression]({{ '/visualisierungen/lineare_regression/' | relative_url }}) – Wie verändert sich die Summe der Fehlerquadrate, wenn sich die Steigung ändert? Wie groß ist sie bei der optimalen Geraden?
 - [Logistische Regression]({{ '/visualisierungen/logistische_regression/' | relative_url }}) – Wo erreicht die Sigmoidkurve die Wahrscheinlichkeit 0,5? Welche Klasse ergibt sich auf jeder Seite dieser Grenze?
 
 Weiter mit dem [MPG-Notebook](https://colab.research.google.com/github/ralf-42/ML_Intro/blob/main/01_notebook/01_supervised/B120_sl_lr_mpg.ipynb) und der [Auswertung der Regression]({{ '/concepts/evaluate/bewertung_regression.html' | relative_url }}).
@@ -69,7 +69,7 @@ Als **Loss** (Verlust) wird die Abweichung zwischen dem tatsächlichen Wert (y) 
 ---
 ## Linearer Zusammenhang (Der schnelle Check)
 
-Vor der Modellbildung lässt sich prüfen, ob bzw.  wie stark der lineare Zusammenhang zwischen den Merkmalen und der Zielvariable ist.
+Vor der Modellbildung lässt sich prüfen, ob und wie stark der lineare Zusammenhang zwischen den Merkmalen und der Zielvariable ist.
 
 ```Python
 import pandas as pd
@@ -206,7 +206,7 @@ $$
 - Ableitungen = 0 setzen  
 - Gleichungssystem lösen  
 
-Das Verfahren heißt *analytisch*, weil man die Lösung **direkt mit Formeln** berechnet und nicht  schrittweise numerisch sucht.
+Das Verfahren heißt *analytisch*, weil man die Lösung **direkt mit Formeln** berechnet und nicht schrittweise numerisch sucht.
 
 ---
 
@@ -433,8 +433,8 @@ flowchart TB
 
 | Thema                                                                    | Abgrenzung                                                                                                       |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| [Bewertung: Regression](../evaluate/bewertung_regression.html)           | Regressionsmodell macht Vorhersagen; Metriken (R2, MAE, RMSE) quantifizieren die Vorhersageguete                 |
-| [Bewertung: Klassifizierung](../evaluate/bewertung_klassifizierung.html) | Lineare Regression vorhersagt kontinuierliche Werte; Logistische Regression gibt Klassenwahrscheinlichkeiten aus |
+| [Bewertung: Regression](../evaluate/bewertung_regression.html)           | Regressionsmodell macht Vorhersagen; Metriken (R2, MAE, RMSE) quantifizieren die Vorhersagegüte                      |
+| [Bewertung: Klassifizierung](../evaluate/bewertung_klassifizierung.html) | Lineare Regression sagt kontinuierliche Werte voraus; Logistische Regression gibt Klassenwahrscheinlichkeiten aus    |
 | [Modellauswahl](./modellauswahl.html)                                    | Modellauswahl entscheidet, wann Regression angemessen ist; Regression ist die konkrete Implementierung           |
 
 ---

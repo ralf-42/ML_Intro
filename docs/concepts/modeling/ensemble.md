@@ -242,8 +242,8 @@ mindmap
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Random Forest](./random-forest.html) | Random Forest ist konkrete Bagging-Implementierung; Ensemble-Methoden beschreiben alle Kombinationsstrategien |
-| [XGBoost](./xgboost.html) | Ensemble-Methoden praesentieren Strategien uebergreifend; XGBoost spezialisiert die Boosting-Strategie |
+| [Random Forest](./random-forest.html) | Random Forest ist eine konkrete Bagging-Implementierung; Ensemble-Methoden beschreiben alle Kombinationsstrategien |
+| [XGBoost](./xgboost.html) | Ensemble-Methoden präsentieren Strategien übergreifend; XGBoost spezialisiert die Boosting-Strategie |
 | [Stacking](./stacking.html) | Bagging und Boosting kombinieren identische Modelltypen; Stacking kombiniert verschiedenartige Modelle |
 
 ---

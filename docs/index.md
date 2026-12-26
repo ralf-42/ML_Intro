@@ -15,7 +15,7 @@ has_toc: false
 
 ---
 
-## Wo möchten Sie beginnen?
+## Einstieg in den Kurs
 
 - **[Kurs beginnen](orientierung/kursueberblick.html)** – Voraussetzungen prüfen und über die Modulübersicht das erste Notebook öffnen.
 - **[Modell auswählen](concepts/modeling/modellauswahl.html)** – Aus der Fragestellung und den verfügbaren Daten ein geeignetes Verfahren ableiten.
@@ -25,7 +25,7 @@ Machine Learning lässt sich im Kurs aus drei **Perspektiven** betrachten:
 
 ## Verstehen
 
-Im Verständnissteil geht es um die Grundlagen, die in der Praxis später über Erfolg oder Misserfolg entscheiden: Lernparadigmen, Overfitting, Datenleckage, Metriken und die Frage, warum ein Modell auf Trainingsdaten gut und auf echten Daten schlecht aussehen kann. Gerade Einsteiger unterschätzen oft, wie stark die Modellqualität von der Datenvorbereitung und der Evaluationslogik abhängt.
+Warum schneidet ein Modell im Training gut ab und macht bei neuen Daten viele Fehler? Der erste Kursteil erklärt die Lernparadigmen und zeigt, wie Overfitting und Datenleckage die Bewertung verzerren können. Anhand von Beispielen wird deutlich, wie Datenvorbereitung, Testverfahren und die Wahl der Metrik das Ergebnis beeinflussen.
 
 ## Anwenden
 

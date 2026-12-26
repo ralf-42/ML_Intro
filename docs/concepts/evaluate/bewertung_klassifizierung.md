@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Entscheidungsschwelle]({{ '/visualisierungen/threshold/' | relative_url }}) – Senken Sie die Schwelle für die positive Klasse. Wie verändern sich die Anzahl der Fehlalarme und der Anteil erkannter positiver Fälle?
+- [Entscheidungsschwelle]({{ '/visualisierungen/threshold/' | relative_url }}) – Wie verändern sich die Zahl der Fehlalarme und der Anteil erkannter positiver Fälle, wenn die Schwelle für die positive Klasse sinkt?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -30,7 +30,7 @@ has_toc: true
 
 ## Confusion Matrix
 
-Die Konfusionsmatrix (Confusion Matrix) ist das fundamentale Werkzeug zur Bewertung von Klassifikationsmodellen. Sie zeigt, wie die Vorhersagen des Modells mit den tatsächlichen Werten übereinstimmen.
+Die Konfusionsmatrix (Confusion Matrix) stellt die vorhergesagten Klassen den tatsächlichen Klassen gegenüber. So wird sichtbar, welche Klassen das Modell häufig verwechselt.
 
 > [!NOTE] Ausgangspunkt<br>
 > Viele Klassifikationsmetriken sind direkte Ableitungen aus TP, FP, TN und FN der Confusion Matrix.
@@ -91,7 +91,7 @@ plt.show()
 
 ## Metriken aus der Confusion Matrix
 
-Aus den vier Grundwerten der Confusion Matrix lassen sich verschiedene Leistungsmetriken ableiten, die unterschiedliche Aspekte der Modellqualität bewerten.
+Aus den vier Grundwerten der Confusion Matrix lassen sich Kennzahlen ableiten, die jeweils andere Fehlerarten gewichten.
 
 ### Accuracy (Genauigkeit)
 
@@ -147,7 +147,7 @@ print(f"Recall: {recall:.4f}")
 
 ### F1-Score
 
-Der F1-Score ist das **harmonische Mittel aus Precision und Recall** und bietet eine ausgewogene Bewertung.
+Der F1-Score ist das **harmonische Mittel aus Precision und Recall** und fasst beide Kennzahlen in einem Wert zusammen.
 
 $$\text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$
 
@@ -244,45 +244,20 @@ Bei Multi-Class-Problemen gibt es verschiedene Möglichkeiten, die Metriken zu a
 | **Micro Average** | Gesamtsumme aller TP, FP, FN | Für Gesamtleistung |
 
 ```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
+from sklearn.metrics import f1_score
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
-
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
+for strategy in ['macro', 'weighted', 'micro']:
+    score = f1_score(target_test, target_pred, average=strategy)
+    print(f"F1-Score ({strategy}): {score:.4f}")
 ```
 ---
 
 ## Cohen's Kappa
 
-Cohen's Kappa ist eine robustere Metrik als die Accuracy, da sie die zufällige Übereinstimmung berücksichtigt. Sie ist besonders wertvoll bei unausgewogenen Klassen.
+Cohen's Kappa berücksichtigt im Unterschied zur Accuracy, wie oft die Zuordnungen schon durch Zufall übereinstimmen würden. Das ist besonders bei ungleich verteilten Klassen hilfreich.
 
 ### Interpretation
 
-```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
-
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
-
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
-```
 | Kappa-Wert | Interpretation |
 |------------|----------------|
 | κ < 0.0 | Schlechte Übereinstimmung (schlechter als Zufall) |
@@ -303,63 +278,35 @@ Wobei:
 ### Implementierung
 
 ```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
+from sklearn.metrics import cohen_kappa_score
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
-
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
+kappa = cohen_kappa_score(target_test, target_pred)
+print(f"Cohen's Kappa: {kappa:.4f}")
 ```
+
 ### Vorteile gegenüber Accuracy
 
 ```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.metrics import accuracy_score, cohen_kappa_score
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
+# Unausgewogene Klassen: 95% negativ (0), 5% positiv (1)
+target_true = np.array([0] * 95 + [1] * 5)
+target_dummy = np.zeros_like(target_true)  # Sagt immer Klasse 0 vorher
 
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
+print(f"Accuracy:      {accuracy_score(target_true, target_dummy):.4f}")
+print(f"Cohen's Kappa: {cohen_kappa_score(target_true, target_dummy):.4f}")
 ```
 ---
 
 ## ROC-Kurve (Receiver Operating Characteristic)
 
-Die ROC-Kurve ist ein leistungsstarkes Werkzeug zur Visualisierung der **Klassifikationsleistung über verschiedene Schwellenwerte** hinweg.
+Die ROC-Kurve zeigt, wie sich **Trefferquote und Falsch-Positiv-Rate** mit der Entscheidungsschwelle verändern.
 
 ### Grundkonzept
 
-```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
+Die ROC-Kurve trägt die **False Positive Rate (FPR)** auf der x-Achse gegen die **True Positive Rate (TPR)** auf der y-Achse für alle möglichen Entscheidungsschwellen ab. Die Diagonale entspricht einer zufälligen Zuordnung; je näher die Kurve an der linken oberen Ecke liegt, desto besser trennt das Modell.
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
-
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
-```
 ### Sensitivität und Spezifität
 
 | Metrik                  | Formel                          | Beschreibung                                                |
@@ -371,41 +318,43 @@ plt.show()
 ### Implementierung
 
 ```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+from sklearn.metrics import roc_curve, roc_auc_score
 import matplotlib.pyplot as plt
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
+# Wahrscheinlichkeiten der positiven Klasse
+target_prob = model.predict_proba(data_test)[:, 1]
+
+# ROC-Kurve und AUC berechnen
+fpr, tpr, thresholds = roc_curve(target_test, target_prob)
+auc = roc_auc_score(target_test, target_prob)
 
 # Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
+plt.figure(figsize=(6, 5))
+plt.plot(fpr, tpr, label=f"ROC-Kurve (AUC = {auc:.3f})")
+plt.plot([0, 1], [0, 1], linestyle="--", color="gray", label="Zufall (AUC = 0.5)")
+plt.xlabel("False Positive Rate (FPR)")
+plt.ylabel("True Positive Rate (TPR)")
+plt.title("ROC-Kurve")
+plt.legend(loc="lower right")
+plt.grid(True, alpha=0.3)
 plt.show()
 ```
+
 ### Schwellenwert-Optimierung
 
 Der Standard-Schwellenwert von 0.5 ist nicht immer optimal. Je nach Anwendungsfall kann ein anderer Schwellenwert sinnvoller sein.
 
 ```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
+from sklearn.metrics import precision_score, recall_score
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
-
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
+# Vorhersagen für verschiedene Schwellenwerte vergleichen
+for threshold in [0.3, 0.5, 0.7]:
+    target_pred_custom = (target_prob >= threshold).astype(int)
+    precision = precision_score(target_test, target_pred_custom)
+    recall = recall_score(target_test, target_pred_custom)
+    print(f"Schwelle {threshold:.1f} -> Precision: {precision:.3f}, Recall: {recall:.3f}")
 ```
+
 **Beispiel: Krebsdiagnose**
 
 Bei einem Test auf eine ernsthafte, aber behandelbare Krankheit wie Krebs:
@@ -420,20 +369,17 @@ Dies ist vertretbar, weil:
 ### Optimalen Schwellenwert finden
 
 ```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.metrics import roc_curve
 
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
+# Youden's J-Statistik: J = TPR - FPR maximieren
+fpr, tpr, thresholds = roc_curve(target_test, target_prob)
+j_scores = tpr - fpr
+best_idx = np.argmax(j_scores)
+best_threshold = thresholds[best_idx]
 
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
+print(f"Optimaler Schwellenwert (Youden's J): {best_threshold:.3f}")
+print(f"TPR: {tpr[best_idx]:.3f}, FPR: {fpr[best_idx]:.3f}")
 ```
 ---
 
@@ -443,22 +389,6 @@ Die AUC (Area Under the ROC Curve) fasst die **Leistung eines Klassifikators** i
 
 ### Interpretation
 
-```python
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-import matplotlib.pyplot as plt
-
-# Confusion Matrix berechnen
-cm = confusion_matrix(target_test, target_pred)
-print("Confusion Matrix:")
-print(cm)
-
-# Visualisierung
-disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=['Negativ', 'Positiv'])
-disp.plot(cmap='Blues')
-plt.title('Confusion Matrix')
-plt.show()
-```
 | AUC-Wert  | Interpretation                          |
 | --------- | --------------------------------------- |
 | 0.5       | Keine Unterscheidungsfähigkeit (Zufall) |
@@ -476,18 +406,30 @@ plt.show()
 ### Implementierung
 
 ```python
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import roc_auc_score
 
-accuracy = accuracy_score(target_test, target_pred)
-print(f"Accuracy: {accuracy:.4f}")
+target_prob = model.predict_proba(data_test)[:, 1]
+auc = roc_auc_score(target_test, target_prob)
+print(f"ROC-AUC: {auc:.4f}")
 ```
+
 ### Modellvergleich mit AUC
 
 ```python
-from sklearn.metrics import accuracy_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import roc_auc_score
 
-accuracy = accuracy_score(target_test, target_pred)
-print(f"Accuracy: {accuracy:.4f}")
+models = {
+    "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
+    "Random Forest": RandomForestClassifier(n_estimators=100, random_state=42),
+}
+
+for name, clf in models.items():
+    clf.fit(data_train, target_train)
+    probs = clf.predict_proba(data_test)[:, 1]
+    auc = roc_auc_score(target_test, probs)
+    print(f"{name:20s} -> AUC: {auc:.4f}")
 ```
 ---
 
@@ -499,16 +441,26 @@ print(f"Accuracy: {accuracy:.4f}")
 > [!TIP] Metrik nach Kostenmodell wählen<br>
 > Wenn False Negatives kritisch sind, Recall priorisieren; wenn False Positives teuer sind, Precision priorisieren.
 
-Bei unausgewogenen Datensätzen (Imbalanced Classification) sind Standard-Metriken oft irreführend. Die richtige Metrikauswahl ist entscheidend.
+Bei unausgewogenen Datensätzen (Imbalanced Classification) sind Standard-Metriken oft irreführend. Die Metrik sollte daher zum Fehlerkostenmodell passen.
 
 ### Entscheidungsbaum zur Metrikauswahl
 
-```python
-from sklearn.metrics import accuracy_score
+```mermaid
+flowchart TD
+    Q1{"Klassen ausgewogen?"}
+    Q1 -->|Ja| A1["Accuracy & F1-Score"]
+    Q1 -->|Nein| Q2{"Fehlerkosten unterschiedlich?"}
+    Q2 -->|False Negatives teuer| A2["Recall priorisieren"]
+    Q2 -->|False Positives teuer| A3["Precision priorisieren"]
+    Q2 -->|Gleichgewichtet| Q3{"Sehr seltene positive Klasse?"}
+    Q3 -->|Ja| A4["PR-Kurve & Average Precision"]
+    Q3 -->|Nein| A5["F1-Score, AUC & Cohen's Kappa"]
 
-accuracy = accuracy_score(target_test, target_pred)
-print(f"Accuracy: {accuracy:.4f}")
+    classDef default fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
+    classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
+    class A1,A2,A3,A4,A5 output;
 ```
+
 ### Empfehlungen nach Anwendungsfall
 
 | Anwendungsfall | Empfohlene Metrik | Begründung |
@@ -524,10 +476,21 @@ print(f"Accuracy: {accuracy:.4f}")
 Bei stark unausgewogenen Daten kann die Precision-Recall-Kurve informativer sein als die ROC-Kurve:
 
 ```python
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import precision_recall_curve, average_precision_score
+import matplotlib.pyplot as plt
 
-accuracy = accuracy_score(target_test, target_pred)
-print(f"Accuracy: {accuracy:.4f}")
+target_prob = model.predict_proba(data_test)[:, 1]
+precision, recall, _ = precision_recall_curve(target_test, target_prob)
+ap = average_precision_score(target_test, target_prob)
+
+plt.figure(figsize=(6, 5))
+plt.plot(recall, precision, label=f"PR-Kurve (AP = {ap:.3f})")
+plt.xlabel("Recall")
+plt.ylabel("Precision")
+plt.title("Precision-Recall-Kurve")
+plt.legend(loc="lower left")
+plt.grid(True, alpha=0.3)
+plt.show()
 ```
 ---
 
@@ -536,12 +499,6 @@ print(f"Accuracy: {accuracy:.4f}")
 > [!SUCCESS] Mindeststandard<br>
 > Neben Accuracy immer mindestens Precision, Recall, F1 und eine klassenbezogene Auswertung berichten.
 
-```python
-from sklearn.metrics import accuracy_score
-
-accuracy = accuracy_score(target_test, target_pred)
-print(f"Accuracy: {accuracy:.4f}")
-```
 ### Quick Reference: Wann welche Metrik?
 
 | Situation | Empfohlene Metrik(en) |
@@ -556,10 +513,42 @@ print(f"Accuracy: {accuracy:.4f}")
 ### Komplettes Evaluations-Template
 
 ```python
-from sklearn.metrics import accuracy_score
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    cohen_kappa_score,
+    roc_auc_score,
+    classification_report,
+)
 
-accuracy = accuracy_score(target_test, target_pred)
-print(f"Accuracy: {accuracy:.4f}")
+# 1. Beispieldaten erzeugen und aufteilen
+data, target = make_classification(
+    n_samples=500, n_features=10, weights=[0.7, 0.3], random_state=42
+)
+data_train, data_test, target_train, target_test = train_test_split(
+    data, target, test_size=0.2, stratify=target, random_state=42
+)
+
+# 2. Modell trainieren und Vorhersagen erzeugen
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(data_train, target_train)
+target_pred = model.predict(data_test)
+target_prob = model.predict_proba(data_test)[:, 1]
+
+# 3. Kennzahlen ausgeben
+print(f"Accuracy:      {accuracy_score(target_test, target_pred):.4f}")
+print(f"Precision:     {precision_score(target_test, target_pred):.4f}")
+print(f"Recall:        {recall_score(target_test, target_pred):.4f}")
+print(f"F1-Score:      {f1_score(target_test, target_pred):.4f}")
+print(f"Cohen's Kappa: {cohen_kappa_score(target_test, target_pred):.4f}")
+print(f"ROC-AUC:       {roc_auc_score(target_test, target_prob):.4f}")
+print("\nClassification Report:")
+print(classification_report(target_test, target_pred, target_names=['Negativ', 'Positiv']))
 ```
 ---
 
@@ -577,8 +566,8 @@ print(f"Accuracy: {accuracy:.4f}")
 | Thema                                                | Abgrenzung                                                                                                    |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [Bewertung: Regression](./bewertung_regression.html) | Klassifikations-Metriken für kategoriale Vorhersagen; Regressions-Metriken für kontinuierliche Werte        |
-| [Overfitting](./overfitting.html)                    | Klassifikations-Metriken quantifizieren Vorhersageguete; Overfitting erkennt man an der Train-Test-Diskrepanz |
-| [Cross-Validation](./cross_validation.html)          | Cross-Validation ist die Evaluierungsmethodik; Klassifikations-Metriken sind die Messgroessen dabei           |
+| [Overfitting](./overfitting.html)                    | Klassifikations-Metriken quantifizieren Vorhersagegüte; Overfitting erkennt man an der Train-Test-Diskrepanz |
+| [Cross-Validation](./cross_validation.html)          | Cross-Validation ist die Evaluierungsmethodik; Klassifikations-Metriken sind die Messgrößen dabei           |
 
 ---
 

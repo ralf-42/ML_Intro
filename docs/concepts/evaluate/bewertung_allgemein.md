@@ -56,7 +56,7 @@ flowchart LR
 
 ## Zentrale Fragen der Evaluation
 
-Die Modellbewertung beantwortet drei fundamentale Fragen:
+Die Modellbewertung beantwortet drei zentrale Fragen:
 
 | Frage | Was sie bedeutet | Konsequenz |
 |-------|------------------|------------|
@@ -70,7 +70,7 @@ Die Modellbewertung beantwortet drei fundamentale Fragen:
 
 ## Good Practices der Evaluation
 
-Eine gründliche Modellbewertung umfasst mehrere Perspektiven. Jede beleuchtet einen anderen Aspekt der Modellqualität:
+Eine gründliche Modellbewertung prüft mehrere Bereiche der Modellqualität:
 
 ```mermaid
 flowchart TD
@@ -148,7 +148,7 @@ Wie reagiert das Modell auf Veränderungen in den Eingabedaten?
 
 ### Modellinterpretation
 
-Ganzheitliche Analyse der Ergebnisse:
+Wie plausibel sind die Vorhersagen?
 
 - Explorative Analyse der prognostizierten Werte
 - Vergleich mit Domänenwissen
@@ -156,7 +156,7 @@ Ganzheitliche Analyse der Ergebnisse:
 
 ### Kommunikation der Ergebnisse
 
-Zusammenfassung für Stakeholder:
+Ergebnisse verständlich aufbereiten:
 
 - **Key Takeaways** klar formulieren
 - Einschränkungen transparent machen
@@ -166,7 +166,7 @@ Zusammenfassung für Stakeholder:
 
 ## Evaluation-Techniken im Überblick
 
-Die folgende Tabelle zeigt, welche Techniken für lokale (einzelne Vorhersagen) und globale (gesamtes Modell) Evaluation eingesetzt werden:
+Einige Techniken bewerten einzelne Vorhersagen (lokal), andere das gesamte Modell (global):
 
 | Aspekt | Lokal (einzelne Vorhersage) | Global (gesamtes Modell) |
 |--------|---------------------------|-------------------------|
@@ -204,7 +204,7 @@ flowchart TB
     class D output;
 ```
 
-Die Evaluation ist kein einmaliger Schritt, sondern ein iterativer Prozess. Die gewonnenen Erkenntnisse fließen zurück in die Modellentwicklung – sei es durch bessere Datenaufbereitung, andere Algorithmen oder optimierte Hyperparameter.
+Evaluation wiederholt sich über den gesamten Entwicklungsprozess. Die Ergebnisse fließen zurück in die Modellentwicklung – etwa in die Datenaufbereitung, die Modellwahl oder die Hyperparameter.
 
 > **Merksatz:** Ein Modell ist erst dann gut, wenn es auch auf ungesehenen Daten zuverlässig funktioniert – und genau das prüft die Evaluation.
 

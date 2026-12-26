@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Stacking]({{ '/visualisierungen/stacking/' | relative_url }}) – Verfolgen Sie eine Beobachtung durch die Folds. Welches Modell erzeugt ihre Vorhersage für das Metamodell?
+- [Stacking]({{ '/visualisierungen/stacking/' | relative_url }}) – Welches Modell erzeugt für eine bestimmte Beobachtung die Vorhersage für das Metamodell? In welchem Fold liegt die Beobachtung dabei?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -30,7 +30,7 @@ has_toc: true
 
 ## Überblick: Stacking-Strategien
 
-Stacking unterscheidet sich fundamental von Bagging und Boosting durch die **Heterogenität** der verwendeten Modelle:
+Stacking unterscheidet sich grundlegend von Bagging und Boosting durch die **Heterogenität** der verwendeten Modelle:
 
 > [!NOTE] Kernunterschied<br>
 > Stacking lebt von komplementären Modellfamilien, nicht von vielen Varianten desselben Modells.
@@ -374,7 +374,7 @@ mindmap
 
 | Thema | Abgrenzung |
 |-------|------------|
-| [Ensemble-Methoden](./ensemble.html) | Stacking ist heterogenes Ensemble; Bagging und Boosting verwenden homogene Modelltypen |
+| [Ensemble-Methoden](./ensemble.html) | Stacking ist ein heterogenes Ensemble; Bagging und Boosting verwenden homogene Modelltypen |
 | [Random Forest](./random-forest.html) | Random Forest kombiniert identische Decision Trees; Stacking kombiniert verschiedene Algorithmen (Tree, SVM, NN) |
 | [AutoML](./automl.html) | AutoML automatisiert Modellkombination und Hyperparameter; Stacking erfordert manuelle Architekturentscheidungen |
 

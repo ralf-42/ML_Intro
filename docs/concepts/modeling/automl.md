@@ -25,7 +25,7 @@ has_toc: true
 
 ## Was ist AutoML?
 
-AutoML (Automated Machine Learning) ist ein Bereich der künstlichen Intelligenz, der darauf abzielt, den Prozess des maschinellen Lernens auf reale Probleme zu automatisieren.
+AutoML (Automated Machine Learning) fasst Verfahren zusammen, die den Ablauf des maschinellen Lernens für reale Probleme automatisieren.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ flowchart LR
 
 ## Kernfunktionen
 
-AutoML-Systeme übernehmen automatisch die zeitaufwändigsten Schritte des ML-Prozesses:
+AutoML-Systeme übernehmen zeitaufwändige Schritte des ML-Prozesses:
 
 | Funktion | Beschreibung |
 |----------|-------------|
@@ -152,7 +152,7 @@ flowchart TD
 |-------|------------|
 | [Modellauswahl](./modellauswahl.html) | AutoML automatisiert Modellauswahl und Preprocessing; manuelle Modellauswahl erfordert Expertenwissen |
 | [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | AutoML automatisiert den gesamten Workflow inkl. Tuning; manuelles Tuning optimiert ein einzelnes Modell gezielt |
-| [Feature Engineering](../prepare/feature-engineering.html) | AutoML automatisiert Feature Creation; manuelles Feature Engineering nutzt gezielt Domaenenwissen |
+| [Feature Engineering](../prepare/feature-engineering.html) | AutoML automatisiert Feature Creation; manuelles Feature Engineering nutzt gezielt Domänenwissen |
 
 ---
 

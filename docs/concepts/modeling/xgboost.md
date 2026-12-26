@@ -11,14 +11,14 @@ has_toc: true
 # XGBoost
 {: .no_toc }
 
-> **XGBoost (Extreme Gradient Boosting) ist eine hochoptimierte Implementierung des Gradient Boosting, die für Geschwindigkeit und Leistung entwickelt wurde.**    #
+> **XGBoost (Extreme Gradient Boosting) ist eine hochoptimierte Implementierung des Gradient Boosting, die für Geschwindigkeit und Leistung entwickelt wurde.**
 > Der Algorithmus kombiniert schwache Modelle sequentiell, wobei jedes neue Modell die Fehler der vorherigen korrigiert.
 
 ---
 
 **Ausprobieren**
 
-- [Gradient Boosting]({{ '/visualisierungen/xgboost/' | relative_url }}) – Gehen Sie einen Baum weiter. Welche Fehler der bisherigen Vorhersage gleicht der nächste Baum aus?
+- [Gradient Boosting]({{ '/visualisierungen/xgboost/' | relative_url }}) – Welche Fehler der bisherigen Vorhersage gleicht der nächste Baum aus?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -243,7 +243,7 @@ flowchart TD
 
 | Thema                                                           | Abgrenzung                                                                                                        |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [Ensemble-Methoden](./ensemble.html)                            | XGBoost spezialisiert Gradient Boosting; Ensemble-Methoden decken Bagging, Boosting und Stacking uebergreifend ab |
+| [Ensemble-Methoden](./ensemble.html)                            | XGBoost spezialisiert Gradient Boosting; Ensemble-Methoden decken Bagging, Boosting und Stacking übergreifend ab |
 | [Random Forest](./random-forest.html)                           | Random Forest nutzt paralleles Bagging; XGBoost nutzt sequentielle Fehlerkorrektur durch Boosting                 |
 | [Hyperparameter-Tuning](../evaluate/hyperparameter_tuning.html) | XGBoost ist die Modellklasse; Hyperparameter-Tuning optimiert Parameter wie learning_rate und max_depth           |
 

@@ -18,7 +18,7 @@ has_toc: true
 
 **Ausprobieren**
 
-- [Isolation Forest]({{ '/visualisierungen/isolation_forest/' | relative_url }}) – Vergleichen Sie die Pfadlängen eines Randpunkts und eines Punkts in einer dichten Gruppe. Welcher lässt sich schneller isolieren?
+- [Isolation Forest]({{ '/visualisierungen/isolation_forest/' | relative_url }}) – Wie lang sind die Pfade für einen Randpunkt und für einen Punkt in einer dichten Gruppe? Welcher Punkt lässt sich schneller isolieren?
 
 ## Inhaltsverzeichnis
 {: .no_toc .text-delta }
@@ -125,10 +125,10 @@ flowchart TD
 
 Ein Isolation Tree trennt Daten rekursiv durch zufällige Splits:
 
-1. **Feature auswählen**: Wähle zufällig ein Merkmal.
-2. **Split ziehen**: Wähle zufällig einen Wert zwischen Minimum und Maximum dieses Merkmals.
-3. **Daten teilen**: Teile die Daten in zwei Teilmengen.
-4. **Wiederholen**: Fahre fort, bis Punkte isoliert sind oder eine maximale Tiefe erreicht ist.
+1. **Feature auswählen**: Zufällig ein Merkmal auswählen.
+2. **Split ziehen**: Zufällig einen Wert zwischen Minimum und Maximum dieses Merkmals wählen.
+3. **Daten teilen**: Die Daten in zwei Teilmengen teilen.
+4. **Wiederholen**: Fortfahren, bis Punkte isoliert sind oder eine maximale Tiefe erreicht ist.
 
 ### Pfadlänge als Signal
 
@@ -169,10 +169,10 @@ Beim Training wird ein Ensemble vieler Isolation Trees aufgebaut.
 
 | Schritt | Beschreibung |
 |---------|--------------|
-| **Subsampling** | Ziehe pro Baum eine Stichprobe aus den Trainingsdaten |
-| **Zufällige Splits** | Erzeuge rekursive Feature-Splits ohne Zielvariable |
-| **Baum-Ensemble** | Wiederhole den Prozess für viele Bäume |
-| **Pfadlängen speichern** | Nutze durchschnittliche Pfadlängen als Grundlage für Scores |
+| **Subsampling** | Pro Baum eine Stichprobe aus den Trainingsdaten ziehen |
+| **Zufällige Splits** | Rekursive Feature-Splits ohne Zielvariable erzeugen |
+| **Baum-Ensemble** | Den Prozess für viele Bäume wiederholen |
+| **Pfadlängen speichern** | Durchschnittliche Pfadlängen als Grundlage für Scores nutzen |
 
 ### Scoring
 
@@ -293,7 +293,7 @@ Anomalieerkennung ist schwerer zu evaluieren als klassische Klassifikation, weil
 - Score-Verteilung visualisieren
 - Sensitivität gegenüber `contamination` testen
 - Ergebnisse mit einfachen Regeln oder DBSCAN/LOF vergleichen
-- Schwellenwert nicht nur technisch, sondern fachlich begründen
+- Den Schwellenwert technisch und fachlich begründen
 
 ---
 

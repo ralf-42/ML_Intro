@@ -26,7 +26,7 @@ has_toc: true
 
 ## Überblick
 
-Der Train-Test-Split ist ein fundamentales Verfahren im Machine Learning, um die Leistungsfähigkeit von Modellen zu überprüfen. Das Prinzip ist einfach: Die verfügbaren Daten werden in zwei separate Mengen aufgeteilt – eine zum Trainieren des Modells und eine zum Testen seiner Vorhersagefähigkeit.
+Der Train-Test-Split ist ein grundlegendes Verfahren im Machine Learning, um die Leistungsfähigkeit von Modellen zu überprüfen. Das Prinzip ist einfach: Die verfügbaren Daten werden in zwei separate Mengen aufgeteilt – eine zum Trainieren des Modells und eine zum Testen seiner Vorhersagefähigkeit.
 
 > [!NOTE] Mindeststandard<br>
 > Ein sauberer Split ist die Basis jeder belastbaren Modellbewertung.
@@ -460,7 +460,7 @@ flowchart TB
     class A1,A2,A3,A4,A5 output;
 ```
 
-Der Train-Test-Split ist die Grundlage für zuverlässige Modellbewertung. Die korrekte Anwendung – insbesondere die Vermeidung von Data Leakage – ist entscheidend für aussagekräftige Ergebnisse und erfolgreiche ML-Projekte.
+Der Train-Test-Split bildet die Grundlage für eine belastbare Modellbewertung. Erst ohne Data Leakage zeigen die Kennzahlen auf dem Test-Set, wie das Modell auf neuen Daten voraussichtlich abschneidet.
 
 ## Abgrenzung zu verwandten Dokumenten
 

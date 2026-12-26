@@ -26,7 +26,7 @@ has_toc: true
 
 ## Übersicht der Regressionsmetriken
 
-Bei der Evaluation von Regressionsmodellen stehen verschiedene Metriken zur Verfügung, die unterschiedliche Aspekte der Vorhersagequalität beleuchten.
+Für die Evaluation von Regressionsmodellen gibt es mehrere Metriken, die Vorhersagefehler jeweils anders gewichten.
 
 ```mermaid
 flowchart TD
@@ -62,7 +62,7 @@ flowchart TD
 
 ## Bestimmtheitsmaß (R²)
 
-Das Bestimmtheitsmaß ist ein statistisches Maß, das verwendet wird, um den Grad der Erklärungskraft eines Modells oder einer Regressionsanalyse zu quantifizieren.
+Das Bestimmtheitsmaß quantifiziert, wie gut ein Regressionsmodell die Streuung der Zielvariable erklärt.
 
 ### Konzept
 
@@ -157,11 +157,11 @@ print(f"R² Test:     {r2_test:.4f}")
 
 ## Mean Absolute Error (MAE)
 
-Der Mean Absolute Error ist eine häufig verwendete Metrik zur Bewertung der Genauigkeit von Vorhersagemodellen.
+Der Mean Absolute Error (MAE) bewertet Regressionsmodelle über die durchschnittliche absolute Abweichung.
 
 ### Konzept
 
-MAE misst den durchschnittlichen absoluten Unterschied zwischen den tatsächlichen Werten und den vorhergesagten Werten. Er ist besonders nützlich, wenn Ausreißer in den Daten vorhanden sind, da er weniger empfindlich auf extreme Werte reagiert als andere Metriken.
+MAE misst den mittleren absoluten Unterschied zwischen tatsächlichen und vorhergesagten Werten. Er reagiert weniger empfindlich auf extreme Werte als andere Metriken und eignet sich daher besonders bei Ausreißern.
 
 ```mermaid
 flowchart TD
@@ -286,7 +286,7 @@ flowchart TD
 
 ## Residual Plot (Residuenanalyse)
 
-Ein Residualplot ist eine statistische Analyse, die Unterschiede zwischen beobachteten und modellvorhergesagten Werten visualisiert.
+Ein Residualplot stellt die Unterschiede zwischen beobachteten und vorhergesagten Werten grafisch dar.
 
 ### Konzept
 
@@ -330,55 +330,50 @@ flowchart LR
 
 ### Implementation in Python
 
-```mermaid
-flowchart LR
-    subgraph Modell["🔮 Regressionsmodell"]
-        X["Features X"]
-        Y["Zielvariable y"]
-        PRED["Vorhersage ŷ"]
-    end
-    
-    subgraph R2_Calc["📐 R² Berechnung"]
-        VAR_TOTAL["Gesamtvarianz<br/>SS_total"]
-        VAR_RESIDUAL["Residualvarianz<br/>SS_residual"]
-        RESULT["R² = 1 - SS_res/SS_total"]
-    end
-    
-    X --> PRED
-    Y --> VAR_TOTAL
-    PRED --> VAR_RESIDUAL
-    VAR_TOTAL --> RESULT
-    VAR_RESIDUAL --> RESULT
+```python
+import matplotlib.pyplot as plt
 
-    classDef default fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
-    classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
-    class RESULT output;
+# Residuen berechnen
+residuals = target_test - target_pred
+
+# Residual Plot erstellen
+plt.figure(figsize=(7, 5))
+plt.scatter(target_pred, residuals, alpha=0.7)
+plt.axhline(0, color="red", linestyle="--", linewidth=1.5)
+plt.xlabel("Vorhergesagte Werte (ŷ)")
+plt.ylabel("Residuen (y - ŷ)")
+plt.title("Residual Plot")
+plt.grid(True, alpha=0.3)
+plt.show()
 ```
+
 ### Vollständige Evaluation mit allen Metriken
 
-```mermaid
-flowchart LR
-    subgraph Modell["🔮 Regressionsmodell"]
-        X["Features X"]
-        Y["Zielvariable y"]
-        PRED["Vorhersage ŷ"]
-    end
-    
-    subgraph R2_Calc["📐 R² Berechnung"]
-        VAR_TOTAL["Gesamtvarianz<br/>SS_total"]
-        VAR_RESIDUAL["Residualvarianz<br/>SS_residual"]
-        RESULT["R² = 1 - SS_res/SS_total"]
-    end
-    
-    X --> PRED
-    Y --> VAR_TOTAL
-    PRED --> VAR_RESIDUAL
-    VAR_TOTAL --> RESULT
-    VAR_RESIDUAL --> RESULT
+```python
+import numpy as np
+from sklearn.datasets import make_regression
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
 
-    classDef default fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
-    classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
-    class RESULT output;
+# 1. Beispieldaten erzeugen und aufteilen
+data, target = make_regression(n_samples=200, n_features=3, noise=15.0, random_state=42)
+data_train, data_test, target_train, target_test = train_test_split(
+    data, target, test_size=0.2, random_state=42
+)
+
+# 2. Modell trainieren und Vorhersagen berechnen
+model = LinearRegression()
+model.fit(data_train, target_train)
+train_pred = model.predict(data_train)
+test_pred = model.predict(data_test)
+
+# 3. Kennzahlen vergleichen
+print(f"R² (Training):  {r2_score(target_train, train_pred):.4f}")
+print(f"R² (Test):      {r2_score(target_test, test_pred):.4f}")
+print(f"MAE (Test):     {mean_absolute_error(target_test, test_pred):.4f}")
+print(f"MSE (Test):     {mean_squared_error(target_test, test_pred):.4f}")
+print(f"RMSE (Test):    {np.sqrt(mean_squared_error(target_test, test_pred)):.4f}")
 ```
 ---
 
@@ -405,30 +400,6 @@ flowchart LR
 
 ## Zusammenfassung
 
-```mermaid
-flowchart LR
-    subgraph Modell["🔮 Regressionsmodell"]
-        X["Features X"]
-        Y["Zielvariable y"]
-        PRED["Vorhersage ŷ"]
-    end
-    
-    subgraph R2_Calc["📐 R² Berechnung"]
-        VAR_TOTAL["Gesamtvarianz<br/>SS_total"]
-        VAR_RESIDUAL["Residualvarianz<br/>SS_residual"]
-        RESULT["R² = 1 - SS_res/SS_total"]
-    end
-    
-    X --> PRED
-    Y --> VAR_TOTAL
-    PRED --> VAR_RESIDUAL
-    VAR_TOTAL --> RESULT
-    VAR_RESIDUAL --> RESULT
-
-    classDef default fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
-    classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
-    class RESULT output;
-```
 | Metrik | Stärke | Schwäche |
 |--------|--------|----------|
 | **R²** | Leicht interpretierbar, standardisiert | Kann bei nicht-linearen Zusammenhängen irreführen |

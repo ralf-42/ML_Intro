@@ -23,7 +23,7 @@ Die Modellierung (**Modeling**) beginnt mit der Frage, was das Modell leisten so
 
 Einstiegspunkt für die systematische Auswahl des passenden Algorithmus.
 
-**[Modellauswahl](modeling/modellauswahl.html)** – *Welche Kriterien entscheiden über die Modellwahl?* Systematische Strategien zur Auswahl des optimalen Algorithmus für verschiedene Problemstellungen.
+**[Modellauswahl](modeling/modellauswahl.html)** – *Welche Kriterien entscheiden über die Modellwahl?* Strategien zur Auswahl eines passenden Algorithmus für verschiedene Problemstellungen.
 
 **[Modell-Steckbriefe](modeling/modell-steckbriefe.html)** – *Welches Modell eignet sich für welchen Anwendungsfall?* Kompakte Übersicht aller wichtigen ML-Algorithmen mit Vor- und Nachteilen.
 
@@ -35,7 +35,7 @@ Einstiegspunkt für die systematische Auswahl des passenden Algorithmus.
 
 ## Unüberwachtes Lernen (Unsupervised Learning)
 
-**[K-Means & DBSCAN](modeling/kmeans-dbscan.html)** – Wie lassen sich ähnliche Beobachtungen gruppieren? Vergleichen Sie die Gruppierung nach Abständen mit der Gruppierung nach Dichte.
+**[K-Means & DBSCAN](modeling/kmeans-dbscan.html)** – Wie unterscheiden sich die Gruppen, wenn für die Zuordnung der Abstand zum Zentrum oder die Dichte der Nachbarschaft zählt?
 
 **[Isolation Forest](modeling/isolation-forest.html)** – Welche Beobachtungen lassen sich mit wenigen zufälligen Trennungen isolieren?
 
